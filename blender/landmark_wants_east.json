@@ -1,0 +1,546 @@
+{
+ "union_apartments": {
+  "name": "The Union Apartments",
+  "osm": [
+   1152487438
+  ]
+ },
+ "usps_oakland": {
+  "name": "Oakland Main Post Office",
+  "osm": [
+   52538639
+  ]
+ },
+ "black_panther": {
+  "name": "The Black Panther Apartments",
+  "osm": [
+   306334302
+  ]
+ },
+ "fifth_street_lofts": {
+  "name": "5th Street Lofts",
+  "osm": [
+   394502747
+  ]
+ },
+ "mayfair_del_norte": {
+  "name": "Mayfair Station Apartments",
+  "osm": [
+   1080867442
+  ]
+ },
+ "skylyne": {
+  "name": "The Skylyne at Temescal",
+  "osm": [
+   407554755
+  ]
+ },
+ "glenn_dyer": {
+  "name": "Glenn E. Dyer Detention Facility",
+  "osm": [
+   582034702
+  ]
+ },
+ "city_towers": {
+  "name": "City Towers",
+  "osm": [
+   398754847,
+   1004617301,
+   398754837
+  ]
+ },
+ "tribune_tower": {
+  "name": "Tribune Tower",
+  "osm": [
+   91760682
+  ]
+ },
+ "oakland_city_hall": {
+  "name": "Oakland City Hall",
+  "osm": [
+   36977855
+  ]
+ },
+ "ordway": {
+  "name": "Ordway Building",
+  "osm": [
+   27808521
+  ]
+ },
+ "kaiser_center": {
+  "name": "Kaiser Center",
+  "osm": [
+   27808517
+  ]
+ },
+ "harris_state": {
+  "name": "Elihu M. Harris State Office Building",
+  "osm": [
+   1241211539
+  ]
+ },
+ "dellums_federal": {
+  "name": "Ronald V. Dellums Federal Building",
+  "osm": [
+   27809056
+  ]
+ },
+ "clorox": {
+  "name": "Clorox Building",
+  "osm": [
+   437699929
+  ]
+ },
+ "broadway_1111": {
+  "name": "1111 Broadway",
+  "osm": [
+   36977642
+  ]
+ },
+ "city_center_555": {
+  "name": "555 City Center",
+  "osm": [
+   660805530
+  ]
+ },
+ "city_center_601": {
+  "name": "601 City Center",
+  "osm": [
+   660804016
+  ]
+ },
+ "benioff_oakland": {
+  "name": "UCSF Benioff Children's Hospital Oakland",
+  "osm": [
+   582010500,
+   582010499
+  ]
+ },
+ "ohlone_gardens": {
+  "name": "Ohlone Gardens",
+  "osm": [
+   "r17927751"
+  ]
+ },
+ "ssa_richmond": {
+  "name": "Social Security Building, Richmond",
+  "osm": [
+   444786671
+  ]
+ },
+ "esthers_orbit_room": {
+  "name": "Esther's Orbit Room block",
+  "osm": [
+   121551549,
+   310613054,
+   310613055,
+   473066798
+  ]
+ },
+ "sather_tower": {
+  "name": "Sather Tower",
+  "at": [
+   37.8721,
+   -122.2578
+  ]
+ },
+ "cranes_outer": {
+  "name": "Port of Oakland cranes, Outer Harbor west",
+  "at": [
+   37.80734,
+   -122.33941
+  ],
+  "outline": false
+ },
+ "cranes_seventh": {
+  "name": "Port of Oakland cranes, Seventh Street",
+  "at": [
+   37.810114,
+   -122.324671
+  ],
+  "outline": false
+ },
+ "cranes_north": {
+  "name": "Port of Oakland cranes, Outer Harbor north",
+  "at": [
+   37.815858,
+   -122.316462
+  ],
+  "outline": false
+ },
+ "cranes_middle": {
+  "name": "Port of Oakland cranes, Middle Harbor",
+  "at": [
+   37.797673,
+   -122.320095
+  ],
+  "outline": false
+ },
+ "cranes_tall": {
+  "name": "Port of Oakland cranes, Middle Harbor, raised cranes",
+  "at": [
+   37.794199,
+   -122.30469
+  ],
+  "outline": false
+ },
+ "cranes_howard": {
+  "name": "Port of Oakland cranes, Inner Harbor",
+  "at": [
+   37.794772,
+   -122.28588
+  ],
+  "outline": false
+ },
+ "lake_merritt_plaza": {
+  "name": "Lake Merritt Plaza",
+  "osm": [
+   430222989
+  ]
+ },
+ "macarthur_commons": {
+  "name": "MacArthur Commons",
+  "osm": [
+   616810159,
+   616810161,
+   1040679372
+  ]
+ },
+ "marriott_oakland": {
+  "name": "Oakland Marriott City Center",
+  "osm": [
+   22971147
+  ]
+ },
+ "northgate_grandview": {
+  "name": "Northgate Grandview Apartments",
+  "osm": [
+   406235593
+  ]
+ },
+ "usps_garage": {
+  "name": "Oakland Mail Center Garage",
+  "osm": [
+   121551547
+  ]
+ },
+ "slim_jenkins_court": {
+  "name": "Slim Jenkins Court",
+  "osm": [
+   310613053
+  ]
+ },
+ "seventh_west": {
+  "name": "Mandela Gateway",
+  "osm": [
+   1274809398
+  ]
+ },
+ "oakland_machine_works": {
+  "name": "Oakland Machine Works",
+  "osm": [
+   142178714
+  ]
+ },
+ "childrens_main": {
+  "name": "Children's Hospital Oakland, main hospital",
+  "osm": [
+   71673557
+  ]
+ },
+ "childrens_garage": {
+  "name": "Children's Hospital Oakland, garage",
+  "osm": [
+   71673551
+  ]
+ },
+ "macarthur_garage": {
+  "name": "MacArthur BART garage",
+  "osm": [
+   307392733
+  ]
+ },
+ "north_oakland_senior_center": {
+  "name": "North Oakland Senior Center",
+  "osm": [
+   "r6120087"
+  ]
+ },
+ "phillips_temple": {
+  "name": "Phillips Temple C.M.E. Church",
+  "osm": [
+   451472144
+  ]
+ },
+ "plaza_apartments": {
+  "name": "Flats at El Cerrito Plaza",
+  "osm": [
+   677381418,
+   677381415
+  ]
+ },
+ "el_cerrito_plaza": {
+  "name": "El Cerrito Plaza shops",
+  "osm": [
+   24206464,
+   24206465,
+   30878051,
+   30878050
+  ]
+ },
+ "evelyn_apartments": {
+  "name": "Flats on Evelyn Avenue, Albany",
+  "osm": [
+   "r3017730",
+   227093723
+  ]
+ },
+ "el_cerrito_city_hall": {
+  "name": "El Cerrito City Hall",
+  "osm": [
+   321384199
+  ]
+ },
+ "del_norte_place": {
+  "name": "Del Norte Place",
+  "osm": [
+   "r7116316",
+   "r7113828",
+   "r7113827",
+   "r7113826"
+  ]
+ },
+ "del_norte_garage": {
+  "name": "El Cerrito del Norte BART garage",
+  "osm": [
+   35569125
+  ]
+ },
+ "home_depot_el_cerrito": {
+  "name": "The Home Depot, El Cerrito",
+  "osm": [
+   24206447
+  ]
+ },
+ "richmond_garage": {
+  "name": "Richmond station garage",
+  "osm": [
+   120710571
+  ]
+ },
+ "richmond_metrowalk": {
+  "name": "Metro Walk townhouses, Richmond",
+  "osm": [
+   481594077,
+   481593772,
+   481593961,
+   481594189,
+   481593800,
+   481593997,
+   481593707,
+   481593881,
+   481102616,
+   481102580,
+   481102662,
+   481102670,
+   481102541,
+   481102732,
+   481102588
+  ]
+ },
+ "mlk_flats": {
+  "name": "Flats on Martin Luther King Jr Way, Oakland",
+  "osm": [
+   475901082,
+   475900711,
+   475901035
+  ]
+ },
+ "schmidt_flats": {
+  "name": "Flats on Schmidt Lane, El Cerrito",
+  "osm": [
+   483733656,
+   173707866,
+   173707875,
+   483733632,
+   483733640
+  ]
+ },
+ "blue_grey_flats": {
+  "name": "Grey-blue flats beside the track, El Cerrito",
+  "osm": [
+   483736175,
+   483736182,
+   483736198,
+   483736197,
+   484701421,
+   483733667,
+   483733668,
+   483736196,
+   483736199,
+   483736200,
+   483736201,
+   483736202,
+   483736203,
+   483736204,
+   483736205,
+   483736206,
+   483736209,
+   483736210,
+   483736172
+  ]
+ },
+ "white_gables": {
+  "name": "White flats beside the track, El Cerrito",
+  "osm": [
+   484701813,
+   832051767
+  ]
+ },
+ "brighton_flats": {
+  "name": "Flats on Brighton Avenue, Albany",
+  "osm": [
+   227095049
+  ]
+ },
+ "richmond_warehouse": {
+  "name": "Warehouse beside the track, Richmond",
+  "osm": [
+   481788376
+  ]
+ },
+ "jefferson_street": {
+  "name": "Jefferson Street workshops and houses, Oakland",
+  "osm": [
+   309028465,
+   377378605,
+   377378606,
+   377378608,
+   377378607,
+   377378613,
+   377378612,
+   473164735
+  ]
+ },
+ "fourth_street": {
+  "name": "4th Street shops and houses, Oakland",
+  "osm": [
+   368009894,
+   412984149,
+   473164732,
+   473164729,
+   473164731,
+   473164734,
+   473164733,
+   338402053,
+   368009890
+  ]
+ },
+ "port_shed": {
+  "name": "Gabled shed and radio mast, West Oakland yard",
+  "osm": [
+   250958276
+  ]
+ },
+ "broadway_1900": {
+  "name": "1900 Broadway, Oakland",
+  "osm": [
+   1094359529
+  ]
+ },
+ "the_alfred": {
+  "name": "The Alfred, 1640 Broadway, Oakland",
+  "osm": [
+   91933827
+  ]
+ },
+ "atlas_oakland": {
+  "name": "Atlas, 385 14th Street, Oakland",
+  "osm": [
+   25169852
+  ]
+ },
+ "broadway_1330": {
+  "name": "1330 Broadway, Oakland",
+  "osm": [
+   36978519
+  ]
+ },
+ "harrison_1800": {
+  "name": "1800 Harrison Street, Oakland",
+  "osm": [
+   91954549
+  ]
+ },
+ "webster_2101": {
+  "name": "2101 Webster Street, Oakland",
+  "osm": [
+   36978930
+  ]
+ },
+ "franklin_1950": {
+  "name": "1950 Franklin Street, Oakland",
+  "osm": [
+   22971353
+  ]
+ },
+ "forma_apartments": {
+  "name": "Forma, 2016 Telegraph Avenue, Oakland",
+  "osm": [
+   1029158980
+  ]
+ },
+ "telephone_building": {
+  "name": "Telephone building, 1587 Franklin Street, Oakland",
+  "at": [
+   37.80589,
+   -122.26917
+  ]
+ },
+ "northgate_terrace": {
+  "name": "Northgate Terrace, 550 24th Street, Oakland",
+  "osm": [
+   221408284
+  ]
+ },
+ "fifth_street_offices": {
+  "name": "499 5th Street and 401 Broadway, Oakland",
+  "osm": [
+   142178695,
+   22971136
+  ]
+ },
+ "richmond_water_tank": {
+  "name": "Water tank, Richmond",
+  "at": [
+   37.931553,
+   -122.332273
+  ],
+  "outline": false,
+  "ground": 17.5
+ },
+ "richmond_health_center": {
+  "name": "Former Richmond Health Center, 100 38th Street",
+  "osm": [
+   150123924
+  ]
+ },
+ "richmond_courthouse": {
+  "name": "George D. Carroll Courthouse, 100 37th Street, Richmond",
+  "osm": [
+   150123919
+  ]
+ },
+ "richmond_warehouse_end": {
+  "name": "North end of the warehouse, Richmond",
+  "osm": [
+   481788729
+  ]
+ },
+ "richmond_solar_roof": {
+  "name": "Solar roof over a car park, Richmond",
+  "osm": [
+   761477988
+  ]
+ }
+}

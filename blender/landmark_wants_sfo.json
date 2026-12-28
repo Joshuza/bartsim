@@ -1,0 +1,8 @@
+{
+"sfo_rental_cars": {"name": "SFO Rental Car Center", "osm": [32730787]},
+"sfo_superbay": {"name": "SFO Superbay hangar", "osm": [23718381]},
+"sfo_west_hangar": {"name": "SFO West Field hangar", "osm": [25373250]},
+"sfo_united_hangar": {"name": "United Airlines maintenance hangar", "osm": [23718611]},
+"sfo_united_wings": {"name": "United Airlines hangar with the folded roof", "osm": [155793241]},
+"sfo_united_shops": {"name": "United Airlines maintenance base", "osm": [43677953, 155794272]}
+}

@@ -1,0 +1,213 @@
+/* The operator's information in the HUD (src/hud.js): the timetable on the next stop sign and the
+   throttle lever among the instruments. Loaded after hud.css, whose panels these sit in, by style.css. */
+
+/* The timetable, folded into the sign. Open, the next stations with BART's time at each, then how long
+   this leg has taken and the time of day. Nothing judges the player's train against it. */
+#timetable {
+  font-size: var(--text-s);
+  line-height: 1.4;
+}
+
+#timetable[open] {
+  padding-bottom: var(--space-3);
+}
+
+#hud #timetable summary {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+#hud #timetable .sign-stop {
+  color: var(--ink);
+}
+
+#timetable-rows {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#timetable-rows li {
+  display: grid;
+  grid-template-columns: 1fr 5ch;
+  gap: var(--space-3);
+  color: var(--ink-2);
+}
+
+#timetable-rows .due {
+  text-align: right;
+}
+
+#timetable-rows .head {
+  font-size: var(--text-xs);
+}
+
+#timetable-rows .head + li {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* One line a station, so the sign keeps its height on the Red Line's long names. */
+#timetable-rows .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#timetable .leg {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  color: var(--ink-2);
+}
+
+/* The throttle. The lever stands at its notch, power up and brake down from Coast in the middle, with
+   a tick for each notch. The bar in its slot is what the train gives: power in green, the electric
+   brake in orange and the friction brake after it in grey. */
+/* The words stand next to the speed and the limit, and the lever at the panel's right. */
+#effort {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+#lever {
+  --half: 30px; /* Coast to Power 5: five notches of 6 px */
+  --grip: 12px;
+  position: relative;
+  pointer-events: auto; /* a click or a drag sets the notch (hud.js) */
+  cursor: ns-resize;
+  touch-action: none;
+  flex: none;
+  width: 34px;
+  height: calc(2 * var(--half) + var(--grip));
+  background: repeating-linear-gradient(var(--ink-3) 0 1px, transparent 1px calc(var(--half) / 5)) center calc(var(--grip) / 2) / 24px calc(100% - var(--grip) + 1px) no-repeat;
+}
+
+/* The slot, with Coast marked across it. */
+#lever::before,
+#lever span {
+  content: '';
+  position: absolute;
+  left: calc(50% - 5px);
+  width: 10px;
+}
+
+#lever::before {
+  inset-block: calc(var(--grip) / 2);
+  background: linear-gradient(#17351f 50%, #4a2f14 50%);
+  box-shadow: 0 0 0 2px var(--panel-solid);
+}
+
+#lever::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 2px;
+  background: var(--ink-2);
+}
+
+/* Each part is a whole half of the slot, scaled to its share, so it costs no layout. */
+#lever span {
+  height: var(--half);
+  top: 50%;
+  transform-origin: top;
+}
+
+#lever .power {
+  top: calc(50% - var(--half));
+  transform: scaleY(var(--power, 0));
+  transform-origin: bottom;
+  background: var(--go);
+}
+
+#lever .electric {
+  transform: scaleY(var(--electric, 0));
+  background: var(--caution);
+}
+
+#lever .friction {
+  transform: translateY(calc(var(--electric, 0) * 100%)) scaleY(var(--friction, 0));
+  background: var(--ink-2); /* friction braking is normal at the end of a stop, so not in alarm red */
+}
+
+/* The handle: a grip with a groove, over everything. */
+#lever i {
+  position: absolute;
+  z-index: 1;
+  inset: calc(50% - var(--grip) / 2) 0 auto;
+  height: var(--grip);
+  background: linear-gradient(#fff, #cfd4da 45%, #8d949d 50%, #dfe3e7 56%, #b9bfc7);
+  box-shadow: 0 0 0 1.5px #0b0d0f, 0 3px 6px rgb(0 0 0 / 55%);
+  border-radius: 3px;
+  transform: translateY(calc(var(--handle, 0) * -1 * var(--half)));
+  transition: transform 90ms linear;
+}
+
+/* The train works it. */
+#effort.automatic #lever i {
+  opacity: 0.6;
+}
+
+#effort.alarm #lever::before {
+  background: var(--alarm-fill);
+}
+
+/* A first drive's prompt for the lever (ui/firstDrive.js). */
+#effort[data-prompt='true'] #lever i {
+  box-shadow: 0 0 0 1.5px #0b0d0f, 0 0 0 4px var(--your-turn);
+}
+
+/* As wide as its longest words ("Emergency brake", "Station stop"), so nothing moves as they change. */
+.lever-words {
+  width: 112px;
+  display: grid;
+  justify-items: start;
+}
+
+#handle-text {
+  font-size: var(--text-m);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+#effort-text {
+  min-height: 1.3em;
+}
+
+#effort.alarm #effort-text {
+  color: var(--alarm);
+  font-weight: 700;
+}
+
+/* Who drives: three modes in one segmented switch on a row of its own under the instruments, the
+   one in force lit, its key just after it. The segments share the width of the longest word. */
+#drive-mode {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  grid-template-columns: repeat(3, 1fr);
+  width: max-content;
+  align-items: center;
+  gap: 2px;
+  margin-top: var(--space-2);
+}
+
+#hud #drive-mode button {
+  padding-inline: var(--space-3);
+  font-weight: 600;
+}
+
+#drive-mode kbd {
+  margin-left: var(--space-2);
+  text-align: center;
+}
+
+/* Each segment is a finger wide, so the pads round them do not reach into each other (hudButtons.css). */
+.touch #hud #drive-mode button {
+  min-width: calc(var(--touch) / var(--hud-scale));
+}

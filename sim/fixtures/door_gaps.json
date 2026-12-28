@@ -1,0 +1,7 @@
+{
+ "note": "shut door to straight platform edge, cm; limit 7.62 (49 CFR 38.53(d)(1))",
+ "wide": {
+  "San Francisco International Airport | red north": 7.7,
+  "San Francisco International Airport | red toward Millbrae": 22.7
+ }
+}

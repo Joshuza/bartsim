@@ -1,0 +1,88 @@
+// The graphics quality levels: everything a level sets, in one table.
+//
+// The player picks one on the first visit (ui/qualityScreen.js) or later in Settings, and a picked level stays
+// as it is. Only Auto, the setting of players from before the levels, moves by itself (renderQuality.js); in
+// everything else here it goes by High.
+//
+// Nothing here needs three.js, as the menu loads it. The numbers of each effect are beside the effect, by the
+// level's id: ambientOcclusion.js OCCLUSION.levels, sunShadows.js SUN_SHADOW.levels, doors.js SALOON_SHOW_M.
+
+/**
+ * Lightest first. Phone is the test version for phones alone (phoneTest.js): no computer is offered it.
+ *   name, about    what the player reads
+ *   startMB        the download of a first visit until the train can be driven, counted in Chrome from Downtown Berkeley
+ *                  with the film behind the menu (10 MB of it; 15 in Safari), and
+ *   lineMB         the models and pictures of the rest of the Red Line, to the nearest ten: scripts/quality-sizes.mjs
+ *   leastRatio, mostRatio  the pixels drawn for each of the window's, each way, within the screen's own density
+ *                  (leastRatio goes past it: an ordinary screen then gets a finer picture scaled down)
+ *   settings       what picking the level puts in the player's own settings, which can be changed after
+ *   scenery        how far the open-air scenery and its trees are drawn, against config.js MODELS
+ *   trees          how far off a tree keeps its fuller models, against treeLevels.js LEVELS
+ *   treeLens       the most a long lens moves that out (treeLevels.js lensOf). At Trackside in full it drew up to 35 % more
+ *                  triangles on Light and 56 % on Balanced, with the trees' shadows; so capped, about 15 % at most
+ *   wear           concrete and asphalt beside the track show stains, runs and cracks (builtWear.js)
+ *   traffic        how far off cars are drawn, against traffic.js
+ *   people         the most people waiting at a station, against people.js MAX_CROWD
+ *   peopleMost     the most people drawn at a station at once, those getting off included (people.js)
+ *   farTown        the houses and trees from 2 to 5 km away are downloaded and drawn
+ *   film           the film behind the main menu is downloaded
+ *   halfFromPx     pictures this long on a side or longer are kept at half their size
+ *   trainHalfFromPx  the same for the trains' own pictures, which stay whole on a computer
+ *   mostPx         a picture still this long or longer after that is halved once more
+ *   paintShare     the size of the signs painted for the other trains and of every car's number, against full size
+ *   saloonLook     the trains' windows show the lit saloon after dark and stay dark by day as in photos, and the lamps
+ *                  shine on the saloon floor (placeLight.js, saloonFloor.js)
+ *   sharpness      the samples along a picture seen at a low angle (anisotropy)
+ *   reflectionPx   the side of the picture a station's floor and tiles mirror (stationProbe.js)
+ *   mirrorScale    from a seat, each wall's windows mirror the saloon drawn again every frame at this share of the
+ *                  screen's width and height; 0 keeps a picture retaken a side at a time (saloonGlass.js)
+ *   windowRain     drops on the cars' side windows when it rains (carRain.js)
+ *   nearTown       the share of FAR_WORLD_M's reach the streets, houses and trees within 2 km are fetched for (models.js)
+ */
+export const LEVELS = {
+  phone: {
+    name: 'Phone', about: 'A test version for phones. A shorter view, fewer people and cars, and no shadows.', startMB: 33, lineMB: 170,
+    leastRatio: 0, mostRatio: 1, settings: { renderScale: 1, drawDistanceM: 250, bloom: false },
+    scenery: 0.6, trees: 0.25, treeLens: 2.5, wear: false, traffic: 0.25, people: 0.1, peopleMost: 30, farTown: false, film: false, saloonLook: false, halfFromPx: 512, trainHalfFromPx: 1024, mostPx: 2048, paintShare: 0.5, sharpness: 2, reflectionPx: 64, mirrorScale: 0, windowRain: false, nearTown: 0.2,
+  },
+  performance: {
+    name: 'Light', about: 'For older laptops. Draws fewer pixels and no sun shadows.', startMB: 33, lineMB: 170,
+    leastRatio: 0, mostRatio: 1, settings: { renderScale: 0.85, drawDistanceM: 400, bloom: false },
+    scenery: 1, trees: 0.5, treeLens: 2.5, wear: false, traffic: 0.5, people: 0.25, peopleMost: 80, farTown: false, film: false, saloonLook: false, halfFromPx: 1024, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 4, reflectionPx: 128, mirrorScale: 0, windowRain: false, nearTown: 1,
+  },
+  balanced: {
+    name: 'Balanced', about: 'For most laptops. Draws sun shadows near the train.', startMB: 47, lineMB: 180,
+    leastRatio: 0, mostRatio: 1.5, settings: { renderScale: 1, drawDistanceM: 500, bloom: true },
+    scenery: 1, trees: 0.75, treeLens: 1.75, wear: true, traffic: 0.75, people: 1, peopleMost: 160, farTown: true, film: true, saloonLook: false, halfFromPx: 2048, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 8, reflectionPx: 256, mirrorScale: 0.35, windowRain: true, nearTown: 1,
+  },
+  high: {
+    name: 'High', about: 'For newer computers. Draws every pixel of a sharp screen.', startMB: 47, lineMB: 180,
+    leastRatio: 0, mostRatio: 2, settings: { renderScale: 1, drawDistanceM: 600, bloom: true },
+    scenery: 1, trees: 1, treeLens: Infinity, wear: true, traffic: 1, people: 1, peopleMost: 160, farTown: true, film: true, saloonLook: true, halfFromPx: Infinity, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 16, reflectionPx: 256, mirrorScale: 0.5, windowRain: true, nearTown: 1,
+  },
+  best: {
+    name: 'Best', about: 'For strong graphics cards. Draws finer shadows and fuller trees far away.', startMB: 47, lineMB: 180,
+    leastRatio: 2, mostRatio: 2, settings: { renderScale: 1, drawDistanceM: 600, bloom: true },
+    scenery: 1.5, trees: 2.5, treeLens: Infinity, wear: true, traffic: 1.5, people: 1, peopleMost: 160, farTown: true, film: true, saloonLook: true, halfFromPx: Infinity, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 16, reflectionPx: 512, mirrorScale: 0.5, windowRain: true, nearTown: 1,
+  },
+};
+
+/** The level in force, read each frame by what draws the world. Auto's is High's. */
+export const DETAIL = { ...LEVELS.high };
+
+const PICTURE_KEYS = ['halfFromPx', 'trainHalfFromPx', 'mostPx', 'paintShare', 'sharpness', 'reflectionPx'];
+
+/**
+ * Put a level in force.
+ * @param {string} quality a LEVELS id or 'auto'
+ * @param {boolean} [driving] the drive has begun: pictures already loaded stay as they are, so the rest load the same way
+ *   until the next trip (read in two ways, a shared picture would take its memory twice)
+ */
+export function setDetail(quality, driving = false) {
+  const { ...level } = LEVELS[quality] ?? LEVELS.high;
+  if (driving) for (const key of PICTURE_KEYS) delete level[key];
+  Object.assign(DETAIL, level);
+}
+
+/** The settings that come with picking this level, or none for Auto. */
+export const settingsOf = (quality) => (LEVELS[quality]?.settings ?? (quality === 'auto' ? LEVELS.high.settings : {}));

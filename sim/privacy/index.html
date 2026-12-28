@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy: what BART Simulator counts</title>
+    <!-- Says what src/analytics.js does; test-models/sitePages.test.js holds the two together. Shipped only where visits are counted. -->
+    <meta name="description" content="BART Simulator counts visits and trips with Google Analytics. This page lists what is counted and how to switch it off." />
+    <link rel="canonical" href="%SITE%privacy/" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../ui/icon.png" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="stylesheet" href="../pages.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Privacy</h1>
+      <p class="lead">BART Simulator counts visits and trips with Google Analytics, to show which trips people drive and where the game fails.</p>
+      <label><input type="checkbox" id="counting" checked /> Count my visits in this browser</label>
+      <p>The same switch is in the game, under Settings, Privacy.</p>
+
+      <h2>What is counted</h2>
+      <ul>
+        <li>That a page was opened, and how long the game took to load</li>
+        <li>The start of a trip: the station, the direction, the train, the driving mode and the graphics quality</li>
+        <li>How many stations the train has stopped at</li>
+        <li>The end of a trip: the number of stops and the minutes driven</li>
+        <li>The text of an error, when the game runs into one</li>
+      </ul>
+      <p>Google Analytics adds the approximate location, the browser, the kind of device and the website you came from. The game never asks for your name, email address or an account.</p>
+
+      <h2>What is kept in your browser</h2>
+      <p>Google Analytics stores two cookies, whose names begin with _ga, to tell a new visitor from a returning one. In the European Economic Area, the United Kingdom and Switzerland it stores none, and Google receives the counts without them. Google Analytics deletes the details of each visit after 14 months.</p>
+      <p>Your settings and your last trip are saved in your browser and are not sent as a record of you.</p>
+
+      <h2>Live weather</h2>
+      <p>When the weather is set to Live, your browser asks the National Weather Service (api.weather.gov) for the latest report from a nearby airport. Like any website you open, the service sees your IP address. The other weather settings ask nobody.</p>
+
+      <h2>Advertising</h2>
+      <p>There is none. Google signals and ad personalization are switched off for everyone.</p>
+
+      <h2>When nothing is counted</h2>
+      <p>Nothing is sent to Google Analytics if you clear the box above, or if your browser sends Do Not Track or Global Privacy Control. Clearing the box also deletes the two cookies.</p>
+      <p>Google explains <a href="https://policies.google.com/technologies/partner-sites">how it uses data from sites like this one</a>.</p>
+
+      <footer>
+        <p><a href="../">Play the game</a> · <a href="../about/">About the game</a></p>
+      </footer>
+    </main>
+    <script type="module">
+      import { countVisit, keepChoice, switchedOn } from '%BASE%src/analytics.js';
+      const box = document.getElementById('counting');
+      box.checked = switchedOn();
+      box.addEventListener('change', () => keepChoice(box.checked));
+      countVisit();
+    </script>
+  </body>
+</html>

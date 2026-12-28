@@ -1,0 +1,209 @@
+/* The first visit's questions, the graphics quality and who drives, on one screen (qualityScreen.js): a picture of
+   the game at the selected level beside two rows of three plates, over the main menu's picture. In each row one plate
+   is selected, as a white plate, the way the main menu marks its entry; a click only selects. Back at the top
+   left and Start at the foot are Play's. Loaded by style.css. */
+/* The sign's own foot names the keys, so the hints along the window's foot (#menu-hints, screens.css) show for a gamepad
+   only, with room for them under the sign. */
+:root:not(.gamepad) body:has(#quality:not([hidden])) #menu-hints {
+  display: none;
+}
+
+.gamepad #quality {
+  padding-bottom: calc(3 * var(--space-5));
+}
+
+.quality-sign {
+  width: min(1180px, 100%);
+  background: var(--panel);
+  box-shadow: var(--panel-edge);
+}
+
+.quality-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+}
+
+.quality-top h2 {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.quality-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  border-top: 1px solid var(--rule);
+}
+
+.quality-look {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+}
+
+.quality-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--rule);
+}
+
+.quality-look figcaption {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.first-picks {
+  display: grid;
+  align-content: start;
+  border-left: 1px solid var(--rule);
+}
+
+.first-pick {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+}
+
+.first-pick + .first-pick {
+  border-top: 1px solid var(--rule);
+}
+
+.first-pick legend {
+  float: left; /* else it sits on the line above the row, outside the padding */
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--space-3);
+  font-size: var(--text-l);
+  font-weight: 700;
+}
+
+.first-row {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.first-plate {
+  display: block;
+  min-width: 0;
+  padding: var(--space-3);
+  color: var(--ink);
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat left / 0% 100%;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  cursor: pointer;
+  transition: background-size var(--fast) var(--ease), color var(--fast) var(--ease), scale min(90ms, var(--press)) ease-out;
+}
+
+.first-plate input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .first-plate:hover {
+    box-shadow: inset 0 0 0 1px var(--ink-2);
+  }
+}
+
+.first-plate:active {
+  scale: 0.96;
+}
+
+.first-plate:has(input:checked) {
+  background-size: 100% 100%;
+  color: var(--page);
+  animation: picked 220ms var(--ease); /* play.css */
+}
+
+.first-plate:has(input:checked) span {
+  color: var(--page);
+}
+
+.first-plate:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.first-plate .quality-what {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.quality-what strong {
+  font-size: var(--text-l);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.quality-what em {
+  font-size: var(--text-s);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.quality-what > span {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-weight: 400;
+}
+
+.first-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+
+.first-foot p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.quality-sign button.first-start {
+  width: auto;
+  min-width: 240px;
+  min-height: 56px;
+  padding: 0 var(--space-5);
+  font-size: 24px;
+}
+
+:root.still-ui .first-plate:has(input:checked) {
+  animation: none;
+}
+
+@media (max-width: 900px) {
+  .quality-body {
+    grid-template-columns: 1fr;
+  }
+
+  .first-picks {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+/* In a narrow window the sign is as long as the window and lies over the key hints, which showed through it. */
+@media (max-width: 1000px) {
+  body:has(#quality:not([hidden])) #menu-hints {
+    display: none;
+  }
+}
+
+/* The panel fills a small window down to where the key hints stand, and they showed through it. It names the keys itself. */
+@media (max-width: 1100px), (max-height: 740px) {
+  body:has(#quality:not([hidden])) #menu-hints {
+    display: none;
+  }
+}

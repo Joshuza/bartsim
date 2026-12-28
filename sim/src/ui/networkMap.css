@@ -1,0 +1,170 @@
+/* The BART system map (ui/networkMap.js): the whole window, over the HUD and the menus. */
+#network-map {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #1a1d21; /* the land, as in ui/streetMap.js */
+  color: var(--ink);
+  font-family: var(--font-condensed);
+}
+
+#network-map[hidden] {
+  display: none;
+}
+
+#network-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* the map takes drags and pinches itself */
+  cursor: grab;
+}
+
+#network-map canvas:active {
+  cursor: grabbing;
+}
+
+.network-map-bar {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) / var(--hud-scale) + var(--hud-edge));
+  left: calc(env(safe-area-inset-left, 0px) / var(--hud-scale) + var(--hud-edge));
+  right: calc(env(safe-area-inset-right, 0px) / var(--hud-scale) + var(--hud-edge));
+  zoom: var(--hud-scale);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  pointer-events: none; /* drags pass through to the map, except on the buttons */
+}
+
+#network-map-title {
+  display: flex;
+  align-items: center;
+  min-height: var(--bar-height); /* as tall as the buttons beside it */
+  margin: 0;
+  padding: 0 var(--space-2);
+  font-size: var(--text-m);
+  font-weight: 700;
+  background: var(--panel);
+  box-shadow: var(--panel-edge);
+}
+
+.network-map-buttons {
+  display: flex;
+  gap: var(--space-2);
+  pointer-events: auto;
+}
+
+/* The same size, place and key caps as the HUD's bar, which the map covers (ui/hudButtons.css). */
+.network-map-buttons button {
+  min-width: var(--bar-height);
+  min-height: var(--bar-height);
+  padding: 0 var(--space-2);
+  font: 600 var(--text-s) var(--font-condensed);
+  color: var(--ink);
+  background: var(--panel);
+  border: 0;
+  box-shadow: var(--panel-edge);
+  cursor: pointer;
+}
+
+.network-map-buttons button:hover {
+  background: var(--raised-hover);
+}
+
+.network-map-buttons button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.network-map-buttons kbd {
+  min-width: 20px;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--platform);
+  background: none;
+  color: inherit;
+  font: 600 var(--text-xs) / 18px var(--font-condensed);
+}
+
+.touch .network-map-buttons button {
+  min-width: calc(var(--touch) / var(--hud-scale));
+  min-height: calc(var(--touch) / var(--hud-scale));
+}
+
+@media (hover: none) {
+  .network-map-buttons kbd {
+    display: none;
+  }
+}
+
+.network-map-buttons [hidden] {
+  display: none;
+}
+
+.network-map-hint,
+.network-map-credit,
+.network-map-status {
+  position: absolute;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  background: var(--panel);
+  pointer-events: none;
+}
+
+.network-map-hint {
+  left: calc(env(safe-area-inset-left, 0px) + var(--space-3));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-3));
+}
+
+.network-map-credit {
+  right: calc(env(safe-area-inset-right, 0px) + var(--space-3));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-3));
+  max-width: 60%;
+  text-align: right;
+}
+
+.network-map-credit a {
+  color: inherit;
+  pointer-events: auto;
+}
+
+.network-map-status:empty {
+  display: none;
+}
+
+.network-map-status {
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font-size: var(--text-m);
+  color: var(--ink);
+}
+
+/* A phone held upright: the hint goes, so the credit has the foot of the screen. */
+@media (max-width: 600px) {
+  .network-map-hint {
+    display: none;
+  }
+
+  .network-map-credit {
+    max-width: none;
+    left: calc(env(safe-area-inset-left, 0px) + var(--space-3));
+  }
+
+  .network-map-buttons button {
+    padding: 0 var(--space-2);
+  }
+}
+
+/* A big screen: the map's notes grow as the menus do (screenSizes.css). */
+@media (min-width: 1680px) and (min-height: 1000px) {
+  .network-map-hint,
+  .network-map-credit {
+    zoom: var(--menu-zoom);
+  }
+}

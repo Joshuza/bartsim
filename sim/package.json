@@ -1,0 +1,28 @@
+{
+  "name": "bartsim",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"test/**/*.test.js\"",
+    "drive": "node scripts/drive.mjs",
+    "optimize": "node scripts/optimize-models.mjs",
+    "test:models": "node --test \"test-models/**/*.test.js\""
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "three-mesh-bvh": "^0.10.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "playwright": "^1.65.2",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.1"
+  },
+  "license": "AGPL-3.0-only"
+}

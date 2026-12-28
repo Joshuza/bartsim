@@ -1,0 +1,17 @@
+{
+ "train/legacy_a_car.glb": {
+  "legacy_signs": "e952f5a98bcf69e6c026cf6f37c52021948ace0a6e91693011151c5087a7b374"
+ },
+ "train/legacy_b_car.glb": {
+  "legacy_signs": "e952f5a98bcf69e6c026cf6f37c52021948ace0a6e91693011151c5087a7b374"
+ },
+ "train/legacy_c_car.glb": {
+  "legacy_signs": "e952f5a98bcf69e6c026cf6f37c52021948ace0a6e91693011151c5087a7b374"
+ },
+ "sf/open_air/freeway_signs_red_north.glb": {
+  "freeway_signs": "87b7482851846367e33c8bf3344c444086d45bff8471e3ddab66f59d78888e5a"
+ },
+ "sf/open_air/freeway_signs_red_south.glb": {
+  "freeway_signs": "87b7482851846367e33c8bf3344c444086d45bff8471e3ddab66f59d78888e5a"
+ }
+}

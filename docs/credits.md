@@ -1,0 +1,1321 @@
+# Credits
+
+Every film, photo, recording, dataset and document the simulator is built from, in five parts: [data](#data), [films and photos](#films-and-photos), [sounds](#sounds), [typefaces](#typefaces), [software](#software).
+For each work: the author, the license (linked to its text), a link to the work, the built file it ends up in, and what was changed.
+
+The simulator's credits screen reads the same list from `sim/credits.json`.
+
+## Data
+
+### Maps, elevation and aerial photos
+
+The track, the ground and the buildings beside it. The build scripts read the data and sampled or cropped it into models and tables. The data itself was not edited.
+
+- [Aerial photos (NAIP orthoimagery)](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer) by USGS, USDA FSA, The National Map: NAIP Plus orthoimagery, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/above_ground.glb`: terrain, roof and tree crown color
+  - `assets/sf/ground_red/airfield.glb`: where the airport's paving ends and grass begins; nothing of the photo is in the model
+- [Lidar point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_SanFrancisco_1_B23/ept.json) by USGS 3D Elevation Program, CA_SanFrancisco_B23 (2023 collection, published 2024), [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/above_ground.glb`: terrain, wall heights, bridge decks, tree crowns, building heights
+  - `assets/sf/open_air`: ground, walls, roofs, tree crowns and building heights of the open air (glen_park, red_south)
+- [Lidar point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept.json) by USGS 3D Elevation Program, CA_AlamedaCo_2_2021, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/open_air`: ground, walls, roofs, tree crowns and building heights of the open air (west_oakland, red_north)
+- [Lidar point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept.json) by USGS 3D Elevation Program, CA_AlamedaCo_3_2021, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/open_air`: ground, walls, roofs, tree crowns and building heights of the open air (red_north)
+- [Lidar point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_CaliforniaGaps_3_B23/ept.json) by USGS 3D Elevation Program, CA_CaliforniaGaps_3_B23, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/open_air`: ground, walls, roofs, tree crowns and building heights of the open air (red_south, red_millbrae)
+- [Lidar point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/USGS_LPC_CA_NoCAL_Wildfires_B5b_2018/ept.json) by USGS 3D Elevation Program, USGS_LPC_CA_NoCAL_Wildfires_B5b_2018, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/open_air`: ground, walls, roofs, tree crowns and building heights of the open air (red_north)
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) by OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Used in:
+  - `assets/sf/above_ground.glb`: building footprints, the other track's position, bridge names, the I-280 carriageways, the far view's buildings
+  - `assets/sf/centerline.json`: track centerlines, tunnel and open-cut ways, platform positions
+  - `assets/map/bart_map.json`: the shore of the bay and the ocean on the BART system map (natural=coastline, simplified)
+  - `assets/map/streets.json`: the roads, parks, lakes, airports and place names on the BART system map (simplified)
+  - `assets/map/streets_near.json`: the streets, small parks and neighbourhood names near the Red Line on the BART system map (simplified)
+  - `assets/sf/road_traffic.json`: the freeways' lanes, the streets, the car parks, the traffic lights and the stop signs the cars beside the line use
+- [OpenStreetMap](https://docs.overturemaps.org/attribution/) by Overture Maps Foundation and OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Used in:
+  - `assets/sf/ground_red/airfield.glb`: runways, taxiways and aprons of San Francisco airport (pipeline/airfield.py)
+- [OpenStreetMap BART ways, platforms and stops, Embarcadero to West Oakland (Overpass API)](https://www.openstreetmap.org/way/105259762) by OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: The Transbay Tube way, the Oakland portal, the at-grade ramp, the aerial (bridge) ways, West Oakland platforms: the centerline and its segment kinds
+- [OpenStreetMap building footprints near the track in West Oakland (Overpass API)](https://www.openstreetmap.org/) by OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Footprints and the few height tags of the buildings in assets/sf/west_oakland.glb
+- [Overture Maps buildings](https://docs.overturemaps.org/attribution/) by Overture Maps Foundation and OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Used in:
+  - `data/far_city/buildings.parquet`: footprints and heights of the far buildings (release 2026-11-18.0)
+- [Overture Maps streets and lamps](https://docs.overturemaps.org/attribution/) by Overture Maps Foundation and OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Used in:
+  - `assets/sf/lamps.bin`: where the street lamps stand, and the streets the lamps between them are assumed along (release 2026-11-18.0)
+- [San Francisco, California. Civilian Exclusion Order Number 5, ordering evacuation of residents of J . . . - NARA - 536452](https://commons.wikimedia.org/wiki/File:San_Francisco,_California._Civilian_Exclusion_Order_Number_5,_ordering_evacuation_of_residents_of_J_._._._-_NARA_-_536452.jpg) by Dorothea Lange, War Relocation Authority (National Archives 536452), [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/stations/red_san_bruno.glb`: reference for the framed sheet in the hall: the words and layout of the 1942 notice Instructions to All Persons of Japanese Ancestry, typeset anew; no part of the photo is in the model
+- [Street Tree Inventory](https://data.sf.gov/d/tkzw-k3nq) by San Francisco Public Works, Street Tree Inventory (DataSF), [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/above_ground.glb`: which lidar crowns are street trees, and their species (pipeline/fetch_street_trees.py)
+- [Street Tree Inventory](https://zenodo.org/records/6726506) by McCoy, Goulet-Scott, Meng, Atahan, Kiros, Nishino and Kartesz, A dataset of 5 million city trees from 63 US cities (the City of Oakland list), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sf/above_ground.glb`: the species of the street trees beside the line in Oakland (pipeline/open_air_plan.py)
+- [USGS 3D Elevation Program](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) by U.S. Geological Survey, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/centerline.json`: ground heights for the track's vertical profile
+  - `assets/sf/above_ground.glb`: the far view's ground, 12 km around the open stretch (pipeline/fetch_far_terrain.py)
+  - `assets/sf/stations/west_oakland.glb`: Ground under the open ramp and the aerial track (vertical profile) and the terrain around West Oakland
+
+### People on the platforms
+
+The passengers and their motion. Each Rocketbox avatar was reduced to under 3,000 triangles and its face bones folded into the head. Short stretches of the Rocketbox motions were looped and moved onto each body. The phone, headphones and backpack they carry are our own models (blender/people_props.py).
+
+- [Boarding Fremont BART at Embarcadero](https://commons.wikimedia.org/wiki/File:Boarding_Fremont_BART_at_Embarcadero.JPG) by BrokenSphere, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/people/people.glb`: reference only: riders queueing beside the doors, and the colors commuters wear. Changes: Not copied: looked at for shape, layout or size only.
+- [Microsoft Rocketbox animations](https://github.com/microsoft/Microsoft-Rocketbox) by Microsoft (made by Rocketbox Studios GmbH), [MIT](https://opensource.org/license/mit). Used in:
+  - `assets/people/people.glb`: how the passengers stand, wait, text, phone, sit, walk and run (idle_neutral_01, idle_waiting_01, cell_phone_textmessage, cell_phone_talk_01, sit_chair_idle_neutral_01, walk_neutral_01, run_neutral_01), resampled and looped
+- [Microsoft Rocketbox avatar library: 16 adults](https://github.com/microsoft/Microsoft-Rocketbox) by Microsoft (made by Rocketbox Studios GmbH), [MIT](https://opensource.org/license/mit). Used in:
+  - `assets/people/people.glb`: the passengers: bodies, clothes, hair and their color pictures (Female_Adult 01, 04, 05, 07, 08, 11, 12, 14 and Male_Adult 03, 04, 06, 08, 12, 17, 18, 20), reduced to about 2,800 triangles each with their pictures packed into one
+
+### Cars beside the line
+
+The bodies of the cars and the vans. Turned into one mesh without textures: each face has one color, what cannot be seen from outside was left out, the wheels were replaced by our own, the door gaps were cut in and number plates added, and the rest was simplified. The taxi and the postal van lost their signs.
+
+- [Generic civil service vehicles pack](https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465) by Comrade1280, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/road_vehicles.glb`: the large sedan (its taxi) and the van (its postal van)
+- [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) by Comrade1280, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/road_vehicles.glb`: the compact sedan, the two hatchbacks, the wagon, the large SUV, the pickup and the minivan
+- [Kiri '10 - Low poly model](https://sketchfab.com/3d-models/generic-sedan-2010-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6) by Daniel Zhabotinsky, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/road_vehicles.glb`: the sloping sedan
+- [Urban '10 - Low poly model](https://sketchfab.com/3d-models/generic-suv-low-poly-model-2866efdfa943484391ef8313768e074d) by Daniel Zhabotinsky, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/road_vehicles.glb`: the crossover
+
+### Timetable and motion
+
+BART's own timetable, and how people move. Their terms and files are in the last section.
+
+- [BART GTFS](https://www.bart.gov/schedules/developers) by San Francisco Bay Area Rapid Transit District: station names and positions, the timetable, and with BART's real-time departures the other trains' lengths
+
+### Reports and articles
+
+Sizes, dates and positions read from these reports and articles, and the photos and pages the stations and landmarks were modeled from. Facts are not covered by copyright; the documents are credited so they can be checked.
+
+- [1111 Broadway and Clorox Building, Oakland](https://commons.wikimedia.org/wiki/File:1111_Broadway_and_Clorox_Building,_Oakland.jpg), Elin. Used in:
+  - `assets/landmarks/broadway_1111.glb`: looked at for 1111 Broadway
+  - `assets/landmarks/clorox.glb`: looked at for Clorox Building
+- [1330 Broadway, Oakland](https://commons.wikimedia.org/wiki/File:1330_Broadway,_Oakland.jpg), Mx. Granger. Used in:
+  - `assets/landmarks/broadway_1330.glb`: looked at for 1330 Broadway, Oakland
+- [1330 Broadway, Oakland 2](https://commons.wikimedia.org/wiki/File:1330_Broadway,_Oakland_2.jpg), Mx. Granger. Used in:
+  - `assets/landmarks/broadway_1330.glb`: looked at for 1330 Broadway, Oakland
+- [17th & Broadway](https://scb.com/?p=24126), SCB. Used in:
+  - `assets/landmarks/the_alfred.glb`: looked at for The Alfred, 1640 Broadway, Oakland
+- [181 Fremont](https://www.skyscrapercenter.com/building/181-fremont/7585), The Skyscraper Center. Used in:
+  - `assets/landmarks/fremont_181.glb`: looked at for 181 Fremont
+- [1950 Franklin Street](https://commons.wikimedia.org/wiki/File:1950_Franklin_Street.jpg), Coolcaesar. Used in:
+  - `assets/landmarks/franklin_1950.glb`: looked at for 1950 Franklin Street, Oakland
+- [3911 Alemany Boulevard](https://www.walkscore.com/score/3911-alemany-blvd-san-francisco-ca-94132), Walk Score. Used in:
+  - `assets/landmarks/daly_city_flats.glb`: looked at for Blocks of flats north of Daly City station
+- [3981 Alemany Boulevard, San Francisco](https://www.sereno.com/424009022/3981-alemany-boulevard-san-francisco-california-94132-sfarmls), Christie's International Real Estate Sereno. Used in:
+  - `assets/landmarks/daly_city_flats.glb`: looked at for Blocks of flats north of Daly City station
+- [550 24th Street, Oakland](https://www.propertyshark.com/mason/Property/38497998/550-24-St-Oakland-CA-94612/), PropertyShark. Used in:
+  - `assets/landmarks/northgate_terrace.glb`: looked at for Northgate Terrace, 550 24th Street, Oakland
+- [555 California Street](https://www.skyscrapercenter.com/building/id/1091), The Skyscraper Center. Used in:
+  - `assets/landmarks/california_555.glb`: looked at for 555 California Street
+- [555 California Street from One Montgomery, San Francisco](https://commons.wikimedia.org/wiki/File:555_California_Street_from_One_Montgomery,_San_Francisco.jpg), The wub. Used in:
+  - `assets/landmarks/california_555.glb`: looked at for 555 California Street
+- [5th Street Lofts](https://www.rentable.co/oakland-ca/5th-street-lofts), Rentable. Used in:
+  - `assets/landmarks/fifth_street_lofts.glb`: looked at for 5th Street Lofts
+- [601 City Center, Oakland](https://commons.wikimedia.org/wiki/File:601_City_Center,_Oakland.jpg), Mx. Granger. Used in:
+  - `assets/landmarks/city_center_601.glb`: looked at for 601 City Center
+- [777](https://www.boeing.com/commercial/777), Boeing. Used in:
+  - `assets/landmarks/sfo_aircraft.glb`: looked at for Airliners at SFO's gates
+- [About The Tower](https://www.sutrotower.com/about), Sutro Tower. Used in:
+  - `assets/landmarks/sutro_tower.glb`: looked at for Sutro Tower
+- [Aerial view of Downtown Oakland, December 2022](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Downtown_Oakland,_December_2022.JPG), Pi.1415926535. Used in:
+  - `assets/landmarks/atlas_oakland.glb`: looked at for Atlas, 385 14th Street, Oakland
+  - `assets/landmarks/broadway_1330.glb`: looked at for 1330 Broadway, Oakland
+- [Aerial view of Uptown Oakland and Lakeside (2), September 2022](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Uptown_Oakland_and_Lakeside_(2),_September_2022.JPG), Pi.1415926535. Used in:
+  - `assets/landmarks/the_alfred.glb`: looked at for The Alfred, 1640 Broadway, Oakland
+- [Airbus A320](https://www.dimensions.com/element/airbus-a320), Dimensions.com. Used in:
+  - `assets/landmarks/sfo_aircraft.glb`: looked at for Airliners at SFO's gates
+- [AirTrain at Garage G BART station, February 2020](https://commons.wikimedia.org/wiki/File:AirTrain_at_Garage_G_BART_station,_February_2020.jpg), Stilfehler. Used in:
+  - `assets/landmarks/sfo_airtrain_terminals.glb`: looked at for SFO AirTrain, Terminals 1 to 3
+- [AirTrain nearing West Field Road station, July 2018](https://commons.wikimedia.org/wiki/File:AirTrain_nearing_West_Field_Road_station,_July_2018.JPG), Pi.1415926535. Used in:
+  - `assets/landmarks/sfo_airtrain_west_field.glb`: looked at for SFO AirTrain, West Field Road
+- [Airtrain SFO West Field Road Station](https://commons.wikimedia.org/wiki/File:Airtrain_SFO_West_Field_Road_Station.jpg), Grendelkhan. Used in:
+  - `assets/landmarks/sfo_airtrain_west_field.glb`: looked at for SFO AirTrain, West Field Road
+- [Askcomheadquarters](https://commons.wikimedia.org/wiki/File:Askcomheadquarters.jpg), Coolcaesar. Used in:
+  - `assets/landmarks/city_center_555.glb`: looked at for 555 City Center
+- [Avialabs brochure (August 2025)](https://assets.cushmanwakefield.com/-/pmedia/181424/0/avialabs-brochure-08-2025.pdf), Cushman & Wakefield. Used in:
+  - `assets/landmarks/millbrae_garage.glb`: looked at for Millbrae station garage
+  - `assets/landmarks/millbrae_labs.glb`: looked at for Laboratories on Harriet Tubman Way, Millbrae
+- [Balboa Park Pool Renovation](https://archive.aiasf.org/architecture/design-awards/2021-honorees/balboa-park-pool-renovation/), AIA San Francisco. Used in:
+  - `assets/landmarks/balboa_pool.glb`: looked at for Balboa Pool
+- [Balboa Park station and Muni yard, January 2018](https://commons.wikimedia.org/wiki/File:Balboa_Park_station_and_Muni_yard,_January_2018.JPG), Pi.1415926535. Used in:
+  - `assets/landmarks/muni_green.glb`: looked at for Muni's Green rail yard, Balboa Park
+  - `assets/landmarks/muni_trams.glb`: looked at for Trams in Muni's Green yard
+- [Balboa Pool](https://kuthranieri.com/balboa-pool/), Kuth Ranieri Architects. Used in:
+  - `assets/landmarks/balboa_pool.glb`: looked at for Balboa Pool
+- [BART Accessibility Guide (May 2026)](https://www.bart.gov/sites/default/files/2026-05/FINAL-Accessibility%20guide-May%202026.pdf), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/people/people.glb`: door decals mark where the doors stop, so riders wait near them; do not approach the train until it stops; allow passengers to exit before entering
+- [BART Cab Cam: Red Line from Millbrae to Richmond](https://www.youtube.com/watch?v=yYVpPqd66FA), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/landmarks/blue_grey_flats.glb`: looked at for Grey-blue flats beside the track, El Cerrito
+  - `assets/landmarks/brighton_flats.glb`: looked at for Flats on Brighton Avenue, Albany
+  - `assets/landmarks/fifth_street_offices.glb`: looked at for 499 5th Street and 401 Broadway, Oakland
+  - `assets/landmarks/mlk_flats.glb`: looked at for Flats on Martin Luther King Jr Way, Oakland
+  - `assets/landmarks/northgate_terrace.glb`: looked at for Northgate Terrace, 550 24th Street, Oakland
+  - `assets/landmarks/richmond_courthouse.glb`: looked at for George D. Carroll Courthouse, 100 37th Street, Richmond
+  - `assets/landmarks/richmond_health_center.glb`: looked at for Former Richmond Health Center, 100 38th Street
+  - `assets/landmarks/richmond_solar_roof.glb`: looked at for Solar roof over a car park, Richmond
+  - `assets/landmarks/richmond_warehouse.glb`: looked at for Warehouse beside the track, Richmond
+  - `assets/landmarks/richmond_warehouse_end.glb`: looked at for North end of the warehouse, Richmond
+  - `assets/landmarks/richmond_water_tank.glb`: looked at for Water tank, Richmond
+  - `assets/landmarks/schmidt_flats.glb`: looked at for Flats on Schmidt Lane, El Cerrito
+  - `assets/landmarks/white_gables.glb`: looked at for White flats beside the track, El Cerrito
+- [BART Cab Cam: Red Line from Richmond to Millbrae](https://www.youtube.com/watch?v=75uZBphGvhE), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/landmarks/blue_grey_flats.glb`: looked at for Grey-blue flats beside the track, El Cerrito
+  - `assets/landmarks/brighton_flats.glb`: looked at for Flats on Brighton Avenue, Albany
+  - `assets/landmarks/fifth_street_offices.glb`: looked at for 499 5th Street and 401 Broadway, Oakland
+  - `assets/landmarks/fourth_street.glb`: looked at for 4th Street shops and houses, Oakland
+  - `assets/landmarks/jefferson_street.glb`: looked at for Jefferson Street workshops and houses, Oakland
+  - `assets/landmarks/mlk_flats.glb`: looked at for Flats on Martin Luther King Jr Way, Oakland
+  - `assets/landmarks/northgate_terrace.glb`: looked at for Northgate Terrace, 550 24th Street, Oakland
+  - `assets/landmarks/richmond_warehouse.glb`: looked at for Warehouse beside the track, Richmond
+  - `assets/landmarks/schmidt_flats.glb`: looked at for Flats on Schmidt Lane, El Cerrito
+  - `assets/landmarks/white_gables.glb`: looked at for White flats beside the track, El Cerrito
+- [BART hourly origin-destination ridership, 2025](https://www.bart.gov/about/reports/ridership), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/people/people.glb`: how many people wait at each station in each hour, on which side, who boards each train and how many step off (assets/people/ridership.json)
+  - `assets/people/people.glb`: check of the hourly totals (pipeline/people_ridership.py)
+- [BART Millbrae Parking Structure](https://www.watrydesign.com/project/bart-millbrae-parking-structure), Watry Design. Used in:
+  - `assets/landmarks/millbrae_garage.glb`: looked at for Millbrae station garage
+- [BART news article of 6 February 2017 on escalators](https://www.bart.gov/news/articles/2017/news20170206), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/people/people.glb`: escalators run at 90 ft/min (shorter) or 120 ft/min, for the speed people ride them
+- [BART podcast, 9 January 2024](https://www.bart.gov/news/articles/2024/news20240109), San Francisco Bay Area Rapid Transit District. Used in:
+  - `sim/src/config.js`: the train's acceleration and braking
+- [BART San Bruno](https://opacengineers.com/projects/BARTSanBruno), OPAC Consulting Engineers. Used in:
+  - `blender/build_station_san_bruno.py`: looked at for the station's layout
+- [BART Seismic Retrofit Environmental Assessment (2005)](https://www.bart.gov/sites/default/files/docs/BART_EQS_EA.pdf), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/sf/stations/west_oakland.glb`: The aerial transition structure carries the tracks 22 ft above ground from the Oakland portal; West Oakland's piers and canopies
+- [BART System Facts](https://www.bart.gov/about/history/facts), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/train/fotf_d_car.glb`: length over couplers, 70 ft
+  - `assets/train/fotf_e_car.glb`: length over couplers, 70 ft
+- [BART system map](https://www.bart.gov/system-map), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/people/people.glb`: which East Bay stations the Yellow line to Antioch serves
+- [BART's podcast of 16 January 2019, with a train operator](https://www.bart.gov/node/31871), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/train/fotf_d_car.glb`: how an operator uses the two cab screens
+- [Bay Area Rapid Transit rolling stock](https://en.wikipedia.org/wiki/Bay_Area_Rapid_Transit_rolling_stock), Wikipedia contributors. Used in:
+  - `sim/src/config.js`: the train's acceleration and braking
+- [Bluegum eucalyptus, in Common Forest Trees of Hawaii](https://www.ctahr.hawaii.edu/gsp/doc/Forestry/Little_Skolmen_CFT/CFT_Eucalyptus_globulus.pdf), Elbert L. Little and Roger G. Skolmen (USDA Forest Service). Used in:
+  - `assets/sf/above_ground.glb`: blue gum form: tall straight trunk, narrow irregular crown, drooping foliage; smooth pale bark (Wikipedia, Eucalyptus globulus)
+- [BRIDGE Housing Debuts $45M, 119-Unit TOD](https://www.globest.com/2010/05/12/bridge-housing-debuts-45m-119-unit-tod/), GlobeSt.com. Used in:
+  - `assets/landmarks/colma_terraza.glb`: looked at for La Terraza and the flats at Colma station
+- [Broadway northbound at 14th Street, May 2020](https://commons.wikimedia.org/wiki/File:Broadway_northbound_at_14th_Street,_May_2020.jpg), BayAreaMetro. Used in:
+  - `assets/landmarks/the_alfred.glb`: looked at for The Alfred, 1640 Broadway, Oakland
+- [Category:Container cranes at the Port of Oakland](https://commons.wikimedia.org/wiki/Category:Container_cranes_at_the_Port_of_Oakland), Wikimedia Commons contributors. Used in:
+  - `assets/landmarks/cranes_howard.glb`: looked at for Port of Oakland cranes, Inner Harbor
+  - `assets/landmarks/cranes_middle.glb`: looked at for Port of Oakland cranes, Middle Harbor
+  - `assets/landmarks/cranes_north.glb`: looked at for Port of Oakland cranes, Outer Harbor north
+  - `assets/landmarks/cranes_outer.glb`: looked at for Port of Oakland cranes, Outer Harbor west
+  - `assets/landmarks/cranes_seventh.glb`: looked at for Port of Oakland cranes, Seventh Street
+  - `assets/landmarks/cranes_tall.glb`: looked at for Port of Oakland cranes, Middle Harbor, raised cranes
+- [CCSF Ocean Avenue Campus](https://commons.wikimedia.org/wiki/File:CCSF_Ocean_Avenue_Campus.jpg), Shannon Badiee. Used in:
+  - `assets/landmarks/city_college.glb`: looked at for City College of San Francisco
+- [CCSF STEAM](https://commons.wikimedia.org/wiki/File:CCSF_STEAM.jpg), Mariwlqs. Used in:
+  - `assets/landmarks/city_college.glb`: looked at for City College of San Francisco
+- [Center 21, 2101 Webster St](https://property.jll.com/listings/center-21-2101-webster-st-east-bay), JLL. Used in:
+  - `assets/landmarks/webster_2101.glb`: looked at for 2101 Webster Street, Oakland
+- [Children's Hospital Oakland](https://localwiki.org/oakland/Children%27s_Hospital_Oakland), Oakland LocalWiki. Used in:
+  - `assets/landmarks/childrens_main.glb`: looked at for Children's Hospital Oakland, main hospital
+- [Children's Hospital Oakland Historic Resource Evaluation, Part 1 (2013)](https://oaklandca.s3.us-west-1.amazonaws.com/oakca1/groups/ceda/documents/report/oak042321.pdf), Page & Turnbull. Used in:
+  - `assets/landmarks/childrens_garage.glb`: looked at for Children's Hospital Oakland, garage
+- [Cinemark Century at Tanforan and XD, photos](https://cinematreasures.org/theaters/46489/photos), Cinema Treasures. Used in:
+  - `assets/landmarks/tanforan_theatre.glb`: looked at for Century theatre at Tanforan
+- [Cinemark Century Daly City 20 XD & IMAX, photo 257553](https://cinematreasures.org/theaters/13381/photos/257553), Cinema Treasures. Used in:
+  - `assets/landmarks/daly_city_century.glb`: looked at for Century 20 Daly City
+- [Cinemark Century Daly City 20 XD & IMAX, photo 497503](https://cinematreasures.org/theaters/13381/photos/497503), Cinema Treasures. Used in:
+  - `assets/landmarks/daly_city_century.glb`: looked at for Century 20 Daly City
+- [City College of San Francisco Facilities Master Plan](https://www.ccsf.edu/sites/default/files/2023/document/fmp-03182019-1.pdf), City College of San Francisco. Used in:
+  - `assets/landmarks/city_college.glb`: looked at for City College of San Francisco
+  - `assets/landmarks/city_college_arts.glb`: looked at for City College Creative Arts and Harry Britt buildings
+  - `assets/landmarks/city_college_wellness.glb`: looked at for City College Wellness Center
+- [City College of San Francisco Multi-Use Building](https://www.enr.com/articles/10475-city-college-of-san-francisco-multi-use-building), Engineering News-Record. Used in:
+  - `assets/landmarks/city_college_arts.glb`: looked at for City College Creative Arts and Harry Britt buildings
+- [City College of SF](https://www.kmdarchitects.com/city-college-of-sf), KMD Architects. Used in:
+  - `assets/landmarks/city_college_wellness.glb`: looked at for City College Wellness Center
+- [Cold storage facility opens in Port of Oakland](https://www.freightwaves.com/news/cold-storage-facility-opens-in-port-of-oakland), FreightWaves. Used in:
+  - `assets/landmarks/port_cool.glb`: looked at for Cool Port Oakland
+- [Colma station facing north, March 2018](https://commons.wikimedia.org/wiki/File:Colma_station_facing_north,_March_2018.JPG), Pi.1415926535. Used in:
+  - `assets/landmarks/colma_garage.glb`: looked at for Colma station garage
+- [Colma station from the northwest, July 2023](https://commons.wikimedia.org/wiki/File:Colma_station_from_the_northwest,_July_2023.jpg), Pi.1415926535. Used in:
+  - `assets/landmarks/colma_garage.glb`: looked at for Colma station garage
+- [Completed TOD projects](https://www.bart.gov/about/business/tod/completed), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/landmarks/macarthur_commons.glb`: looked at for MacArthur Commons
+- [Construction Finished For 385 14th Street, Downtown Oakland](https://sfyimby.com/2021/01/construction-finished-for-385-14th-street-downtown-oakland.html), San Francisco YIMBY. Used in:
+  - `assets/landmarks/atlas_oakland.glb`: looked at for Atlas, 385 14th Street, Oakland
+- [Construction Wrapping Up, Leasing Starts for 2016 Telegraph Avenue, Downtown Oakland](https://sfyimby.com/2022/02/construction-wrapping-up-leasing-starts-for-2016-telegraph-avenue-downtown-oakland.html), San Francisco YIMBY. Used in:
+  - `assets/landmarks/forma_apartments.glb`: looked at for Forma, 2016 Telegraph Avenue, Oakland
+- [Costly New Parking Garages Still Gobbling Up Land at BART Stations](https://sf.streetsblog.org/2014/09/12/costly-new-parking-garages-still-gobbling-up-land-at-bart-stations), Streetsblog San Francisco. Used in:
+  - `assets/landmarks/macarthur_garage.glb`: looked at for MacArthur BART garage
+- [Daly City (All San Francisco BART Routes)](https://subwaynut.com/california/bart/daly_city), The SubwayNut. Used in:
+  - `assets/landmarks/daly_city_bart_garage.glb`: looked at for Daly City station garages
+- [Decision 81248 (1973, C.9445)](https://files.cpuc.ca.gov/LegacyCPUCDecisionsAndResolutions/Decisions/Decisions_D73751_to_D86500/D81248_19730410_C9445.pdf), California Public Utilities Commission. Used in:
+  - `sim/src/config.js`: the train's acceleration and braking
+- [Del Norte Place Apartment Homes](https://www.rentable.co/el-cerrito-ca/del-norte-place-apartment-homes), Rentable. Used in:
+  - `assets/landmarks/del_norte_place.glb`: looked at for Del Norte Place
+- [Demolition Complete, Eikon Leases Offices at Millbrae Life Sciences Campus](https://sfyimby.com/?p=18878), San Francisco YIMBY. Used in:
+  - `assets/landmarks/millbrae_labs.glb`: looked at for Laboratories on Harriet Tubman Way, Millbrae
+- [Directions to Oakland Machine Works](http://www.oaklandmachineworks.com/directions.html), Oakland Machine Works. Used in:
+  - `assets/landmarks/oakland_machine_works.glb`: looked at for Oakland Machine Works
+- [Done! Four cranes raised to soar 393 feet at Port of Oakland](https://www.portofoakland.com/done-four-cranes-raised-soar-393-feet-port-oakland), Port of Oakland. Used in:
+  - `assets/landmarks/cranes_howard.glb`: looked at for Port of Oakland cranes, Inner Harbor
+  - `assets/landmarks/cranes_middle.glb`: looked at for Port of Oakland cranes, Middle Harbor
+  - `assets/landmarks/cranes_north.glb`: looked at for Port of Oakland cranes, Outer Harbor north
+  - `assets/landmarks/cranes_outer.glb`: looked at for Port of Oakland cranes, Outer Harbor west
+  - `assets/landmarks/cranes_seventh.glb`: looked at for Port of Oakland cranes, Seventh Street
+  - `assets/landmarks/cranes_tall.glb`: looked at for Port of Oakland cranes, Middle Harbor, raised cranes
+- [Duggan's Serra Mortuary Expansion](https://vmwp.com/?p=4830), Van Meter Williams Pollack. Used in:
+  - `assets/landmarks/colma_mortuary.glb`: looked at for Duggan's Serra Mortuary
+- [El Cerrito City Hall](https://willisconstruction.com/el-cerrito-city-hall/), Willis Construction. Used in:
+  - `assets/landmarks/el_cerrito_city_hall.glb`: looked at for El Cerrito City Hall
+- [El Cerrito Plaza](https://www.regencycenters.com/property/detail/176/El-Cerrito-Plaza), Regency Centers. Used in:
+  - `assets/landmarks/el_cerrito_plaza.glb`: looked at for El Cerrito Plaza shops
+- [Elihu M. Harris State Office Building](https://commons.wikimedia.org/wiki/File:Elihu_M._Harris_State_Office_Building.jpg), Kaldari. Used in:
+  - `assets/landmarks/harris_state.glb`: looked at for Elihu M. Harris State Office Building
+- [Elkton Shops Part 2: Green Division and the Start of Muni Metro](https://www.sfmta.com/blog/elkton-shops-part-2-green-division-and-start-muni-metro), SFMTA. Used in:
+  - `assets/landmarks/muni_green.glb`: looked at for Muni's Green rail yard, Balboa Park
+- [Elora](https://bridgehousing.com/properties/mayfair), BRIDGE Housing. Used in:
+  - `assets/landmarks/mayfair_del_norte.glb`: looked at for Mayfair Station Apartments
+- [Engineering Geology of the Bay Area Rapid Transit (BART) System, 1964-75](http://sonic.net/~mly/www.geolith.com/bart/), J. David Rogers and Ralph B. Peck. Used in:
+  - `assets/sf/tunnel.glb`: steel liner rings 30 in wide, bore 17 ft across
+  - `assets/sf/film_alignment.json`: the 30 in liner rings as the film's ruler
+- [Esther's Orbit Room](https://localwiki.org/oakland/Esther%27s_Orbit_Room), Oakland LocalWiki. Used in:
+  - `assets/landmarks/esthers_orbit_room.glb`: looked at for Esther's Orbit Room block
+- [Expanded Plans for 1855-1881 North Rollins Road, Burlingame](https://sfyimby.com/?p=21337), San Francisco YIMBY. Used in:
+  - `assets/landmarks/millbrae_rollins.glb`: looked at for The Rollins and its neighbour, Millbrae
+- [Facilities](https://www.duggans-serra.com/who-we-are/facilities), Duggan's Serra Mortuary. Used in:
+  - `assets/landmarks/colma_mortuary.glb`: looked at for Duggan's Serra Mortuary
+- [Flying the Main Line: A History of United Airlines](https://www.sfomuseum.org/node/22307), SFO Museum. Used in:
+  - `assets/landmarks/sfo_united_hangar.glb`: looked at for United Airlines maintenance hangar
+- [Frank Hagel Federal Building in Richmond, California](https://commons.wikimedia.org/wiki/File:Frank_Hagel_Federal_Building_in_Richmond,_California.jpg), Mary Margaret Carr, GSA. Used in:
+  - `assets/landmarks/ssa_richmond.glb`: looked at for Social Security Building, Richmond
+- [Garage A (SFO AirTrain)](https://subwaynut.com/california/sfo_airtrain/garage_a/index.php), The SubwayNut. Used in:
+  - `assets/landmarks/sfo_airtrain_hyatt.glb`: looked at for SFO AirTrain, Garage A and Grand Hyatt
+- [Gateway at Millbrae Officially Opens in San Mateo County](https://sfyimby.com/2023/04/gateway-at-millbrae-officially-opens-in-san-mateo-county.html), San Francisco YIMBY. Used in:
+  - `assets/landmarks/millbrae_gateway.glb`: looked at for Gateway at Millbrae Station
+  - `assets/landmarks/millbrae_rollins.glb`: looked at for The Rollins and its neighbour, Millbrae
+- [Gateway at Millbrae Station Rollins Apartments](https://www.blach.com/?p=6204), Blach Construction. Used in:
+  - `assets/landmarks/millbrae_rollins.glb`: looked at for The Rollins and its neighbour, Millbrae
+- [George D. Carroll Courthouse](https://contracosta.courts.ca.gov/location/george-d-carroll-courthouse), Superior Court of California, County of Contra Costa. Used in:
+  - `assets/landmarks/richmond_courthouse.glb`: looked at for George D. Carroll Courthouse, 100 37th Street, Richmond
+- [Grand Hyatt at SFO](https://commons.wikimedia.org/wiki/File:Grand_Hyatt_at_SFO.jpg), Suiren2022. Used in:
+  - `assets/landmarks/sfo_hyatt.glb`: looked at for Grand Hyatt at SFO
+- [Grand Hyatt at SFO (SFO AirTrain)](https://subwaynut.com/california/sfo_airtrain/grand_hyatt_at_sfo/index.php), The SubwayNut. Used in:
+  - `assets/landmarks/sfo_airtrain_hyatt.glb`: looked at for SFO AirTrain, Garage A and Grand Hyatt
+- [Hanover Burlingame](https://www.hanoverco.com/property/hanover-burlingame/), The Hanover Company. Used in:
+  - `assets/landmarks/millbrae_rollins.glb`: looked at for The Rollins and its neighbour, Millbrae
+- [Injury prevention and evacuations](https://www.bart.gov/safety), San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/people/people.glb`: riders keep clear of the doors when entering and exiting, so boarders wait for people stepping off
+- [International Terminal of San Francisco International Airport2](https://commons.wikimedia.org/wiki/File:International_Terminal_of_San_Francisco_International_Airport2.jpg), Constantine Kulikovsky. Used in:
+  - `assets/landmarks/sfo_garages.glb`: looked at for SFO garages A and G
+  - `assets/landmarks/sfo_international.glb`: looked at for SFO International Terminal
+- [J. D. Rogers and R. B. Peck, Engineering Geology of the BART System, figure 3 (tube general profile, 1965)](http://sonic.net/~mly/www.geolith.com/bart/figure3.html), J. D. Rogers and R. B. Peck. Used in:
+  - `assets/sf/stations/west_oakland.glb`: Top-of-rail profile of the tube read point by point (pipeline/transbay_profile.py); -85 ft at the SF vent structure, 3 percent grades
+- [JCPenney, Shops at Tanforan exterior](https://commons.wikimedia.org/wiki/File:JCPenney,_Shops_at_Tanforan_exterior.JPG), BrokenSphere. Used in:
+  - `assets/landmarks/tanforan.glb`: looked at for The Shops at Tanforan
+- [Juniper at Westlake](https://www.apartmentlist.com/ca/daly-city/juniper-at-westlake), Apartment List. Used in:
+  - `assets/landmarks/daly_city_poncetta.glb`: looked at for Flats on Poncetta Drive, Daly City
+- [Juniper in Daly City](https://www.greystar.com/juniper-daly-city-ca/p_20111), Greystar. Used in:
+  - `assets/landmarks/daly_city_poncetta.glb`: looked at for Flats on Poncetta Drive, Daly City
+- [Kaiser Engineering Building](https://commons.wikimedia.org/wiki/File:Kaiser_Engineering_Building.jpg), Mx. Granger. Used in:
+  - `assets/landmarks/harrison_1800.glb`: looked at for 1800 Harrison Street, Oakland
+- [Kapuso at the Upper Yard](https://mithun.com/project/balboa-park-upper-yard/), Mithun. Used in:
+  - `assets/landmarks/city_college_wellness.glb`: looked at for City College Wellness Center
+  - `assets/landmarks/geneva_car_barn.glb`: looked at for Geneva Car Barn and Powerhouse
+  - `assets/landmarks/kapuso.glb`: looked at for Kapuso at the Upper Yard
+  - `assets/landmarks/muni_green.glb`: looked at for Muni's Green rail yard, Balboa Park
+- [Kapuso at the Upper Yard](https://www.e-architect.com/sanfrancisco/kapuso-at-the-upper-yard), e-architect. Used in:
+  - `assets/landmarks/kapuso.glb`: looked at for Kapuso at the Upper Yard
+- [La Terrazza](https://www.rentable.co/colma-ca/la-terrazza), Rentable. Used in:
+  - `assets/landmarks/colma_terraza.glb`: looked at for La Terraza and the flats at Colma station
+- [La Terrazza](https://www.apartmentlist.com/ca/colma/la-terrazza), Apartment List. Used in:
+  - `assets/landmarks/colma_terraza.glb`: looked at for La Terraza and the flats at Colma station
+- [Lineage and Dreisbach open Lineage Cool Port Oakland](https://portofoakland.com/?p=22779), Port of Oakland. Used in:
+  - `assets/landmarks/port_cool.glb`: looked at for Cool Port Oakland
+- [List of Buildings (July 2013)](https://permits.acgov.org/pwa/documents/gsa-List-of-Buildings-July2013.pdf), Alameda County General Services Agency. Used in:
+  - `assets/landmarks/fifth_street_offices.glb`: looked at for 499 5th Street and 401 Broadway, Oakland
+- [Lorin Theater](https://berkeleyplaques.org/?p=5403), Berkeley Historical Plaque Project. Used in:
+  - `assets/landmarks/phillips_temple.glb`: looked at for Phillips Temple C.M.E. Church
+- [Lorin Theatre (Phillips Temple)](https://theclio.com/entry/42133), Clio. Used in:
+  - `assets/landmarks/phillips_temple.glb`: looked at for Phillips Temple C.M.E. Church
+- [Lufthansa Airbus A380-841 D-AIMJ (16240789733)](https://commons.wikimedia.org/wiki/File:Lufthansa_Airbus_A380-841_D-AIMJ_(16240789733).jpg), Kohei Kanno from Sunnyvale, United States. Used in:
+  - `assets/landmarks/sfo_terminals.glb`: looked at for SFO Terminals 1, 2 and 3
+  - `assets/landmarks/sign_hill.glb`: looked at for South San Francisco hillside sign
+- [Mandela Gateway](https://bridgehousing.com/properties/mandela-gateway/), BRIDGE Housing. Used in:
+  - `assets/landmarks/seventh_west.glb`: looked at for Mandela Gateway
+- [Mayfair: A Modular Case Study](https://modular.org/2021/05/03/mayfair-modular-case-study), Modular Building Institute. Used in:
+  - `assets/landmarks/mayfair_del_norte.glb`: looked at for Mayfair Station Apartments
+- [Metro 510](https://www.rentable.co/el-cerrito-ca/512-el-cerrito-plz), Rentable. Used in:
+  - `assets/landmarks/plaza_apartments.glb`: looked at for Flats at El Cerrito Plaza
+- [Millbrae (1978)](https://www.caltrain.com/about-caltrain/caltrain-history/historic-stations/millbrae-1978), Caltrain. Used in:
+  - `assets/landmarks/millbrae_depot.glb`: looked at for Millbrae's old depot
+- [Millbrae biotech campus to welcome tenants by early 2025](https://www.smdailyjournal.com/news/local/millbrae-biotech-campus-to-welcome-tenants-by-early-2025/article_bc227ed8-9d91-11ee-a615-7b1bcf8152f4.html), San Mateo Daily Journal. Used in:
+  - `assets/landmarks/millbrae_labs.glb`: looked at for Laboratories on Harriet Tubman Way, Millbrae
+- [Modern Steel Construction, July 2001](https://www.aisc.org/globalassets/modern-steel/archives/2001/07/), American Institute of Steel Construction. Used in:
+  - `assets/landmarks/sfo_international.glb`: looked at for SFO International Terminal
+- [Multi-Use-Building Rebranded in Honor of Harry Britt](https://theguardsman.com/3_news_harrybritt_adkins/), The Guardsman. Used in:
+  - `assets/landmarks/city_college_arts.glb`: looked at for City College Creative Arts and Harry Britt buildings
+- [Muni 1080 and LRV4 from above at Muni Metro East, July 2019](https://commons.wikimedia.org/wiki/File:Muni_1080_and_LRV4_from_above_at_Muni_Metro_East,_July_2019.jpg), Marcin Wichary from San Francisco, Calif.. Used in:
+  - `assets/landmarks/muni_trams.glb`: looked at for Trams in Muni's Green yard
+- [National Register #96000761: South San Francisco Hillside Sign](https://noehill.com/sanmateo/nat1996000761.asp), NoeHill. Used in:
+  - `assets/landmarks/sign_hill.glb`: looked at for South San Francisco hillside sign
+- [National Register of Historic Places registration form, Glen Park BART Station (draft, 2019)](https://demo2.parks.ca.gov/pages/1067/files/CA_San%20Francisco_Glen%20Park%20BART%20Station_DRAFT.pdf), Christopher VerPlanck, VerPlanck Historic Preservation Consulting. Used in:
+  - `assets/sf/stations/glen_park.glb`: platform and trackway widths, slate cladding, granite, marble, painted beams, utility strips, daylight slits
+- [National Register of Historic Places registration form, University High School](https://npgallery.nps.gov/GetAsset/e415c4bf-8ca2-42fa-9bee-a6696c2de09f), National Park Service. Used in:
+  - `assets/landmarks/north_oakland_senior_center.glb`: looked at for North Oakland Senior Center
+- [Negative: San Francisco International Airport (SFO), Super Bay Hangar construction](https://collection.sfomuseum.org/objects/1511948883), SFO Museum. Used in:
+  - `assets/landmarks/sfo_superbay.glb`: looked at for SFO Superbay hangar
+- [Newsroom](https://newsroom.hyatt.com/), Hyatt. Used in:
+  - `assets/landmarks/sfo_hyatt.glb`: looked at for Grand Hyatt at SFO
+- [Northgate Terrace](https://affordablehousinghub.org/housing/california/alameda-county/oakland/northgate-terrace-1227-lihtc), Affordable Housing Hub. Used in:
+  - `assets/landmarks/northgate_terrace.glb`: looked at for Northgate Terrace, 550 24th Street, Oakland
+- [Northwest corner of Millbrae station, June 2018](https://commons.wikimedia.org/wiki/File:Northwest_corner_of_Millbrae_station,_June_2018.JPG), Pi.1415926535. Used in:
+  - `assets/landmarks/millbrae_depot.glb`: looked at for Millbrae's old depot
+- [NTSB Railroad Accident Report RAR-79-05, BART Transbay Tube fire (1979): Figure 3 and Appendix B](https://www.ntsb.gov/investigations/AccidentReports/Reports/RAR7905.pdf), US National Transportation Safety Board. Used in:
+  - `assets/sf/stations/west_oakland.glb`: Tube cross-section (bore radius, track offset, walkway, gallery, track centres), mileposts of the portal, vent structures and gallery doors, fluorescent lights every 50 ft
+- [Oakland Main Post Office](https://localwiki.org/oakland/Oakland_Main_Post_Office), Oakland LocalWiki. Used in:
+  - `assets/landmarks/usps_garage.glb`: looked at for Oakland Mail Center Garage
+  - `assets/landmarks/usps_oakland.glb`: looked at for Oakland Main Post Office
+- [Oakland, CA skyline banner (2025)](https://commons.wikimedia.org/wiki/File:Oakland,_CA_skyline_banner_(2025).jpg), Ligocsicnarf89. Used in:
+  - `assets/landmarks/atlas_oakland.glb`: looked at for Atlas, 385 14th Street, Oakland
+  - `assets/landmarks/broadway_1900.glb`: looked at for 1900 Broadway, Oakland
+  - `assets/landmarks/the_alfred.glb`: looked at for The Alfred, 1640 Broadway, Oakland
+- [Oceanview Village, San Francisco](https://www.zillow.com/b/oceanview-village-san-francisco-ca-5hDzLD), Zillow. Used in:
+  - `assets/landmarks/daly_city_flats.glb`: looked at for Blocks of flats north of Daly City station
+- [Ohlone Gardens](https://vmwp.com/?p=1844), Van Meter Williams Pollack. Used in:
+  - `assets/landmarks/ohlone_gardens.glb`: looked at for Ohlone Gardens
+- [Ohlone Gardens, exterior photo](https://www.vmwp.com/wpress/wp-content/uploads/2018_Ohlone-Exterior.jpg), Van Meter Williams Pollack. Used in:
+  - `assets/landmarks/ohlone_gardens.glb`: looked at for Ohlone Gardens
+- [Ohlone Gardens, photo 12](https://www.vmwp.com/wpress/wp-content/uploads/OhloneGardens_012-reduced.jpg), Van Meter Williams Pollack. Used in:
+  - `assets/landmarks/ohlone_gardens.glb`: looked at for Ohlone Gardens
+- [One-of-a-Kind Design (October 2007)](https://www.structuremag.org/wp-content/uploads/2014/09/F-SFOB-NaderMaroney-Oct071.pdf), Marwan Nader and Brian Maroney, Structure magazine. Used in:
+  - `assets/landmarks/bay_bridge_east.glb`: looked at for Bay Bridge, east span
+- [OpenStreetMap relation 3017730](https://www.openstreetmap.org/relation/3017730), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/evelyn_apartments.glb`: looked at for Flats on Evelyn Avenue, Albany
+- [OpenStreetMap relation 6232219](https://www.openstreetmap.org/relation/6232219), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/telephone_building.glb`: looked at for Telephone building, 1587 Franklin Street, Oakland
+- [OpenStreetMap way 121551547](https://www.openstreetmap.org/way/121551547), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/usps_garage.glb`: looked at for Oakland Mail Center Garage
+- [OpenStreetMap way 1274809398](https://www.openstreetmap.org/way/1274809398), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/seventh_west.glb`: looked at for Mandela Gateway
+- [OpenStreetMap way 142178695](https://www.openstreetmap.org/way/142178695), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/fifth_street_offices.glb`: looked at for 499 5th Street and 401 Broadway, Oakland
+- [OpenStreetMap way 142178714](https://www.openstreetmap.org/way/142178714), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/oakland_machine_works.glb`: looked at for Oakland Machine Works
+- [OpenStreetMap way 149328944](https://www.openstreetmap.org/way/149328944), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/seventh_west.glb`: looked at for Mandela Gateway
+- [OpenStreetMap way 150123919](https://www.openstreetmap.org/way/150123919), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/richmond_courthouse.glb`: looked at for George D. Carroll Courthouse, 100 37th Street, Richmond
+- [OpenStreetMap way 150123924](https://www.openstreetmap.org/way/150123924), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/richmond_health_center.glb`: looked at for Former Richmond Health Center, 100 38th Street
+- [OpenStreetMap way 221408284](https://www.openstreetmap.org/way/221408284), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/northgate_terrace.glb`: looked at for Northgate Terrace, 550 24th Street, Oakland
+- [OpenStreetMap way 227093723](https://www.openstreetmap.org/way/227093723), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/evelyn_apartments.glb`: looked at for Flats on Evelyn Avenue, Albany
+- [OpenStreetMap way 22971136](https://www.openstreetmap.org/way/22971136), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/fifth_street_offices.glb`: looked at for 499 5th Street and 401 Broadway, Oakland
+- [OpenStreetMap way 22971147](https://www.openstreetmap.org/way/22971147), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/marriott_oakland.glb`: looked at for Oakland Marriott City Center
+- [OpenStreetMap way 24206447](https://www.openstreetmap.org/way/24206447), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/home_depot_el_cerrito.glb`: looked at for The Home Depot, El Cerrito
+- [OpenStreetMap way 250958276](https://www.openstreetmap.org/way/250958276), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/port_shed.glb`: looked at for Gabled shed and radio mast, West Oakland yard
+- [OpenStreetMap way 307392733](https://www.openstreetmap.org/way/307392733), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/macarthur_garage.glb`: looked at for MacArthur BART garage
+- [OpenStreetMap way 309028465](https://www.openstreetmap.org/way/309028465), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/jefferson_street.glb`: looked at for Jefferson Street workshops and houses, Oakland
+- [OpenStreetMap way 310613053](https://www.openstreetmap.org/way/310613053), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/slim_jenkins_court.glb`: looked at for Slim Jenkins Court
+- [OpenStreetMap way 338402053](https://www.openstreetmap.org/way/338402053), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/fourth_street.glb`: looked at for 4th Street shops and houses, Oakland
+- [OpenStreetMap way 368009893](https://www.openstreetmap.org/way/368009893), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/oakland_machine_works.glb`: looked at for Oakland Machine Works
+- [OpenStreetMap way 368009894](https://www.openstreetmap.org/way/368009894), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/fourth_street.glb`: looked at for 4th Street shops and houses, Oakland
+- [OpenStreetMap way 36978930](https://www.openstreetmap.org/way/36978930), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/webster_2101.glb`: looked at for 2101 Webster Street, Oakland
+- [OpenStreetMap way 377378606](https://www.openstreetmap.org/way/377378606), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/jefferson_street.glb`: looked at for Jefferson Street workshops and houses, Oakland
+- [OpenStreetMap way 406235593](https://www.openstreetmap.org/way/406235593), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/northgate_grandview.glb`: looked at for Northgate Grandview Apartments
+- [OpenStreetMap way 481593881](https://www.openstreetmap.org/way/481593881), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/richmond_metrowalk.glb`: looked at for Metro Walk townhouses, Richmond
+- [OpenStreetMap way 481788729](https://www.openstreetmap.org/way/481788729), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/richmond_warehouse_end.glb`: looked at for North end of the warehouse, Richmond
+- [OpenStreetMap way 582034702](https://www.openstreetmap.org/way/582034702), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/glenn_dyer.glb`: looked at for Glenn E. Dyer Detention Facility
+- [OpenStreetMap way 71673551](https://www.openstreetmap.org/way/71673551), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/childrens_garage.glb`: looked at for Children's Hospital Oakland, garage
+- [OpenStreetMap way 761477988](https://www.openstreetmap.org/way/761477988), OpenStreetMap contributors. Used in:
+  - `assets/landmarks/richmond_solar_roof.glb`: looked at for Solar roof over a car park, Richmond
+- [Parking garage at El Cerrito del Norte station, March 2018](https://commons.wikimedia.org/wiki/File:Parking_garage_at_El_Cerrito_del_Norte_station,_March_2018.JPG), Pi.1415926535. Used in:
+  - `assets/landmarks/del_norte_garage.glb`: looked at for El Cerrito del Norte BART garage
+- [Parking garage at El Cerrito del Norte station, October 2012](https://commons.wikimedia.org/wiki/File:Parking_garage_at_El_Cerrito_del_Norte_station,_October_2012.jpg), Pedro Xing. Used in:
+  - `assets/landmarks/del_norte_garage.glb`: looked at for El Cerrito del Norte BART garage
+- [Photographs: San Francisco Airport, Hangars Nos. 1-4](https://collection.sfomuseum.org/objects/1762829353/), SFO Museum. Used in:
+  - `assets/landmarks/sfo_united_wings.glb`: looked at for United Airlines hangar with the folded roof
+- [Platform 3 of Colma station 20260813](https://commons.wikimedia.org/wiki/File:Platform_3_of_Colma_station_20260813.jpg), Evan0512. Used in:
+  - `assets/landmarks/colma_garage.glb`: looked at for Colma station garage
+- [Policeplazasanbruno](https://commons.wikimedia.org/wiki/File:Policeplazasanbruno.jpg), Coolcaesar. Used in:
+  - `assets/landmarks/san_bruno_police.glb`: looked at for San Bruno Police Plaza
+- [Port of Oakland's Seaport Logistics Complex kicks off with major tenant](https://www.portofoakland.com/port-of-oaklands-seaport-logistics-complex-kicks-off-with-major-tenant), Port of Oakland. Used in:
+  - `assets/landmarks/port_centerpoint.glb`: looked at for CenterPoint Landing warehouse
+- [Rental Car Center (SFO AirTrain)](https://subwaynut.com/california/sfo_airtrain/rental_car_center/index.php), The SubwayNut. Used in:
+  - `assets/landmarks/sfo_airtrain_rental.glb`: looked at for SFO AirTrain, Rental Car Center
+  - `assets/landmarks/sfo_rental_cars.glb`: looked at for SFO Rental Car Center
+- [Richmond Station 2858 13](https://commons.wikimedia.org/wiki/File:Richmond_Station_2858_13.JPG), Pedro Xing. Used in:
+  - `assets/landmarks/richmond_metrowalk.glb`: looked at for Metro Walk townhouses, Richmond
+- [Richmond station parking garage and bus bays, November 2017](https://commons.wikimedia.org/wiki/File:Richmond_station_parking_garage_and_bus_bays,_November_2017.jpg), Pi.1415926535. Used in:
+  - `assets/landmarks/richmond_garage.glb`: looked at for Richmond station garage
+- [Riveter](https://edenhousing.org/properties/100-38th-street-supportive-and-family-apartments/), Eden Housing. Used in:
+  - `assets/landmarks/richmond_health_center.glb`: looked at for Former Richmond Health Center, 100 38th Street
+- [Salesforce Tower](https://www.skyscrapercenter.com/building/salesforce-tower/290), The Skyscraper Center. Used in:
+  - `assets/landmarks/salesforce_tower.glb`: looked at for Salesforce Tower
+- [Salesforce Tower by Pelli Clarke Pelli](https://www.architecturalrecord.com/articles/13511-salesforce-tower-by-pelli-clarke-pelli), Architectural Record. Used in:
+  - `assets/landmarks/salesforce_tower.glb`: looked at for Salesforce Tower
+- [San Bruno station from garage, June 2018](https://commons.wikimedia.org/wiki/File:San_Bruno_station_from_garage,_June_2018.JPG), Pi.1415926535. Used in:
+  - `assets/landmarks/tanforan_theatre.glb`: looked at for Century theatre at Tanforan
+- [San Francisco City College](https://mtdavidson.org/san-francisco-city-college/), Mt. Davidson. Used in:
+  - `assets/landmarks/city_college_arts.glb`: looked at for City College Creative Arts and Harry Britt buildings
+- [San Francisco Ferry Building (cropped)](https://commons.wikimedia.org/wiki/File:San_Francisco_Ferry_Building_(cropped).jpg), JaGa. Used in:
+  - `assets/landmarks/ferry_building.glb`: looked at for Ferry Building
+- [San Francisco International Airport aerial view, Sept. 2026 - 01](https://commons.wikimedia.org/wiki/File:San_Francisco_International_Airport_aerial_view,_Sept._2026_-_01.jpg), SounderBruce. Used in:
+  - `assets/landmarks/sfo_garages.glb`: looked at for SFO garages A and G
+  - `assets/landmarks/sfo_international.glb`: looked at for SFO International Terminal
+  - `assets/landmarks/sfo_terminals.glb`: looked at for SFO Terminals 1, 2 and 3
+- [San Francisco International Airport Air Traffic Control Tower](https://www.architectmagazine.com/project-gallery/san-francisco-international-airport-air-traffic-control-tower), Architect Magazine. Used in:
+  - `assets/landmarks/sfo_tower.glb`: looked at for SFO control tower
+- [San Francisco International Airport International Terminal](https://commons.wikimedia.org/wiki/File:San_Francisco_International_Airport_International_Terminal.jpg), Coolcaesar. Used in:
+  - `assets/landmarks/sfo_international.glb`: looked at for SFO International Terminal
+- [San Francisco International Airport Rental Car Parking Garage](https://forell.com/projects/san-francisco-international-airport-rental-car-parking-garage), Forell/Elsesser Engineers. Used in:
+  - `assets/landmarks/sfo_rental_cars.glb`: looked at for SFO Rental Car Center
+- [San Francisco International Airport Superbay Hangar](https://www.weitz.com/projects/san-francisco-international-airport-superbay-hangar/), The Weitz Company. Used in:
+  - `assets/landmarks/sfo_superbay.glb`: looked at for SFO Superbay hangar
+- [San Francisco International Airport, International Terminal](https://www.som.com/projects/san-francisco-international-airport-international-terminal/), SOM. Used in:
+  - `assets/landmarks/sfo_international.glb`: looked at for SFO International Terminal
+- [San Francisco Municipal Airport, United Airlines Hangar #2](https://pcad.lib.washington.edu/building/14245), Pacific Coast Architecture Database. Used in:
+  - `assets/landmarks/sfo_united_shops.glb`: looked at for United Airlines maintenance base
+- [San Francisco skyline viewed from the port of Oakland](https://commons.wikimedia.org/wiki/File:San_Francisco_skyline_viewed_from_the_port_of_Oakland.JPG), Oleg Alexandrov. Used in:
+  - `assets/landmarks/bay_bridge_west.glb`: looked at for Bay Bridge, west span
+  - `assets/landmarks/downtown_sf.glb`: looked at for Downtown San Francisco
+- [San Francisco's Balboa Pool Reopens with a Splashy New Mural](https://www.kqed.org/arts/13851184/san-franciscos-balboa-pool-reopens-with-a-splashy-new-mural), KQED. Used in:
+  - `assets/landmarks/balboa_pool.glb`: looked at for Balboa Pool
+- [San Francisco, California April 2022 Salesforce Tower](https://commons.wikimedia.org/wiki/File:San_Francisco,_California_April_2022_Salesforce_Tower.jpg), Sharon Hahn Darlin. Used in:
+  - `assets/landmarks/fremont_181.glb`: looked at for 181 Fremont
+  - `assets/landmarks/salesforce_tower.glb`: looked at for Salesforce Tower
+- [San Francisco-Oakland Bay Bridge](https://mtc.ca.gov/operations/programs-projects/bridges/san-francisco-oakland-bay-bridge), Metropolitan Transportation Commission. Used in:
+  - `assets/landmarks/bay_bridge_east.glb`: looked at for Bay Bridge, east span
+- [San Francisco-Oakland Bay Bridge (West)](https://structurae.net/structures/san-francisco-oakland-bay-bridge-west), Structurae. Used in:
+  - `assets/landmarks/bay_bridge_west.glb`: looked at for Bay Bridge, west span
+- [San Pablo Medical Building, Richmond](https://pcad.lib.washington.edu/building/6297), Pacific Coast Architecture Database. Used in:
+  - `assets/landmarks/richmond_health_center.glb`: looked at for Former Richmond Health Center, 100 38th Street
+- [SAND2000-8206, Optimization of Automatic Train Control for Energy Management and Service Reliability](https://www.osti.gov/servlets/purl/750893), Sandia National Laboratories. Used in:
+  - `sim/src/config.js`: the train's acceleration and braking
+- [Sather Tower Campanile April2015 eastface](https://commons.wikimedia.org/wiki/File:Sather_Tower_Campanile_April2015_eastface.jpg), Apostmodernist. Used in:
+  - `assets/landmarks/sather_tower.glb`: looked at for Sather Tower
+- [Schedule of Locations, Attachment M](https://courts.ca.gov/system/files/solicitation-request-document/fs-2019-11-bd-attachment-m-schedule-court-locations-2019-20.pdf), Judicial Council of California. Used in:
+  - `assets/landmarks/richmond_courthouse.glb`: looked at for George D. Carroll Courthouse, 100 37th Street, Richmond
+- [SF Transamerica full CA](https://commons.wikimedia.org/wiki/File:SF_Transamerica_full_CA.jpg), Daniel Schwen. Used in:
+  - `assets/landmarks/transamerica.glb`: looked at for Transamerica Pyramid
+- [SFO - New Control Tower & A380](https://commons.wikimedia.org/wiki/File:SFO_-_New_Control_Tower_%26_A380.jpg), Basil D Soufi. Used in:
+  - `assets/landmarks/sfo_tower.glb`: looked at for SFO control tower
+- [SFO Rental Car Center](https://www.tutorperini.com/projects/aviation/sfo-rental-car-center/), Tutor Perini. Used in:
+  - `assets/landmarks/sfo_rental_cars.glb`: looked at for SFO Rental Car Center
+- [SFO's Air traffic control tower](https://www.aviationpros.com/article/12146472), Aviation Pros. Used in:
+  - `assets/landmarks/sfo_tower.glb`: looked at for SFO control tower
+- [SFOIntTermexterior (4450348537)](https://commons.wikimedia.org/wiki/File:SFOIntTermexterior_(4450348537).jpg), Bill Larkins. Used in:
+  - `assets/landmarks/sfo_garages.glb`: looked at for SFO garages A and G
+  - `assets/landmarks/sfo_international.glb`: looked at for SFO International Terminal
+- [SFYIMBY Visits 1900 Broadway with Colin Behring, Downtown Oakland](https://sfyimby.com/?p=15548), San Francisco YIMBY. Used in:
+  - `assets/landmarks/broadway_1900.glb`: looked at for 1900 Broadway, Oakland
+- [SFYIMBY Visits Atlas, Downtown Oakland's Tallest Residential Tower](https://sfyimby.com/2021/08/sfyimby-visits-atlas-downtown-oaklands-tallest-residential-tower.html), San Francisco YIMBY. Used in:
+  - `assets/landmarks/atlas_oakland.glb`: looked at for Atlas, 385 14th Street, Oakland
+- [Shops at Tanforan main entrance](https://commons.wikimedia.org/wiki/File:Shops_at_Tanforan_main_entrance.JPG), BrokenSphere. Used in:
+  - `assets/landmarks/tanforan.glb`: looked at for The Shops at Tanforan
+- [Siemens LRV4 at Muni Metro East, San Francisco (42754084164)](https://commons.wikimedia.org/wiki/File:Siemens_LRV4_at_Muni_Metro_East,_San_Francisco_(42754084164).jpg), mliu92 from San Mateo. Used in:
+  - `assets/landmarks/muni_trams.glb`: looked at for Trams in Muni's Green yard
+- [Slim Jenkins Court](https://ebaldc.org/property/slim-jenkins-court/), EBALDC. Used in:
+  - `assets/landmarks/slim_jenkins_court.glb`: looked at for Slim Jenkins Court
+- [Southern Pacific Depot, 21 E. Millbrae Ave., Millbrae, CA 7-31-2011 6-25-16 PM](https://commons.wikimedia.org/wiki/File:Southern_Pacific_Depot,_21_E._Millbrae_Ave.,_Millbrae,_CA_7-31-2011_6-25-16_PM.JPG), Sanfranman59. Used in:
+  - `assets/landmarks/millbrae_depot.glb`: looked at for Millbrae's old depot
+- [Southwest corner of Millbrae station, June 2018](https://commons.wikimedia.org/wiki/File:Southwest_corner_of_Millbrae_station,_June_2018.JPG), Pi.1415926535. Used in:
+  - `assets/landmarks/millbrae_depot.glb`: looked at for Millbrae's old depot
+- [Station information, SFO](https://unitedcargo.com/en/us/learn/station-information/SFO), United Cargo. Used in:
+  - `assets/landmarks/sfo_cargo.glb`: looked at for SFO cargo buildings
+- [Superbay Hangar Fire Suppression](https://www.cmta.com/results/briefs/superbay-hangar-fire-suppression), CMTA. Used in:
+  - `assets/landmarks/sfo_superbay.glb`: looked at for SFO Superbay hangar
+- [Sutro Tower in 2012](https://commons.wikimedia.org/wiki/File:Sutro_Tower_in_2012.jpg), Choinowski. Used in:
+  - `assets/landmarks/sutro_tower.glb`: looked at for Sutro Tower
+- [Tanforan Park Shopping Center Parking Structure](https://www.ckcps.com/projects/168423), Cary Kopczynski & Company. Used in:
+  - `assets/landmarks/tanforan_theatre.glb`: looked at for Century theatre at Tanforan
+- [Tanforan Redevelopment Project](https://ceqanet.lci.ca.gov/2023120409/4), California Office of Land Use and Climate Innovation, CEQAnet. Used in:
+  - `assets/landmarks/tanforan.glb`: looked at for The Shops at Tanforan
+- [Tanforan Redevelopment Project EIR, Appendix 3.3-1: Historic Resource Evaluation, The Shops at Tanforan](https://files.ceqanet.lci.ca.gov/293796-2/attachment/ed7nrD_2yDXoSvofkzif-GVfyGp2uWRb9WpewuN6vCQDfFeGpoJGL22zutmCjS5PcRNBucJlAL96i7fU0), ICF. Used in:
+  - `assets/landmarks/tanforan.glb`: looked at for The Shops at Tanforan
+  - `assets/landmarks/tanforan_theatre.glb`: looked at for Century theatre at Tanforan
+- [TCRP Research Results Digest 116: Recent Research on Bus Dwell Time Factors (June 2026)](https://www.nationalacademies.org/publications/29448), Transit Cooperative Research Program, National Academies of Sciences, Engineering, and Medicine. Used in:
+  - `assets/people/people.glb`: 1.75 s per person per door stream with no fare paid at the door (TCQSM default), for the pace of boarding and alighting
+- [The Black Panther Affordable Apartments](https://www.mwaarchitects.com/work-project/the-black-panther/), MWA Architects. Used in:
+  - `assets/landmarks/black_panther.glb`: looked at for The Black Panther Apartments
+- [The Skylyne at Temescal](https://www.bxp.com/properties/the-skylyne-at-temescal), BXP. Used in:
+  - `assets/landmarks/macarthur_commons.glb`: looked at for MacArthur Commons
+  - `assets/landmarks/skylyne.glb`: looked at for The Skylyne at Temescal
+- [The Union](https://www.dbarchitect.com/TheUnion), David Baker Architects. Used in:
+  - `assets/landmarks/union_apartments.glb`: looked at for The Union Apartments
+- [Transamerica Pyramid](https://www.skyscrapercenter.com/building/id/772), The Skyscraper Center. Used in:
+  - `assets/landmarks/transamerica.glb`: looked at for Transamerica Pyramid
+- [Transit Industry Core Technical Specifications for the Procurement of Rapid Railcars (1980)](https://libraryarchives.metro.net/dpgtl/usdot/1980-transit-industry-core-technical-specifications-for-the-procurement-of-rapid-railcars-october.pdf), USDOT, UMTA. Used in:
+  - `sim/src/config.js`: the train's acceleration and braking
+- [Trestle Glen](https://bridgehousing.com/properties/trestle-glen/), BRIDGE Housing. Used in:
+  - `assets/landmarks/colma_terraza.glb`: looked at for La Terraza and the flats at Colma station
+- [UCSF Benioff Children's Hospital Oakland](https://commons.wikimedia.org/wiki/File:UCSF_Benioff_Children%27s_Hospital_Oakland.jpg), Mx. Granger. Used in:
+  - `assets/landmarks/childrens_main.glb`: looked at for Children's Hospital Oakland, main hospital
+- [UCSF Benioff Children's Hospital Oakland outpatient center 1](https://commons.wikimedia.org/wiki/File:UCSF_Benioff_Children%27s_Hospital_Oakland_outpatient_center_1.jpg), Mx. Granger. Used in:
+  - `assets/landmarks/childrens_garage.glb`: looked at for Children's Hospital Oakland, garage
+- [UCSF Benioff Children's Hospital Oakland Pediatric Outpatient Center](https://hdrinc.com/node/4378), HDR. Used in:
+  - `assets/landmarks/benioff_oakland.glb`: looked at for UCSF Benioff Children's Hospital Oakland
+- [UCSF Benioff Oakland Convenes Historic Design Advisory Group](https://www.ucsf.edu/news/2023/11/426521/ucsf-benioff-oakland-convenes-historic-design-advisory-group), UCSF. Used in:
+  - `assets/landmarks/childrens_main.glb`: looked at for Children's Hospital Oakland, main hospital
+- [University High School](https://localwiki.org/oakland/University_High_School), Oakland LocalWiki. Used in:
+  - `assets/landmarks/north_oakland_senior_center.glb`: looked at for North Oakland Senior Center
+- [View from Salesforce Tower 2](https://commons.wikimedia.org/wiki/File:View_from_Salesforce_Tower_2.jpg), Mx. Granger. Used in:
+  - `assets/landmarks/downtown_sf.glb`: looked at for Downtown San Francisco
+- [Vintage Skynet: AT&T's Abandoned "Long Lines" Microwave Tower Network](https://99percentinvisible.org/article/vintage-skynet-atts-abandoned-long-lines-microwave-tower-network/), 99% Invisible. Used in:
+  - `assets/landmarks/telephone_building.glb`: looked at for Telephone building, 1587 Franklin Street, Oakland
+- [West Field Cargo Building 626](https://media.api.sf.gov/documents/2025-0711-SFO_626_CDRC.pdf), San Francisco International Airport. Used in:
+  - `assets/landmarks/sfo_cargo.glb`: looked at for SFO cargo buildings
+- [West Field Road (SFO AirTrain)](https://subwaynut.com/california/sfo_airtrain/west_field_road/index.php), The SubwayNut. Used in:
+  - `assets/landmarks/sfo_airtrain_west_field.glb`: looked at for SFO AirTrain, West Field Road
+- [Westlake Village, Daly City](https://www.zillow.com/apartments/daly-city-ca/westlake-village/5Xk3R3), Zillow. Used in:
+  - `assets/landmarks/daly_city_poncetta.glb`: looked at for Flats on Poncetta Drive, Daly City
+- [Wikipedia: Acorn, Oakland, California](https://en.wikipedia.org/wiki/Acorn,_Oakland,_California), Wikipedia contributors. Used in:
+  - `assets/landmarks/city_towers.glb`: looked at for City Towers
+- [Wikipedia: El Cerrito Plaza (shopping center)](https://en.wikipedia.org/wiki/El_Cerrito_Plaza_(shopping_center)), Wikipedia contributors. Used in:
+  - `assets/landmarks/el_cerrito_plaza.glb`: looked at for El Cerrito Plaza shops
+- [Wikipedia: Geneva Car Barn and Powerhouse](https://en.wikipedia.org/wiki/Geneva_Car_Barn_and_Powerhouse), Wikipedia contributors. Used in:
+  - `assets/landmarks/geneva_car_barn.glb`: looked at for Geneva Car Barn and Powerhouse
+- [Wikipedia: Glen Park station (quoting Architectural Record, November 1974)](https://en.wikipedia.org/wiki/Glen_Park_station), Wikipedia contributors. Used in:
+  - `assets/sf/stations/glen_park.glb`: 60 ft structure height, the two skylights
+- [Wikipedia: Hesperocyparis macrocarpa](https://en.wikipedia.org/wiki/Hesperocyparis_macrocarpa), Wikipedia contributors. Used in:
+  - `assets/sf/above_ground.glb`: Monterey cypress form: irregular, flat-topped crown in coastal wind; dense foliage sprays
+- [Wikipedia: Kaiser Center](https://en.wikipedia.org/wiki/Kaiser_Center), Wikipedia contributors. Used in:
+  - `assets/landmarks/kaiser_center.glb`: looked at for Kaiser Center
+- [Wikipedia: Kaiser Engineering Building](https://en.wikipedia.org/wiki/Kaiser_Engineering_Building), Wikipedia contributors. Used in:
+  - `assets/landmarks/harrison_1800.glb`: looked at for 1800 Harrison Street, Oakland
+- [Wikipedia: Lake Merritt Plaza](https://en.wikipedia.org/wiki/Lake_Merritt_Plaza), Wikipedia contributors. Used in:
+  - `assets/landmarks/lake_merritt_plaza.glb`: looked at for Lake Merritt Plaza
+- [Wikipedia: Oakland City Hall](https://en.wikipedia.org/wiki/Oakland_City_Hall), Wikipedia contributors. Used in:
+  - `assets/landmarks/oakland_city_hall.glb`: looked at for Oakland City Hall
+- [Wikipedia: Ordway Building](https://en.wikipedia.org/wiki/Ordway_Building), Wikipedia contributors. Used in:
+  - `assets/landmarks/ordway.glb`: looked at for Ordway Building
+- [Wikipedia: Parkmerced, San Francisco](https://en.wikipedia.org/wiki/Parkmerced,_San_Francisco), Wikipedia contributors. Used in:
+  - `assets/landmarks/parkmerced.glb`: looked at for Parkmerced towers
+- [Wikipedia: Pinus radiata](https://en.wikipedia.org/wiki/Pinus_radiata), Wikipedia contributors. Used in:
+  - `assets/sf/above_ground.glb`: Monterey pine form: straight trunk, upward-pointing branches, rounded top, needles 8 to 15 cm in threes
+- [Wikipedia: Ronald V. Dellums Federal Building](https://en.wikipedia.org/wiki/Ronald_V._Dellums_Federal_Building), Wikipedia contributors. Used in:
+  - `assets/landmarks/dellums_federal.glb`: looked at for Ronald V. Dellums Federal Building
+- [Wikipedia: San Francisco Ferry Building](https://en.wikipedia.org/wiki/San_Francisco_Ferry_Building), Wikipedia contributors. Used in:
+  - `assets/landmarks/ferry_building.glb`: looked at for Ferry Building
+- [Wikipedia: San Francisco–Oakland Bay Bridge](https://en.wikipedia.org/wiki/San_Francisco%E2%80%93Oakland_Bay_Bridge), Wikipedia contributors. Used in:
+  - `assets/landmarks/bay_bridge_west.glb`: looked at for Bay Bridge, west span
+- [Wikipedia: Sather Tower](https://en.wikipedia.org/wiki/Sather_Tower), Wikipedia contributors. Used in:
+  - `assets/landmarks/sather_tower.glb`: looked at for Sather Tower
+- [Wikipedia: South San Francisco hillside sign](https://en.wikipedia.org/wiki/South_San_Francisco_hillside_sign), Wikipedia contributors. Used in:
+  - `assets/landmarks/sign_hill.glb`: looked at for South San Francisco hillside sign
+- [Wikipedia: Sutro Tower](https://en.wikipedia.org/wiki/Sutro_Tower), Wikipedia contributors. Used in:
+  - `assets/landmarks/sutro_tower.glb`: looked at for Sutro Tower
+- [Wikipedia: Transamerica Pyramid](https://en.wikipedia.org/wiki/Transamerica_Pyramid), Wikipedia contributors. Used in:
+  - `assets/landmarks/transamerica.glb`: looked at for Transamerica Pyramid
+- [Wikipedia: Transbay Tube; West Oakland station](https://en.wikipedia.org/wiki/Transbay_Tube), Wikipedia contributors. Used in:
+  - `assets/sf/stations/west_oakland.glb`: 57 sections, 48 by 24 ft, 3.6 mi; West Oakland opened 1974, two side platforms
+- [Wikipedia: Tribune Tower (Oakland)](https://en.wikipedia.org/wiki/Tribune_Tower_(Oakland)), Wikipedia contributors. Used in:
+  - `assets/landmarks/tribune_tower.glb`: looked at for Tribune Tower
+- [Wikipedia: Tristaniopsis laurina](https://en.wikipedia.org/wiki/Tristaniopsis_laurina), Wikipedia contributors. Used in:
+  - `assets/sf/above_ground.glb`: the commonest street tree here (swamp myrtle): 4.6 to 9.1 m, multi-branched, compact crown
+- [Wikipedia: University High School (Oakland, California)](https://en.wikipedia.org/wiki/University_High_School_(Oakland,_California)), Wikipedia contributors. Used in:
+  - `assets/landmarks/north_oakland_senior_center.glb`: looked at for North Oakland Senior Center
+- [YIMBY Visits Topping Out for 1900 Broadway, Downtown Oakland Tower](https://sfyimby.com/?p=24921), San Francisco YIMBY. Used in:
+  - `assets/landmarks/broadway_1900.glb`: looked at for 1900 Broadway, Oakland
+
+## Films and photos
+
+### Films
+
+Rides and tours that people filmed. The line, the stations, the cab and the announcements were checked against them.
+
+- [A ride in the cab of car 3236, Daly City to 24th Street (2024)](https://www.youtube.com/watch?v=82G814cy1-s) by BayAreaRails2008. Used in:
+  - `assets/train/fotf_d_car.glb`: what stands behind and beside the operator
+- [BART Blue Line Train Automated Announcements to Daly City](https://www.youtube.com/watch?v=LAqzhGON0x8) by Actually Into Trains. Used in:
+  - `assets/audio/manifest.json`: the wording of the announcements on the train
+- [BART Cab Cam (2025), rides from the front of the train on every line](https://www.bart.gov/news/articles/2025/news20250902) by San Francisco Bay Area Rapid Transit District. Used in:
+  - `assets/sf/cabcam_alignment.json`: where trains stop, how fast they start, how dark the tunnels are, what stands beside the line and how the stations look today
+- [BART Fleet of the Future Train Station Announcements: Orange Line](https://www.youtube.com/watch?v=0IBaXJbRekM) by Actually Into Trains. Used in:
+  - `assets/audio/manifest.json`: the wording and order of the announcements on the train
+- [BART Legacy Fleet Horns Part II](https://www.youtube.com/watch?v=DuMcJMHn4RM) by bartchives. Used in:
+  - `assets/audio/legacy_air_horn_held.m4a`: the pitch and tone of the old cars' air horn, which was then built from sine tones
+- [BART: Exclusive Tour of the Fleet of the Future (2016)](https://www.youtube.com/watch?v=_KcUBW6fdNo) by Bay Area Transit News. Used in:
+  - `assets/train/fotf_d_car.glb`: the operator's seat, seen through the cab's back window
+- [Sounds of BART: Legacy Fleet Horns](https://www.youtube.com/watch?v=yOnQ1O1jaSQ) by bartchives. Used in:
+  - `assets/audio/legacy_horn_held.m4a`: the pitch and tone of the old cars' horn, which was then built from sine tones
+- [The infamous BART train howl](https://www.youtube.com/watch?v=QrjMkm8GOWg) by Kevin McGowan. Used in:
+  - `assets/audio/traction_tones_legacy.json`: the pitch of the old cars' motors as they gather speed
+- [Tunnel Vision: An Unauthorized BART Ride](https://www.youtube.com/watch?v=3-Jrp6it9Ss) by Vincent Woo. Used in:
+  - `assets/sf/above_ground.glb`: where walls, ivy and overpasses are, checked against frames; the trackbed's colors and the I-280 exit sign's legend
+  - `assets/sf/stations/balboa_park.glb`: Tunnel Vision cab film, frames 26716 to 27801
+  - `assets/sf/stations/glen_park.glb`: positions of everything along the track, the wording of the signs
+  - `assets/sf/stations/west_oakland.glb`: Placement of sections, lights, signs, canopies; color of the tube; the alignment
+  - `assets/sf/film_alignment.json`: where the train is in every frame, and its speeds
+  - `assets/sf/speed_profile.json`: the speed limits you can turn on in Settings
+  - `assets/grade/film.cube`: the color grade, measured from its frames
+
+### Station photos
+
+Shapes, layouts and colors of the station models. The photos were looked at for shapes, layouts, sizes and colors. None of them is in the game.
+
+- [24th Street Mission Station 2971 09](https://commons.wikimedia.org/wiki/File:24th_Street_Mission_Station_2971_09.JPG) by Pedro Xing, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [24th Street Mission Station 2972 10](https://commons.wikimedia.org/wiki/File:24th_Street_Mission_Station_2972_10.JPG) by Pedro Xing, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: pier with orange, brown and yellow tile blocks, track wall bays, train board. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [24th Street Mission Station 2973 11](https://commons.wikimedia.org/wiki/File:24th_Street_Mission_Station_2973_11.JPG) by Pedro Xing, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [24th Street Mission Station 2975 13](https://commons.wikimedia.org/wiki/File:24th_Street_Mission_Station_2975_13.JPG) by Pedro Xing, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: the cream, brown and yellow tile walls of the lift and stairs on the platform; floor color. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: elevator pier tiles, steel doors and frame, ELEVATOR sign. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: the cream, brown and yellow tile walls of the lift and stairs on the platform; floor color. Changes: Not copied: looked at for shape, layout or size only.
+- [Aerial view of West Oakland rail yards, December 2022](https://commons.wikimedia.org/wiki/File:Aerial_view_of_West_Oakland_rail_yards,_December_2022.JPG) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Air view of West Oakland rail yards and freeways; context for the BART line between the station and the Port of Oakland. Changes: Not copied: looked at for shape, layout or size only.
+- [Antioch train at 16th Street Mission station, October 2020](https://commons.wikimedia.org/wiki/File:Antioch_train_at_16th_Street_Mission_station,_October_2020.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [Antioch-bound train at Embarcadero station, July 2020](https://commons.wikimedia.org/wiki/File:Antioch-bound_train_at_Embarcadero_station,_July_2020.JPG) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/embarcadero.glb`: escalator bank, black destination boards, cctv domes. Changes: Not copied: looked at for shape, layout or size only.
+- [APigeonWaitingForATrainAtEmbarcaderoStation](https://commons.wikimedia.org/wiki/File:APigeonWaitingForATrainAtEmbarcaderoStation.jpg) by Goodshoped35110s, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/stations/embarcadero.glb`: white marble floor, black grille band beside the tactile strip. Changes: Not copied: looked at for shape, layout or size only.
+- [Ashby station platform, March 2018](https://commons.wikimedia.org/wiki/File:Ashby_station_platform,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_ashby.glb`: island platform: glazed tan quarry tile, concrete benches, lamp post, lit wall panels, ribbed vault. Changes: Not copied: looked at for shape, layout or size only.
+- [Ashby station platform, May 2015](https://commons.wikimedia.org/wiki/File:Ashby_station_platform,_May_2015.jpg) by Franco Folini from San Francisco, USA, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Used in:
+  - `assets/sf/stations/red_ashby.glb`: platform length: floor gloss, wall panels, beams over the middle. Changes: Not copied: looked at for shape, layout or size only.
+- [Ashby station, October 2012](https://commons.wikimedia.org/wiki/File:Ashby_station,_October_2012.jpg) by Mike Linksvayer from Oakland, California, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sf/stations/red_ashby.glb`: escalators from above: concrete sides, tan tile wall, mezzanine bridge. Changes: Not copied: looked at for shape, layout or size only.
+- [Balboa Park BART station platform 1](https://commons.wikimedia.org/wiki/File:Balboa_Park_BART_station_platform_1.JPG) by BrokenSphere, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/sf/stations/balboa_park.glb`: symmetry of the island platform, ledges and sign positions (reference only). Changes: Not copied: looked at for shape, layout or size only.
+- [Balboa Park BART station platform 2](https://commons.wikimedia.org/wiki/File:Balboa_Park_BART_station_platform_2.JPG) by BrokenSphere, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/sf/stations/balboa_park.glb`: escalator to Geneva Avenue, hanging EXIT and direction signs, brick floor round it. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/balboa_park.glb`: escalator and ceiling under the deck (reference only). Changes: Not copied: looked at for shape, layout or size only.
+- [Balboa Park station platform with bench, March 2018](https://commons.wikimedia.org/wiki/File:Balboa_Park_station_platform_with_bench,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/balboa_park.glb`: stone floor color under the deck, bench and column form. Changes: Not copied: looked at for shape, layout or size only.
+- [BART 16th Street Mission platform January 2026](https://commons.wikimedia.org/wiki/File:BART_16th_Street_Mission_platform_January_2026.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [BART 16th Street Mission platform January 2026 2](https://commons.wikimedia.org/wiki/File:BART_16th_Street_Mission_platform_January_2026_2.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: Fleet of the Future era: red quarry tile floor and gloss, tan ceiling tiles, beams, ducts, hanging name lightbox, stair. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/16th_mission.glb`: tactile strip and door tile, floor, sill, coping and bay tile colors, pier and cove concrete, name band color (same design at both stations). Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: tactile strip and door tile, floor, sill, coping and bay tile colors, pier and cove concrete, name band color (same design at both stations). Changes: Not copied: looked at for shape, layout or size only.
+- [BART 16th Street Mission platform January 2026 3](https://commons.wikimedia.org/wiki/File:BART_16th_Street_Mission_platform_January_2026_3.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [BART Blue Line train departing West Oakland January 2026](https://commons.wikimedia.org/wiki/File:BART_Blue_Line_train_departing_West_Oakland_January_2026.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Blue Line train on the curved aerial guideway at the east end of the station (same viewpoint as the Yellow Line approach photos; Commons says it is departing toward SF): parapet walls, third-rail cover boards, rail fastening, poles. Changes: Not copied: looked at for shape, layout or size only.
+- [BART car 4760 at Civic Center station (June 2026)](https://commons.wikimedia.org/wiki/File:BART_car_4760_at_Civic_Center_station_(June_2026).jpg) by Evan0512, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/civic_center.glb`: Fleet of the Future era: slatted ceiling over track and platform, grey veined marble, dark terrazzo panel, navy band. Changes: Not copied: looked at for shape, layout or size only.
+- [BART Fleet of the Future train at West Oakland](https://commons.wikimedia.org/wiki/File:BART_Fleet_of_the_Future_train_at_West_Oakland.jpg) by Insightwm, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Platform level: new train at one side platform, legacy train at the other; canopy, yellow tactile edge strip, destination sign. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/west_oakland.glb`: under the roof: LED boards, dark slatted ceiling, wet concrete floor. Changes: Not copied: looked at for shape, layout or size only.
+- [BART platform at Embarcadero station, April 2016](https://commons.wikimedia.org/wiki/File:BART_platform_at_Embarcadero_station,_April_2016.jpg) by Kace Rodriguez, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sf/stations/embarcadero.glb`: marble floor squares (brightness detail), the kiosk bench, island beams. Changes: Not copied: looked at for shape, layout or size only.
+- [BART platform at Embarcadero station, October 2017](https://commons.wikimedia.org/wiki/File:BART_platform_at_Embarcadero_station,_October_2017.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/embarcadero.glb`: platform edge, track wall with circles and adverts, trackway darkness. Changes: Not copied: looked at for shape, layout or size only.
+- [BART platform at Montgomery station, November 2017](https://commons.wikimedia.org/wiki/File:BART_platform_at_Montgomery_station,_November_2017.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/montgomery.glb`: island from the middle: brick floor and its gloss, columns, pendant lamps, round bench, ceiling color. Changes: Not copied: looked at for shape, layout or size only.
+- [BART platform at Powell Street station, November 2015](https://commons.wikimedia.org/wiki/File:BART_platform_at_Powell_Street_station,_November_2015.jpg) by Adam Moss from Tonawanda, New York, United States, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Used in:
+  - `assets/sf/stations/powell.glb`: round bench, island ceiling color, orange band, destination boards. Changes: Not copied: looked at for shape, layout or size only.
+- [BART platform at Powell Street station, September 2017](https://commons.wikimedia.org/wiki/File:BART_platform_at_Powell_Street_station,_September_2017.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/powell.glb`: tactile strip and door tile; two pairs of conduits along the orange band; escalators beside a stair. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/powell.glb`: escalators and stair with brick treads, dark escalator sides, track wall. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train approaching platform 1 of Glen Park station (May 2026)](https://commons.wikimedia.org/wiki/File:BART_train_approaching_platform_1_of_Glen_Park_station_(May_2026).jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/glen_park.glb`: Fleet of the Future era: track wall, canopy edge and lights, tunnel mouth, floor gloss. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train at Civic Center station, May 2018](https://commons.wikimedia.org/wiki/File:BART_train_at_Civic_Center_station,_May_2018.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/civic_center.glb`: polished black columns, ceiling slats and beams, hanging Civic Center lightbox, floor. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/civic_center.glb`: one row of black square columns down the middle of the platform (reference). Changes: Not copied: looked at for shape, layout or size only.
+- [BART train at Montgomery station, August 2017](https://commons.wikimedia.org/wiki/File:BART_train_at_Montgomery_station,_August_2017.jpg) by Paul Sableman, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/sf/stations/montgomery.glb`: edge view: steel columns, lit cove over the edge beam, floor reflections. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train at Montgomery station, October 2017](https://commons.wikimedia.org/wiki/File:BART_train_at_Montgomery_station,_October_2017.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/montgomery.glb`: terrazzo round bench with rings, escalator well with Exit and Elevator signs. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train at Richmond station, April 2018](https://commons.wikimedia.org/wiki/File:BART_train_at_Richmond_station,_April_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_richmond.glb`: open south part toward the roof: lamp posts, dark roof edge. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train at West Oakland station, December 2018](https://commons.wikimedia.org/wiki/File:BART_train_at_West_Oakland_station,_December_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: From the platform end: both side platforms, teal canopies on columns, platform edge, light poles, legacy train. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train at West Oakland station, June 2013](https://commons.wikimedia.org/wiki/File:BART_train_at_West_Oakland_station,_June_2013.jpg) by Ken Arneson, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Under the canopy: canopy underside (slatted ceiling), glazed wall, tactile edge, train arriving (a few people, not dominant). Changes: Not copied: looked at for shape, layout or size only.
+- [BART train crossing I-880, November 2024](https://commons.wikimedia.org/wiki/File:BART_train_crossing_I-880,_November_2024.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Train on the aerial structure about to cross I-880 west of the station (seen from a car). Changes: Not copied: looked at for shape, layout or size only.
+- [BART train in West Oakland, June 2018](https://commons.wikimedia.org/wiki/File:BART_train_in_West_Oakland,_June_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: SF-bound train on the aerial viaduct in West Oakland: girder depth, single-column bents, height above street. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train under I-880 viaduct, August 2020](https://commons.wikimedia.org/wiki/File:BART_train_under_I-880_viaduct,_August_2020.JPG) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Track-level view of the BART line passing under the I-880 viaduct: concrete columns, fence, rails, third rail. Changes: Not copied: looked at for shape, layout or size only.
+- [BART trains at Daly City January 2026](https://commons.wikimedia.org/wiki/File:BART_trains_at_Daly_City_January_2026.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/red_daly_city.glb`: Fleet of the Future trains at the island, pale grey LED board cases on the open steel frame past the roof. Changes: Not copied: looked at for shape, layout or size only.
+- [BART trains at Powell Street station, December 2023](https://commons.wikimedia.org/wiki/File:BART_trains_at_Powell_Street_station,_December_2023.jpg) by Taavi Väänänen, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/powell.glb`: colors of the wall, orange band, dado, track ceiling, coffers, brick floor and round benches; column and bench form. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/powell.glb`: Fleet of the Future era: floor gloss and color, steel columns, terrazzo bench, dark track ceiling, pendants. Changes: Not copied: looked at for shape, layout or size only.
+- [BART trains at SFO station, May 2025](https://commons.wikimedia.org/wiki/File:BART_trains_at_SFO_station,_May_2025.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_san_francisco_international_airport.glb`: island platform looking along both tracks, ceiling panels and downlights, round columns, glossy floor. Changes: Not copied: looked at for shape, layout or size only.
+- [BART viaduct east of West Oakland station, July 2019](https://commons.wikimedia.org/wiki/File:BART_viaduct_east_of_West_Oakland_station,_July_2019.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: The BART aerial viaduct east of the station from the ground: box girders on single columns. Changes: Not copied: looked at for shape, layout or size only.
+- [BART Yellow Line train approaching Civic Center January 2026](https://commons.wikimedia.org/wiki/File:BART_Yellow_Line_train_approaching_Civic_Center_January_2026.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/civic_center.glb`: Fleet of the Future era: brushed steel track wall panels under the navy band, slatted ceiling between beams, end room, floor. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/civic_center.glb`: marble floor; colors of the wall, band, beams, brick and columns; beams over the track, conduits, end room, bore portal. Changes: Not copied: looked at for shape, layout or size only.
+- [BART Yellow Line train approaching West Oakland 2](https://commons.wikimedia.org/wiki/File:BART_Yellow_Line_train_approaching_West_Oakland_2.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Train on the aerial curve approaching the station, seen from the platform end; guideway deck, parapet and walkway. Changes: Not copied: looked at for shape, layout or size only.
+- [Blue Line train at West Oakland station, March 2025](https://commons.wikimedia.org/wiki/File:Blue_Line_train_at_West_Oakland_station,_March_2025.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Train arriving, seen from the platform end: platform surface, red brick band, yellow edge, canopy shape and color. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/west_oakland.glb`: Fleet of the Future train: open platform, teal shelters and lamp posts, parapet, red tile line. Changes: Not copied: looked at for shape, layout or size only.
+- [Circle reliefs on BART platform at Embarcadero station, September 2019](https://commons.wikimedia.org/wiki/File:Circle_reliefs_on_BART_platform_at_Embarcadero_station,_September_2019.JPG) by Pi.1415926535 (photo); William Mitchell (artwork), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/embarcadero.glb`: the circle relief wall, its color, the station name signs, ceiling and base colors. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/embarcadero.glb`: circle relief wall across the track, name plate, wall base. Changes: Not copied: looked at for shape, layout or size only.
+- [Civic Center - UN Plaza Station 1 2017-04-03](https://commons.wikimedia.org/wiki/File:Civic_Center_-_UN_Plaza_Station_1_2017-04-03.jpg) by FASTILY, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/civic_center.glb`: tactile strip and door tile; the slatted ceiling and its lights; marble slab joints. Changes: Not copied: looked at for shape, layout or size only.
+- [Civic Center Station, Platform Plans and Longitudinal Section (1967)](https://www.flickr.com/photos/24431382@N03/6074341081) by Eric Fischer (scan of the 1966 BART drawing), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/sf/stations/civic_center.glb`: stairs and escalators down the middle of the platform (reference only). Changes: Not copied: looked at for shape, layout or size only.
+- [Civic Center UN Plaza BART 2022](https://commons.wikimedia.org/wiki/File:Civic_Center_UN_Plaza_BART_2022.jpg) by InvadingInvader, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/civic_center.glb`: bronze head and UN emblem medallions on the track wall, black columns, floor decal. Changes: Not copied: looked at for shape, layout or size only.
+- [Colma station facing north, March 2018](https://commons.wikimedia.org/wiki/File:Colma_station_facing_north,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_colma.glb`: the island from its south end: folded concrete canopies, salmon columns, twin lamp posts, fluted east wall. Changes: Not copied: looked at for shape, layout or size only.
+- [Colored tiles at 16th Street Mission station, December 2020](https://commons.wikimedia.org/wiki/File:Colored_tiles_at_16th_Street_Mission_station,_December_2020.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: tile mural colors and grout. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/16th_mission.glb`: the blue, green and olive tile walls on the platform. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: the blue, green and olive tile walls on the platform. Changes: Not copied: looked at for shape, layout or size only.
+- [Concrete wall detail at Balboa Park station, March 2018](https://commons.wikimedia.org/wiki/File:Concrete_wall_detail_at_Balboa_Park_station,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/balboa_park.glb`: track wall fins of board marked concrete. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/balboa_park.glb`: board-formed concrete of the trackway walls and pilasters. Changes: Not copied: looked at for shape, layout or size only.
+- [Daly City-bound train at Montgomery station, July 2019](https://commons.wikimedia.org/wiki/File:Daly_City-bound_train_at_Montgomery_station,_July_2019.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/montgomery.glb`: island looking south: wrapped columns, red train board, map case, ceiling. Changes: Not copied: looked at for shape, layout or size only.
+- [Dublin Pleasanton train at 16th Street Mission station, October 2020](https://commons.wikimedia.org/wiki/File:Dublin_Pleasanton_train_at_16th_Street_Mission_station,_October_2020.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [El Cerrito Plaza BART Station Platform](https://commons.wikimedia.org/wiki/File:El_Cerrito_Plaza_BART_Station_Platform.png) by Hindanger, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/red_el_cerrito_plaza.glb`: under the roof looking north along the track, November 2026: brick floor with a sheen, beams, ribbed roof. Changes: Not copied: looked at for shape, layout or size only.
+- [Elevator faregate on Embarcadero BART platform](https://commons.wikimedia.org/wiki/File:Elevator_faregate_on_Embarcadero_BART_platform.jpg) by Fullmetal2887, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/embarcadero.glb`: elevator fare gates and steel pen in front of the lift. Changes: Not copied: looked at for shape, layout or size only.
+- [Elevator on 16th Street Mission platform, December 2020](https://commons.wikimedia.org/wiki/File:Elevator_on_16th_Street_Mission_platform,_December_2020.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: elevator pier in cream tile with olive strip, steel doors, lit track wall bays. Changes: Not copied: looked at for shape, layout or size only.
+- [Escalator on 16th Street Mission station platform, December 2020](https://commons.wikimedia.org/wiki/File:Escalator_on_16th_Street_Mission_station_platform,_December_2020.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: escalator with steel sides, landing plate, train boards, lit bays. Changes: Not copied: looked at for shape, layout or size only.
+- [Future Fleet Open House at El Cerrito Del Norte Station](https://commons.wikimedia.org/wiki/File:Future_Fleet_Open_House_at_El_Cerrito_Del_Norte_Station.jpg) by Bingxing Wang (imbushuo), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_el_cerrito_del_norte.glb`: Fleet of the Future train under the roof, October 2016: floor, edge, roof slot. Changes: Not copied: looked at for shape, layout or size only.
+- [Glen Park platform with natural light, March 2018](https://commons.wikimedia.org/wiki/File:Glen_Park_platform_with_natural_light,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/glen_park.glb`: shape reference: planters and daylight over the hall. Changes: Not copied: looked at for shape, layout or size only.
+- [Glen Park Station platform](https://commons.wikimedia.org/wiki/File:Glen_Park_Station_platform.jpg) by Tom Radulovich (Commons uploader; no machine-readable author), [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/stations/glen_park.glb`: station name sign on the utility strip, slate block layout, overhang over the trackway. Changes: Not copied: looked at for shape, layout or size only.
+- [Glen Park station platform from escalator, March 2018](https://commons.wikimedia.org/wiki/File:Glen_Park_station_platform_from_escalator,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/glen_park.glb`: shape reference: arch, planters, escalator soffit. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/glen_park.glb`: the hall from the escalator: walls, light strips on steel housings, marble slabs, column with map case. Changes: Not copied: looked at for shape, layout or size only.
+- [Glen Park station skylight from platform level, March 2018](https://commons.wikimedia.org/wiki/File:Glen_Park_station_skylight_from_platform_level,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/glen_park.glb`: skylight over the escalator, concourse edge, hall walls. Changes: Not copied: looked at for shape, layout or size only.
+- [Glen Park station with Bombardier BART train dllu](https://commons.wikimedia.org/wiki/File:Glen_Park_station_with_Bombardier_BART_train_dllu.jpg) by Dllu, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/glen_park.glb`: beam paint colors, ribbed ceiling panels, downlights, column vent grille. Changes: Not copied: looked at for shape, layout or size only.
+- [Lower platform at 12th Street - Oakland City Center, July 2017](https://commons.wikimedia.org/wiki/File:Lower_platform_at_12th_Street_-_Oakland_City_Center,_July_2017.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_12th_street_oakland_city_center.glb`: track wall: orange red band over white panels, posters, ceiling slats. Changes: Not copied: looked at for shape, layout or size only.
+- [Millbrae-bound train at 12th Street Oakland station, August 2025](https://commons.wikimedia.org/wiki/File:Millbrae-bound_train_at_12th_Street_Oakland_station,_August_2025.jpg) by SaarPro, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sf/stations/red_12th_street_oakland_city_center.glb`: Fleet of the Future train: brick wall at arm's length, orange red band, glossy floor, LED board. Changes: Not copied: looked at for shape, layout or size only.
+- [Millbrae-bound train at Powell Street station, June 2019](https://commons.wikimedia.org/wiki/File:Millbrae-bound_train_at_Powell_Street_station,_June_2019.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/powell.glb`: column wraps, hanging Powell name board, ceiling. Changes: Not copied: looked at for shape, layout or size only.
+- [Montgomery BART southbound tracks](https://commons.wikimedia.org/wiki/File:Montgomery_BART_southbound_tracks.JPG) by BrokenSphere, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/montgomery.glb`: painted boarding marks beside the doors. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/montgomery.glb`: track wall, dark lower wall, trackway, wall name plate. Changes: Not copied: looked at for shape, layout or size only.
+- [Montgomery BART station platform 1](https://commons.wikimedia.org/wiki/File:Montgomery_BART_station_platform_1.JPG) by BrokenSphere, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/balboa_park.glb`: tactile strip and door tile (shared with the Montgomery model). Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/embarcadero.glb`: tactile strip and door tile (shared with Montgomery St). Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/glen_park.glb`: tactile strip and door tile (the same BART tiles; textures made for Montgomery St). Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/montgomery.glb`: tactile strip, door tile, floor brick colors, wall, dado and ceiling colors. Changes: Not copied: looked at for shape, layout or size only.
+- [New BART train at West Oakland station, December 2018](https://commons.wikimedia.org/wiki/File:New_BART_train_at_West_Oakland_station,_December_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Platform end view toward the trackway and train: rails, cover boards, platform edge and parapet wall. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/west_oakland.glb`: Fleet of the Future train: open platform end, teal shelter, parapet, name post. Changes: Not copied: looked at for shape, layout or size only.
+- [New BART train leaving 19th Street Oakland station, March 2018](https://commons.wikimedia.org/wiki/File:New_BART_train_leaving_19th_Street_Oakland_station,_March_2018.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_19th_street_oakland.glb`: escalator with steel railing, white ceiling, track wall band. Changes: Not copied: looked at for shape, layout or size only.
+- [New trains at 24th Street Mission station, February 2019](https://commons.wikimedia.org/wiki/File:New_trains_at_24th_Street_Mission_station,_February_2019.jpg) by Vinicius Depizzol, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: Fleet of the Future era: red quarry floor, grey concrete bench, warm tile pier, ceiling tiles and beams. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [North Berkeley BART station 2016 1](https://commons.wikimedia.org/wiki/File:North_Berkeley_BART_station_2016_1.jpg) by Photograph by Mike Peel ( www.mikepeel.net )., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_north_berkeley.glb`: platform: ceiling coffers, wall panels with brown strips, black wall foot, round bench, end room. Changes: Not copied: looked at for shape, layout or size only.
+- [North Berkeley BART station 2016 2](https://commons.wikimedia.org/wiki/File:North_Berkeley_BART_station_2016_2.jpg) by Photograph by Mike Peel ( www.mikepeel.net )., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_north_berkeley.glb`: escalator in brushed steel, signs, ceiling, posters. Changes: Not copied: looked at for shape, layout or size only.
+- [North Berkeley BART station 2016 3](https://commons.wikimedia.org/wiki/File:North_Berkeley_BART_station_2016_3.jpg) by Photograph by Mike Peel ( www.mikepeel.net )., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_north_berkeley.glb`: edge: escalator side, yellow strip and door tile, track wall. Changes: Not copied: looked at for shape, layout or size only.
+- [North Berkeley BART station platform January 2026](https://commons.wikimedia.org/wiki/File:North_Berkeley_BART_station_platform_January_2026.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/red_north_berkeley.glb`: Fleet of the Future train: coffered ceiling, black track frames with lamps and name boards, glossy red tile floor. Changes: Not copied: looked at for shape, layout or size only.
+- [North end of Balboa Park station platform, March 2018](https://commons.wikimedia.org/wiki/File:North_end_of_Balboa_Park_station_platform,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/balboa_park.glb`: red brick paver colors, layout of the open half (canopies, beams, upper walls). Changes: Not copied: looked at for shape, layout or size only.
+- [North stairs on 16th Street Mission station platform, December 2020](https://commons.wikimedia.org/wiki/File:North_stairs_on_16th_Street_Mission_station_platform,_December_2020.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [Northbound BART train at South San Francisco station, December 2020](https://commons.wikimedia.org/wiki/File:Northbound_BART_train_at_South_San_Francisco_station,_December_2020.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_south_san_francisco.glb`: the maroon lift tower, a skylight vault beyond, warm grey floor with brick red lines. Changes: Not copied: looked at for shape, layout or size only.
+- [Northbound train at 24th Street Mission station, February 2019](https://commons.wikimedia.org/wiki/File:Northbound_train_at_24th_Street_Mission_station,_February_2019.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: pier tile pattern, hanging name lightbox, lit track wall bays, floor gloss. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [Northbound train at El Cerrito Plaza station, July 2018](https://commons.wikimedia.org/wiki/File:Northbound_train_at_El_Cerrito_Plaza_station,_July_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_el_cerrito_plaza.glb`: from the open part toward the roofs, both platforms. Changes: Not copied: looked at for shape, layout or size only.
+- [Northbound train at Glen Park station, March 2018](https://commons.wikimedia.org/wiki/File:Northbound_train_at_Glen_Park_station,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/glen_park.glb`: paint colors of the transverse beams. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/glen_park.glb`: low ceiling with dark beams and muted panels, marble floor with joints, granite bench, column. Changes: Not copied: looked at for shape, layout or size only.
+- [Northbound train leaving El Cerrito del Norte station, March 2021](https://commons.wikimedia.org/wiki/File:Northbound_train_leaving_El_Cerrito_del_Norte_station,_March_2021.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_el_cerrito_del_norte.glb`: open end toward the roof, windowed station wall on the right. Changes: Not copied: looked at for shape, layout or size only.
+- [Platform 3 of Millbrae BART station - north in August 2026](https://commons.wikimedia.org/wiki/File:Platform_3_of_Millbrae_BART_station_-_north_in_August_2026.jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_millbrae.glb`: Platform 3, the one BART uses, under the terminal looking north: slate panelled wall with glass block and maps, two domes and a red LED train board on an arm off a column. Changes: Not copied: looked at for shape, layout or size only.
+- [Platform 3 of Millbrae station - south in August 2026](https://commons.wikimedia.org/wiki/File:Platform_3_of_Millbrae_station_-_south_in_August_2026.jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_millbrae.glb`: Platform 3 at the south edge of the terminal: concrete beams overhead, the escalator hood's cream trusses, a column with two domes on arms, a pale grey green wall. Changes: Not copied: looked at for shape, layout or size only.
+- [Platform and Arrival Display at 16th St Mission Station, October 2021](https://commons.wikimedia.org/wiki/File:Platform_and_Arrival_Display_at_16th_St_Mission_Station,_October_2021.jpg) by Scott Feeney, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [Platform at 16th Street Mission station, September 2017](https://commons.wikimedia.org/wiki/File:Platform_at_16th_Street_Mission_station,_September_2017.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: floor color. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: floor color. Changes: Not copied: looked at for shape, layout or size only.
+- [Platform at South San Francisco station facing south, June 2018](https://commons.wikimedia.org/wiki/File:Platform_at_South_San_Francisco_station_facing_south,_June_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_south_san_francisco.glb`: the hall's stair from the island, the dark vault, light scoops over the walls, sign gantries, posters on the walls. Changes: Not copied: looked at for shape, layout or size only.
+- [Platform at South San Francisco station, December 2020](https://commons.wikimedia.org/wiki/File:Platform_at_South_San_Francisco_station,_December_2020.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_south_san_francisco.glb`: the island looking north: near black ribbed vault with a mirror strip on its crown, ribbed walls, dark red band, round bench. Changes: Not copied: looked at for shape, layout or size only.
+- [Platform of Balboa Park station (October 2026)](https://commons.wikimedia.org/wiki/File:Platform_of_Balboa_Park_station_(October_2026).jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/balboa_park.glb`: Fleet of the Future era: covered part, dark concrete ceiling and beams, marble floor, benches, track wall fins. Changes: Not copied: looked at for shape, layout or size only.
+- [Platform of Richmond BART station 202511 01](https://commons.wikimedia.org/wiki/File:Platform_of_Richmond_BART_station_202511_01.jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_richmond.glb`: middle of the island under the roof, November 2025: glazed strip, orange beams, tiles, Fleet of the Future trains both sides. Changes: Not copied: looked at for shape, layout or size only.
+- [Platform stairs at 12th Street Oakland City Center station, April 2021](https://commons.wikimedia.org/wiki/File:Platform_stairs_at_12th_Street_Oakland_City_Center_station,_April_2021.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_12th_street_oakland_city_center.glb`: stair in brick, floor in long grey tiles, track wall band and posters. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms 1 and 2 of Daly City station - north 20260809](https://commons.wikimedia.org/wiki/File:Platforms_1_and_2_of_Daly_City_station_-_north_20260809.jpg) by Evan0512, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/red_daly_city.glb`: the island under its roof at night: escalator well in board-marked concrete, black LED board case, ribbed steel deck on dark beams. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms 1 and 2 of Daly City station - south 20260809](https://commons.wikimedia.org/wiki/File:Platforms_1_and_2_of_Daly_City_station_-_south_20260809.jpg) by Evan0512, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/red_daly_city.glb`: the glazed screen on the island with mauve grey panels, benches along it, brick band. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms 1 and 2 of Millbrae BART station - north in August 2026](https://commons.wikimedia.org/wiki/File:Platforms_1_and_2_of_Millbrae_BART_station_-_north_in_August_2026.jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_millbrae.glb`: from Platform 3 across two tracks to the island under the terminal: grey green slate panels on the stair and lift towers, three or four half dome lamps round each round column, two of Scott Donahue's bronze figures (one standing, one seated in a concrete block), black steel fence panels behind. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms 1 and 2 of Millbrae BART station - south in August 2026](https://commons.wikimedia.org/wiki/File:Platforms_1_and_2_of_Millbrae_BART_station_-_south_in_August_2026.jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_millbrae.glb`: the island from Platform 3 looking south: the lamp clusters with EXIT boards on their arms, terrazzo slab benches on pale blocks by the green name post, the lift tower with glass block, the booth on its walkway. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms 1 and 2 of San Francisco International Airport station 20260813](https://commons.wikimedia.org/wiki/File:Platforms_1_and_2_of_San_Francisco_International_Airport_station_20260813.jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_san_francisco_international_airport.glb`: Platforms 1 and 2 island, August 2026, trains both sides. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms 2 and 4 of MacArthur station (July 2026)](https://commons.wikimedia.org/wiki/File:Platforms_2_and_4_of_MacArthur_station_(July_2026).jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_macarthur.glb`: Fleet of the Future era: open platform, grey concrete with red grid lines, lamp pole, canopy end. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms and fare mezzanine at Colma station, March 2018](https://commons.wikimedia.org/wiki/File:Platforms_and_fare_mezzanine_at_Colma_station,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_colma.glb`: the mezzanine bridge with its glass guards and stairs, columns with flared capitals under the canopies. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms at El Cerrito del Norte station, March 2019](https://commons.wikimedia.org/wiki/File:Platforms_at_El_Cerrito_del_Norte_station,_March_2019.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_el_cerrito_del_norte.glb`: open part: parapet, lamp posts, floor slabs and grey brick strips. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms at El Cerrito Plaza station, July 2018](https://commons.wikimedia.org/wiki/File:Platforms_at_El_Cerrito_Plaza_station,_July_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_el_cerrito_plaza.glb`: open part of the platform, parapet and floor slabs. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms at West Oakland station, December 2017](https://commons.wikimedia.org/wiki/File:Platforms_at_West_Oakland_station,_December_2017.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Along the platform under the canopy: canopy underside and fascia, columns, edge strip, opposite platform. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/west_oakland.glb`: under the roof: columns, glass wall, floor, far island. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms of Glen Park station in 2026](https://commons.wikimedia.org/wiki/File:Platforms_of_Glen_Park_station_in_2026.jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/glen_park.glb`: slate cladding, board-formed concrete, pilaster color; shape of the arches, utility strip and escalator. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/glen_park.glb`: Fleet of the Future era: escalator foot in steel, marble floor, hall arches, dark board marked walls. Changes: Not copied: looked at for shape, layout or size only.
+- [Platforms of San Bruno BART station 20260813](https://commons.wikimedia.org/wiki/File:Platforms_of_San_Bruno_BART_station_20260813.jpg) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_san_bruno.glb`: the stair up to the hall with its globe lamps, pale tile floor with dark panels, sign beams, ribbed walls. Changes: Not copied: looked at for shape, layout or size only.
+- [Pleasant Hill train at MacArthur station, January 2018](https://commons.wikimedia.org/wiki/File:Pleasant_Hill_train_at_MacArthur_station,_January_2018.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_macarthur.glb`: canopy, dark steel trusses and roof tower, kiosk, floor grid. Changes: Not copied: looked at for shape, layout or size only.
+- [Powell St. Station BART platform 1](https://commons.wikimedia.org/wiki/File:Powell_St._Station_BART_platform_1.JPG) by BrokenSphere, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/sf/stations/powell.glb`: advert frames, wall panel joints and dado height (reference only, before the orange band). Changes: Not copied: looked at for shape, layout or size only.
+- [Powell Street Station, Mezzanine and Platform Plans and Longitudinal Section (1967)](https://www.flickr.com/photos/24431382@N03/6074340931) by Eric Fischer (scan of the 1966 BART drawing), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/sf/stations/powell.glb`: order of stairs and escalators on the platform (reference only). Changes: Not copied: looked at for shape, layout or size only.
+- [Purple Line train at SFIA station (1), February 2019](https://commons.wikimedia.org/wiki/File:Purple_Line_train_at_SFIA_station_(1),_February_2019.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_san_francisco_international_airport.glb`: train beside the island, LED board, outer glazing. Changes: Not copied: looked at for shape, layout or size only.
+- [Red Line train at 12th Street Oakland City Center, May 2024](https://commons.wikimedia.org/wiki/File:Red_Line_train_at_12th_Street_Oakland_City_Center,_May_2024.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_12th_street_oakland_city_center.glb`: Fleet of the Future era: stair and escalator in brick, floor tiles, slatted ceiling, signs. Changes: Not copied: looked at for shape, layout or size only.
+- [Red Line train at 19th Street Oakland station, April 2024](https://commons.wikimedia.org/wiki/File:Red_Line_train_at_19th_Street_Oakland_station,_April_2024.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_19th_street_oakland.glb`: Fleet of the Future train: glass railed opening, white soffit, steel elevator in blue brick, floor. Changes: Not copied: looked at for shape, layout or size only.
+- [San Bruno BART platform, August 2015](https://commons.wikimedia.org/wiki/File:San_Bruno_BART_platform,_August_2015.jpg) by Travis Wise from Bay Area, California, United States, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/sf/stations/red_san_bruno.glb`: looking along the island to the far stair: the arch, the sign beam with its LED boards, the floor's tile panels. Changes: Not copied: looked at for shape, layout or size only.
+- [San Bruno platform 2019](https://commons.wikimedia.org/wiki/File:San_Bruno_platform_2019.jpg) by Johan Jönsson ( Julle ), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_san_bruno.glb`: the platform in shade: pale tile floor, dark vault, lamp channels on white posts. Changes: Not copied: looked at for shape, layout or size only.
+- [San Francisco Civic Center BART with new electrical insulators](https://commons.wikimedia.org/wiki/File:San_Francisco_Civic_Center_BART_with_new_electrical_insulators.jpg) by Dreamyshade, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/civic_center.glb`: wall panels, raised station lettering and the band (reference). Changes: Not copied: looked at for shape, layout or size only.
+- [SFO Millbrae train at Embarcadero station, July 2020](https://commons.wikimedia.org/wiki/File:SFO_Millbrae_train_at_Embarcadero_station,_July_2020.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/embarcadero.glb`: island layout: marble squares, kiosk with round bench, ceiling beams and their color, signs. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/embarcadero.glb`: island from the middle: marble floor and joints, dark ceiling, red train boards, lift and round bench. Changes: Not copied: looked at for shape, layout or size only.
+- [SFO-bound train at 12th Street Oakland station, July 2018](https://commons.wikimedia.org/wiki/File:SFO-bound_train_at_12th_Street_Oakland_station,_July_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_12th_street_oakland_city_center.glb`: brick wall and column, floor gloss, band. Changes: Not copied: looked at for shape, layout or size only.
+- [South end of San Bruno station platform, June 2018](https://commons.wikimedia.org/wiki/File:South_end_of_San_Bruno_station_platform,_June_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_san_bruno.glb`: the concrete arch at the south end with the hall's glazed gable over it, the sign beam and name boards. Changes: Not copied: looked at for shape, layout or size only.
+- [South end of South San Francisco station platform, December 2020](https://commons.wikimedia.org/wiki/File:South_end_of_South_San_Francisco_station_platform,_December_2020.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_south_san_francisco.glb`: the south end: terracotta wall round the doors, dark vault, round bench. Changes: Not copied: looked at for shape, layout or size only.
+- [South stairs on 16th Street Mission station platform, December 2020](https://commons.wikimedia.org/wiki/File:South_stairs_on_16th_Street_Mission_station_platform,_December_2020.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: reference for the layout only, no pixels used. Changes: Not copied: looked at for shape, layout or size only.
+- [Southbound BART train at Embarcadero station, July 2018](https://commons.wikimedia.org/wiki/File:Southbound_BART_train_at_Embarcadero_station,_July_2018.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/embarcadero.glb`: hanging Embarcadero lightbox, black ceiling between beams, light level. Changes: Not copied: looked at for shape, layout or size only.
+- [Southbound train at 16th Street Mission station, August 2018](https://commons.wikimedia.org/wiki/File:Southbound_train_at_16th_Street_Mission_station,_August_2018.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: grey concrete slab benches, tiled pier, ceiling beams and tubes. Changes: Not copied: looked at for shape, layout or size only.
+- [Southbound train at Ashby station, March 2018](https://commons.wikimedia.org/wiki/File:Southbound_train_at_Ashby_station,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_ashby.glb`: tan tile wall, windows, hanging boards, floor. Changes: Not copied: looked at for shape, layout or size only.
+- [Southbound train at Balboa Park station, February 2019](https://commons.wikimedia.org/wiki/File:Southbound_train_at_Balboa_Park_station,_February_2019.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/balboa_park.glb`: open cut looking south: glass canopy, brick floor, canopy fascia, posters. Changes: Not copied: looked at for shape, layout or size only.
+- [Southbound train at El Cerrito del Norte station, March 2018](https://commons.wikimedia.org/wiki/File:Southbound_train_at_El_Cerrito_del_Norte_station,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_el_cerrito_del_norte.glb`: under the roof looking south: brick floor, ribbed roof, beams. Changes: Not copied: looked at for shape, layout or size only.
+- [Southbound train at Glen Park station, March 2018](https://commons.wikimedia.org/wiki/File:Southbound_train_at_Glen_Park_station,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/glen_park.glb`: marble floor, granite column, floor band color; shape of the columns, girder and beams. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/glen_park.glb`: columns, red letter board, ceiling panels, floor band. Changes: Not copied: looked at for shape, layout or size only.
+- [Southbound trains at MacArthur station](https://commons.wikimedia.org/wiki/File:Southbound_trains_at_MacArthur_station.jpg) by SaarPro, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sf/stations/red_macarthur.glb`: stairwell in white tile with blue cap and quarry tile foot, slatted canopy, glossy floor. Changes: Not copied: looked at for shape, layout or size only.
+- [Stairs in 19th Street Oakland station, January 2020](https://commons.wikimedia.org/wiki/File:Stairs_in_19th_Street_Oakland_station,_January_2020.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_19th_street_oakland.glb`: stairs in blue glazed brick, white soffit, yellow nosings. Changes: Not copied: looked at for shape, layout or size only.
+- [Train at Civic Center station bound for 24th Street Mission, May 2019](https://commons.wikimedia.org/wiki/File:Train_at_Civic_Center_station_bound_for_24th_Street_Mission,_May_2019.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/civic_center.glb`: south stair with black treads and steel sides, red train board, slatted ceiling. Changes: Not copied: looked at for shape, layout or size only.
+- [Train at SFIA station, February 2020](https://commons.wikimedia.org/wiki/File:Train_at_SFIA_station,_February_2020.jpg) by Stilfehler, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_san_francisco_international_airport.glb`: Fleet of the Future train at the island, ceiling, signs and outer columns. Changes: Not copied: looked at for shape, layout or size only.
+- [Trains at 19th Street Oakland station, July 2018](https://commons.wikimedia.org/wiki/File:Trains_at_19th_Street_Oakland_station,_July_2018.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_19th_street_oakland.glb`: column and bench in blue brick, floor tiles, ceiling. Changes: Not copied: looked at for shape, layout or size only.
+- [Transbay tube east tube from Embarcadero station](https://commons.wikimedia.org/wiki/File:Transbay_tube_east_tube_from_Embarcadero_station.jpg) by Evan0512, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/stations/embarcadero.glb`: granite end wall, DANGER and WARNING signs, cast-iron rings and orange headwall colors. Changes: Not copied: looked at for shape, layout or size only.
+- [Tunnel north of 16th Street Mission station, April 2021](https://commons.wikimedia.org/wiki/File:Tunnel_north_of_16th_Street_Mission_station,_April_2021.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/16th_mission.glb`: color of the box walls past the platform end. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/24th_mission.glb`: color of the box walls past the platform end. Changes: Not copied: looked at for shape, layout or size only.
+- [Two BART trains at Balboa Park station, August 2018](https://commons.wikimedia.org/wiki/File:Two_BART_trains_at_Balboa_Park_station,_August_2018.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/balboa_park.glb`: covered part with trains both sides: marble floor, mats, column, dim light. Changes: Not copied: looked at for shape, layout or size only.
+- [Two BART trains at Millbrae station, June 2018](https://commons.wikimedia.org/wiki/File:Two_BART_trains_at_Millbrae_station,_June_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_millbrae.glb`: the open north end: cream steel canopy on round posts, the white fabric hoods over the escalators, the terminal's umbrella roof. Changes: Not copied: looked at for shape, layout or size only.
+- [Two trains at Balboa Park station, July 2023](https://commons.wikimedia.org/wiki/File:Two_trains_at_Balboa_Park_station,_July_2023.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/balboa_park.glb`: Fleet of the Future train in the open cut: brick floor, pale canopies with name boards, glass canopy to the south, lamp pole. Changes: Not copied: looked at for shape, layout or size only.
+- [Two trains at Daly City station, March 2018](https://commons.wikimedia.org/wiki/File:Two_trains_at_Daly_City_station,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_daly_city.glb`: the open end of the island: one row of concrete columns under a long beam with the name board, concrete benches. Changes: Not copied: looked at for shape, layout or size only.
+- [Under the canopy at El Cerrito Plaza station, July 2018](https://commons.wikimedia.org/wiki/File:Under_the_canopy_at_El_Cerrito_Plaza_station,_July_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_el_cerrito_plaza.glb`: under the roof looking along both platforms, open slot over the tracks, lamps on the beams. Changes: Not copied: looked at for shape, layout or size only.
+- [Under the canopy at Richmond station, April 2018](https://commons.wikimedia.org/wiki/File:Under_the_canopy_at_Richmond_station,_April_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_richmond.glb`: under the roof looking north: shelters, name board, lamps, floor slabs. Changes: Not copied: looked at for shape, layout or size only.
+- [Under the mezzanine at Colma station, March 2018](https://commons.wikimedia.org/wiki/File:Under_the_mezzanine_at_Colma_station,_March_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/red_colma.glb`: under the mezzanine: stained board-marked concrete with deep beams along the tracks, strip lamps at the platform edges, pale floor. Changes: Not copied: looked at for shape, layout or size only.
+- [West Oakland BART station exterior 2](https://commons.wikimedia.org/wiki/File:West_Oakland_BART_station_exterior_2.JPG) by BrokenSphere, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Station from the street: aerial guideway and platforms on concrete bents, board-formed concrete, canopy fascia. Changes: Not copied: looked at for shape, layout or size only.
+- [West Oakland BART station platform](https://commons.wikimedia.org/wiki/File:West_Oakland_BART_station_platform.JPG) by BrokenSphere, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: From under the canopy toward the track and downtown Oakland: platform, edge strip, light poles, signs. Changes: Not copied: looked at for shape, layout or size only.
+- [West Oakland station from below, April 2018](https://commons.wikimedia.org/wiki/File:West_Oakland_station_from_below,_April_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Station building from below: board-formed concrete mezzanine, stairs, canopy; platform height above street. Changes: Not copied: looked at for shape, layout or size only.
+- [West Oakland station from parking lot, April 2018](https://commons.wikimedia.org/wiki/File:West_Oakland_station_from_parking_lot,_April_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Station elevation from the parking lot: concrete structure, glazed band, teal canopy edge. Changes: Not copied: looked at for shape, layout or size only.
+- [Westbound train approaching West Oakland, February 2018](https://commons.wikimedia.org/wiki/File:Westbound_train_approaching_West_Oakland,_February_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Track-level view of a westbound train on the curve near the station with the I-880 viaduct behind. Changes: Not copied: looked at for shape, layout or size only.
+- [Westbound train at West Oakland station, February 2018](https://commons.wikimedia.org/wiki/File:Westbound_train_at_West_Oakland_station,_February_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/stations/west_oakland.glb`: Platform view with the West Oakland name sign, canopy end and train at the other platform. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/sf/stations/west_oakland.glb`: from the open end: name post, roofs ahead, lamp posts. Changes: Not copied: looked at for shape, layout or size only.
+- [Yellow Line train at 19th Street Oakland station, April 2024](https://commons.wikimedia.org/wiki/File:Yellow_Line_train_at_19th_Street_Oakland_station,_April_2024.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_19th_street_oakland.glb`: Fleet of the Future train: blue glazed brick wall, glossy floor, white ceiling. Changes: Not copied: looked at for shape, layout or size only.
+- [Yellow Line train at MacArthur station, August 2019](https://commons.wikimedia.org/wiki/File:Yellow_Line_train_at_MacArthur_station,_August_2019.jpg) by Doug Letterman from Oakland, CA, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/sf/stations/red_macarthur.glb`: under the canopy: dark steel X trusses, LED board, tiled wall, polished floor. Changes: Not copied: looked at for shape, layout or size only.
+- [Yellow Line train at MacArthur station, July 2023](https://commons.wikimedia.org/wiki/File:Yellow_Line_train_at_MacArthur_station,_July_2023.jpg) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/sf/stations/red_macarthur.glb`: Fleet of the Future train: open platform, poles, signs, canopy. Changes: Not copied: looked at for shape, layout or size only.
+
+### Scenery photos
+
+The open stretch south of Glen Park, the Transbay Tube and West Oakland. The photos were looked at for shapes, layouts, sizes and colors. None of them is in the game.
+
+- [AirTrain nearing West Field Road station, July 2018](https://commons.wikimedia.org/wiki/File:AirTrain_nearing_West_Field_Road_station,_July_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/open_air/sfo_airtrain.glb`: reference for the AirTrain only, no pixels used: the CX-100 car: shape, windows, color. Changes: Not copied: looked at for shape, layout or size only.
+- [AirTrain SFO tracks](https://commons.wikimedia.org/wiki/File:AirTrain_SFO_tracks.jpg) by Jef Poskanzer from Berkeley, CA, USA, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/sf/open_air/sfo_airtrain.glb`: reference for the AirTrain only, no pixels used: the junction's decks and walkway. Changes: Not copied: looked at for shape, layout or size only.
+- [BART and SFO AirTrain viaduct, July 2018](https://commons.wikimedia.org/wiki/File:BART_and_SFO_AirTrain_viaduct,_July_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/open_air/sfo_airtrain.glb`: reference for the AirTrain only, no pixels used: the frames over BART, the girder's sloping sides and the tower. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train exiting the Transbay Tube, April 2018](https://commons.wikimedia.org/wiki/File:BART_train_exiting_the_Transbay_Tube,_April_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/tunnels/transbay_tube_*.glb`: Train leaving the Oakland end of the Transbay Tube on the open ramp toward West Oakland: trackway, fences, razor wire. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train with open door in Transbay Tube August 2022 1](https://commons.wikimedia.org/wiki/File:BART_train_with_open_door_in_Transbay_Tube_August_2022_1.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/tunnels/transbay_tube_*.glb`: Inside the Transbay Tube through an open train door: car-floor-height walkway, concrete wall with handrail, red light. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train with open door in Transbay Tube August 2022 2](https://commons.wikimedia.org/wiki/File:BART_train_with_open_door_in_Transbay_Tube_August_2022_2.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/sf/tunnels/transbay_tube_*.glb`: Same, showing the yellow EXIT sign with door numbers 24/25 and distances (185 ft / 125 ft), concrete texture, light fitting. Changes: Not copied: looked at for shape, layout or size only.
+- [Crossover on SFO Airtrain, September 2019](https://commons.wikimedia.org/wiki/File:Crossover_on_SFO_Airtrain,_September_2019.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/open_air/sfo_airtrain.glb`: reference for the AirTrain only, no pixels used: the raised walkway between the lanes. Changes: Not copied: looked at for shape, layout or size only.
+- [NTSB RAR-79-05 Appendix B, Transbay Tube Door and Damper Locations (page 29)](https://www.ntsb.gov/investigations/AccidentReports/Reports/RAR7905.pdf) by US National Transportation Safety Board, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/tunnels/transbay_tube_*.glb`: Table (not a photo): mileposts of the Oakland portal (2.67), Oakland vent structure (3.34), gallery doors and dampers, SF vent structure (6.99). Changes: Not copied: looked at for shape, layout or size only.
+- [NTSB RAR-79-05 Figure 1](https://commons.wikimedia.org/wiki/File:NTSB_RAR-79-05_Figure_1.png) by US Federal Government (National Transportation Safety Board), [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/tunnels/transbay_tube_*.glb`: Drawing (not a photo): NTSB 1979 cutaway of the tube showing the two train tubes, gallery and doors, with location map. Changes: Not copied: looked at for shape, layout or size only.
+- [NTSB RAR-79-05 Figure 3, Typical Section of Transbay Tube (page 8)](https://www.ntsb.gov/investigations/AccidentReports/Reports/RAR7905.pdf) by US National Transportation Safety Board, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/sf/tunnels/transbay_tube_*.glb`: Dimensioned drawing (not a photo): bore radius 8 ft 6 in, track 8 in off bore centre, walkways 2 ft 6 in, gallery 8 ft wide, upper gallery 7 ft 6.5 in, lower gallery 9 ft, track centres 26 ft 4 in. Changes: Not copied: looked at for shape, layout or size only.
+- [Oakland Transition Structure, April 2018](https://commons.wikimedia.org/wiki/File:Oakland_Transition_Structure,_April_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/tunnels/transbay_tube_*.glb`: Oakland Transition Structure (vent structure) in the Port of Oakland: concrete block building with louvre. Changes: Not copied: looked at for shape, layout or size only.
+- [SFO Airtrain guideway, March 2005](https://commons.wikimedia.org/wiki/File:SFO_Airtrain_guideway,_March_2005.jpg) by David Wilson from Oak Park, Illinois, USA, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/sf/open_air/sfo_airtrain.glb`: reference for the AirTrain only, no pixels used: the guideway from the train. Changes: Not copied: looked at for shape, layout or size only.
+- [SFO AirTrain track and viaduct, July 2018](https://commons.wikimedia.org/wiki/File:SFO_AirTrain_track_and_viaduct,_July_2018.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/open_air/sfo_airtrain.glb`: reference for the AirTrain only, no pixels used: running pads, guide beam and parapet. Changes: Not copied: looked at for shape, layout or size only.
+- [SFO AirTrain under construction, March 2020](https://commons.wikimedia.org/wiki/File:SFO_AirTrain_under_construction,_March_2020.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/sf/open_air/sfo_airtrain.glb`: reference for the AirTrain only, no pixels used: the girder from below and its round columns. Changes: Not copied: looked at for shape, layout or size only.
+- [Toward the Transbay Tube](https://commons.wikimedia.org/wiki/File:Toward_the_Transbay_Tube.jpg) by Eric Fischer, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/sf/tunnels/transbay_tube_*.glb`: Steel-segment-lined tunnel on the San Francisco side leading toward the Transbay Tube: liner plates, walkway, pipes. Changes: Not copied: looked at for shape, layout or size only.
+
+### Train photos
+
+The Fleet of the Future cars. The photos were references for shapes, sizes and colors. Everything on the cars is drawn.
+
+- [BART car 4760 at Civic Center station (June 2026)](https://commons.wikimedia.org/wiki/File:BART_car_4760_at_Civic_Center_station_(June_2026).jpg) by Evan0512, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/train/fotf_e_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [Bart coliseum station](https://commons.wikimedia.org/wiki/File:Bart_coliseum_station.jpg) by Michael Slaten, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [BART D car on display at Dublin-Pleasanton, October 2016](https://commons.wikimedia.org/wiki/File:BART_D_car_on_display_at_Dublin-Pleasanton,_October_2016.jpg) by Michael Dunn from Silicon Valley, USA, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [BART Red Line train approaching Daly City January 2026](https://commons.wikimedia.org/wiki/File:BART_Red_Line_train_approaching_Daly_City_January_2026.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train at Lake Merritt January 2026](https://commons.wikimedia.org/wiki/File:BART_train_at_Lake_Merritt_January_2026.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/train/fotf_e_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train at Millbrae from overhead January 2026](https://commons.wikimedia.org/wiki/File:BART_train_at_Millbrae_from_overhead_January_2026.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/train/fotf_e_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [BART train at Millbrae January 2026](https://commons.wikimedia.org/wiki/File:BART_train_at_Millbrae_January_2026.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [Delivered BART car 4502 at Hayward yard](https://commons.wikimedia.org/wiki/File:Delivered_BART_car_4502_at_Hayward_yard.jpg) by Evan0512, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+  - `assets/train/fotf_e_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [Flickr photo 14183787532](https://www.flickr.com/photos/24431382@N03/14183787532) by Eric Fischer, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [Flickr photo 30323745672](https://www.flickr.com/photos/67636101@N00/30323745672) by Nick Doty, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [Future Fleet Open House at El Cerrito Del Norte Station (cropped)](https://commons.wikimedia.org/wiki/File:Future_Fleet_Open_House_at_El_Cerrito_Del_Norte_Station_(cropped).jpg) by Original: Bingxing Wang (imbushuo) Crop: Pi1415926535 Reupload: Edgar Searle, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [New BART train in Hayward Yard, October 2017](https://commons.wikimedia.org/wiki/File:New_BART_train_in_Hayward_Yard,_October_2017.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [New train at MacArthur station, July 2019](https://commons.wikimedia.org/wiki/File:New_train_at_MacArthur_station,_July_2019.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [Northbound Green Line train in Hayward (1), May 2024](https://commons.wikimedia.org/wiki/File:Northbound_Green_Line_train_in_Hayward_(1),_May_2024.JPG) by Pi.1415926535, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+- [Operator's cab of BART D car mockup, April 2014](https://commons.wikimedia.org/wiki/File:Operator%27s_cab_of_BART_D_car_mockup,_April_2014.jpg) by Eric Fischer, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/train/fotf_d_car.glb`: shape reference. Changes: Not copied: looked at for shape, layout or size only.
+
+### Color grade reference photos
+
+Ungraded photos of platforms that Tunnel Vision shows. That film's color grade was measured against them. Not copied into any model: their colors were measured. Copies sit in assets/grade/refs/.
+
+- [24th Street Mission Station 2973 11](https://commons.wikimedia.org/wiki/File:24th_Street_Mission_Station_2973_11.JPG) by Pedro Xing, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref03.jpg)
+- [24th Street Mission Station 2976 14](https://commons.wikimedia.org/wiki/File:24th_Street_Mission_Station_2976_14.JPG) by Pedro Xing, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref02.jpg)
+- [BART 16th Street Mission platform January 2026](https://commons.wikimedia.org/wiki/File:BART_16th_Street_Mission_platform_January_2026.jpg) by 4300streetcar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref00.jpg)
+- [BART platform at Embarcadero station, October 2017](https://commons.wikimedia.org/wiki/File:BART_platform_at_Embarcadero_station,_October_2017.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref04.jpg)
+- [BART platform at Montgomery station, November 2017](https://commons.wikimedia.org/wiki/File:BART_platform_at_Montgomery_station,_November_2017.jpg) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref05.jpg)
+- [BART platform at Powell Street station, September 2017](https://commons.wikimedia.org/wiki/File:BART_platform_at_Powell_Street_station,_September_2017.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref07.jpg)
+- [Civic Center UN Plaza BART 2022](https://commons.wikimedia.org/wiki/File:Civic_Center_UN_Plaza_BART_2022.jpg) by InvadingInvader, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref09.jpg)
+- [Embarcadero BART station platform 1](https://commons.wikimedia.org/wiki/File:Embarcadero_BART_station_platform_1.JPG) by BrokenSphere, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref11.jpg)
+- [Montgomery BART station platform 1](https://commons.wikimedia.org/wiki/File:Montgomery_BART_station_platform_1.JPG) by BrokenSphere, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref06.jpg)
+- [New trains at 24th Street Mission station, February 2019](https://commons.wikimedia.org/wiki/File:New_trains_at_24th_Street_Mission_station,_February_2019.jpg) by Vinicius Depizzol from San Francisco, CA, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref10.jpg)
+- [Platform at 16th Street Mission station, September 2017](https://commons.wikimedia.org/wiki/File:Platform_at_16th_Street_Mission_station,_September_2017.JPG) by Pi.1415926535, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref01.jpg)
+- [Powell St. Station BART platform 1](https://commons.wikimedia.org/wiki/File:Powell_St._Station_BART_platform_1.JPG) by BrokenSphere, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/grade/film.cube`: reference colors (copy: assets/grade/refs/ref08.jpg)
+
+### Skies
+
+The sky over the open stretch. The skies' blue was tinted and the half below the horizon painted over.
+
+- [Autumn Field (Pure Sky)](https://polyhaven.com/a/autumn_field_puresky) by Poly Haven (Sergej Majboroda, sky edits Jarod Guest), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sky/autumn_field_puresky_2k.hdr`: sky HDRI in the simulator (assets/sky/autumn_field_puresky_2k.hdr)
+- [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) by Poly Haven (Greg Zaal, sky edits Jarod Guest), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr`: sky HDRI in the simulator (assets/sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr)
+- [Qwantani Dusk 2 (Pure Sky)](https://polyhaven.com/a/qwantani_dusk_2_puresky) by Poly Haven (Greg Zaal, processing Jarod Guest), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sky/qwantani_dusk_2_puresky_1k.hdr`: the sky at dusk
+- [Syferfontein 0d Clear (Pure Sky)](https://polyhaven.com/a/syferfontein_0d_clear_puresky) by Poly Haven (Greg Zaal, sky edits Jarod Guest), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sky/syferfontein_0d_clear_puresky_1k.hdr`: the sky with the sun on the horizon
+- [Syferfontein 18d Clear (Pure Sky)](https://polyhaven.com/a/syferfontein_18d_clear_puresky) by Poly Haven (Greg Zaal, sky edits Jarod Guest), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sky/syferfontein_18d_clear_puresky_1k.hdr`: the sky with the sun 18 degrees up
+- [Syferfontein 1d Clear (Pure Sky)](https://polyhaven.com/a/syferfontein_1d_clear_puresky) by Poly Haven (Greg Zaal, sky edits Jarod Guest), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sky/syferfontein_1d_clear_puresky_1k.hdr`: the sky with the sun 1 degree up
+- [Syferfontein 6d Clear (Pure Sky)](https://polyhaven.com/a/syferfontein_6d_clear_puresky) by Poly Haven (Greg Zaal, sky edits Jarod Guest), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/sky/syferfontein_6d_clear_puresky_1k.hdr`: the sky with the sun 6 degrees up
+
+## Sounds
+
+### Recordings
+
+Real recordings of BART trains, and one switch for the menu buttons. The sim plays clips cut from them. Each clip's cut, cleaning and level change is listed under the recording.
+
+- [BART - Macarthur to Richmond 2026.03.09](https://freesound.org/people/rickeverything/sounds/847645/) by rickeverything, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/audio/fotf_flange_downtown_berkeley_curve.m4a`: flange. Changes: Cut at 351.0 to 369.0 s of the source (the burst runs from about 343 s; its first seconds lie under "The next station is North Berkeley"). The ride under the noise is taken out: each STFT bin keeps its share of power over the ride's mean power in that bin just after the burst (372 to 395 s), smoothed over 0.2 s; folded to mono, 48 kHz, 1 s fades, peak at -1 dBFS
+  - `assets/audio/fotf_flange_north_berkeley_curve.m4a`: flange. Changes: Cut at 493.0 to 505.0 s of the source (the burst runs from about 489 s; its first seconds lie under "The next station is El Cerrito Plaza"). The ride under the noise is taken out: each STFT bin keeps its share of power over the ride's mean power in that bin just after the burst (508 to 530 s), smoothed over 0.2 s; folded to mono, 48 kHz, 1 s fades, peak at -1 dBFS
+  - `assets/audio/fotf_flange_downtown_berkeley_curve_2.m4a`: flange. Changes: Cut at 396.5 to 418.5 s of the source. The ride under the noise is taken out: each STFT bin keeps its share of power over the ride's mean power in that bin on the straight just before (389 to 396 s), smoothed over 0.2 s; folded to mono, 48 kHz, 1 s fades, peak at -1 dBFS
+  - `assets/audio/gen_roll_tunnel_15_a.m4a`: rolling. Changes: From fotf_rolling_berkeley_subway (Cut at 227.0 to 237.5 s of the source, folded to mono, resampled to 48 kHz; seamless loop with a 0.5 s equal-power crossfade; no noise reduction), played at 0.50 of its speed, so the rail heard at 30 mph is heard at 15 mph (rolling noise scales with speed); the steadiest 5 s kept (fewest clicks above 1 kHz); its spectrum moved toward the earlier loop's within 10 dB, smoothed over an octave; level matched
+  - `assets/audio/gen_roll_open_35_b.m4a`: rolling. Changes: From fotf_rolling_north_berkeley_to_el_cerrito (Cut at 553.5 to 564.0 s of the source, folded to mono, resampled to 48 kHz; seamless loop with a 0.5 s equal-power crossfade; no noise reduction), played at 0.58 of its speed, so the rail heard at 60 mph is heard at 35 mph (rolling noise scales with speed); the steadiest 5 s kept (fewest clicks above 1 kHz); its spectrum moved toward the earlier loop's within 10 dB, smoothed over an octave; level matched; looped with a crossfade
+  - `assets/audio/gen_roll_tunnel_46_a.m4a`: rolling. Changes: Cut at 228.8 to 241.3 s of the source, inside a Fleet of the Future car in the Berkeley subway between Ashby and Downtown Berkeley at a steady 45.7 mph; of the 12 s windows there whose seam steps 1 dB or less, the one whose level moves least; folded to mono, 48 kHz; seamless loop with a 0.5 s equal-power crossfade; a tick from the recording itself at 3.63 s of the loop (13 dB over the moment around it, only above 5 kHz) brought down to the level around it
+  - `assets/audio/gen_roll_tunnel_46_b.m4a`: rolling. Changes: Cut at 243.95 to 256.45 s of the source, inside a Fleet of the Future car in the Berkeley subway between Ashby and Downtown Berkeley at a steady 45.7 mph; of the 12 s windows there whose seam steps 1 dB or less, the one whose level moves least; folded to mono, 48 kHz; seamless loop with a 0.5 s equal-power crossfade; nothing else changed
+  - `assets/audio/gen_roll_tunnel_46_c.m4a`: rolling. Changes: Cut at 256.45 to 268.95 s of the source, inside a Fleet of the Future car in the Berkeley subway between Ashby and Downtown Berkeley at a steady 45.7 mph; of the 12 s windows there whose seam steps 1 dB or less, the one whose level moves least; folded to mono, 48 kHz; seamless loop with a 0.5 s equal-power crossfade; two clicks and three smaller ticks from the recording itself (clicks at 3.93 and 10.03 s of the loop, 15 to 24 dB over the moment around them; ticks at 8.78, 10.43 and 10.48 s, 11 to 14 dB when the game plays the loop 12 % faster; only above 5 kHz) brought down to the level around them
+  - `assets/audio/gen_roll_tunnel_38_a.m4a`: rolling. Changes: Cut at 410.8 to 418.3 s of the source, inside a Fleet of the Future car in the Berkeley subway between Downtown Berkeley and North Berkeley, coasting at 38.2 mph; of the 7 s windows there whose seam steps 1 dB or less, the one whose level moves least; folded to mono, 48 kHz; seamless loop with a 0.5 s equal-power crossfade; played 1.2 dB under the 46 mph loops after levelling; nothing else changed
+  - `assets/audio/fotf_body_46mph.m4a`: body. Changes: Cut at 218.2 to 227.8 s of the source, inside a Fleet of the Future car in the Berkeley subway at a steady 45.7 mph; folded to mono, 48 kHz; equalized to the measured long-term spectrum of a train in a bored tunnel; seamless loop with a 0.5 s equal-power crossfade
+  - `assets/audio/gen_roll_tunnel_15_a.m4a`: rolling. Changes: From fotf_rolling_berkeley_subway (Cut at 227.0 to 237.5 s of the source, folded to mono, resampled to 48 kHz; seamless loop with a 0.5 s equal-power crossfade; no noise reduction), played at 0.50 of its speed, so the rail heard at 30 mph is heard at 15 mph (rolling noise scales with speed); the steadiest 5 s kept (fewest clicks above 1 kHz); its spectrum moved toward the earlier loop's within 10 dB, smoothed over an octave; level matched; looped with a crossfade
+  - `assets/audio/fotf_standing_doors_shut_2026.m4a`: hvac. Changes: Cut from the Freesound HQ preview (MP3, 179 kbit/s) at 182.0-188.5, 324.0-329.5, 465.0-471.5, 669.0-675.0, 839.5-854.0 and 861.5-867.5 s, where the level holds to 0.4 dB with no voices, chime or door sounds; folded to mono, 48 kHz; each stretch levelled to the same RMS; joined with 0.5 s equal-power crossfades and looped the same way (42.0 s). No noise reduction. After that, the first join (6.47 s, 14 dB over the moment around it, mostly above 4 kHz) brought down to the level around it
+- [bart - sf train arriving at macarthur.aif](https://freesound.org/people/IEDLabs/sounds/82316/) by IEDLabs, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/audio/legacy_arriving_macarthur_2009.m4a`: opposite arrival. Changes: 12 to 35.2 s, 1.5 s fade in; the freeway beside the station is in it
+- [bart departure.wav](https://freesound.org/people/shimsewn/sounds/38732/) by shimsewn, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used in:
+  - `assets/audio/legacy_departing_platform_2007.m4a`: opposite departure. Changes: the whole recording, 1.5 s fade out; single clicks turned down to 4 dB over the 0.2 s around them
+- [BART train arriving at Powell station](https://commons.wikimedia.org/wiki/File:BART_train_arriving_at_Powell_station.webm) by Evan0512, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used in:
+  - `assets/audio/fotf_arriving_powell_platform_2021.m4a`: opposite arrival. Changes: Cut at 0.0 to the end of the source, folded to mono, resampled to 48 kHz; 20 ms fades; no noise reduction; kept 0 to 29.5 s, clear of speech
+  - `assets/audio/fotf_departing_powell_platform_2021.m4a`: opposite departure. Changes: A stand-in until a real recording of a new train leaving a platform is found: an arrival played backwards. 0 to 24.6 s of the recording, reversed and ended at 23.1 s, 48 kHz, 0.4 s fade in and 2 s fade out. A hiss, two beeps and other short sounds that would be heard running backwards were turned down to the level around them. Backwards, its motor tone holds near 1,075 Hz for 9 s and then climbs from about 990 to 1,300 Hz, as the tone of three new trains leaving in 2026 does (Freesound 847645)
+- [bart-interior-20080710.wav](https://freesound.org/people/mab/sounds/57056/) by mab, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/audio/legacy_roll_tunnel_55_c.m4a`: rolling. Changes: 224.9 to 233.4 s, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_tunnel_70_c.m4a`: rolling. Changes: 200.3 to 208.8 s, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_door_chime.m4a`: door chime. Changes: 139.385 to 140.8 s
+  - `assets/audio/legacy_door_close.m4a`: door close. Changes: 140.8 to 143.15 s
+  - `assets/audio/legacy_door_open_a.m4a`: door open. Changes: 300.27 to 301.6 s
+  - `assets/audio/legacy_door_open_b.m4a`: door open. Changes: 112.33 to 113.9 s
+  - `assets/audio/legacy_standing_hum.m4a`: hvac. Changes: the car standing with its doors shut, looped with a crossfade
+- [BART: Pittsburg/Bay Point train from Montgomery Street to Pittsburg/Bay Point, 2012](https://www.youtube.com/watch?v=EPofHdWay2Q) by NYCentral Trainspotter, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/audio/legacy_roll_tube_72_a.m4a`: rolling. Changes: 784.7 to 793.2 s, the motors' tones taken out, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_tube_72_b.m4a`: rolling. Changes: 803.1 to 811.6 s, the motors' tones taken out, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_tube_72_c.m4a`: rolling. Changes: 828.0 to 836.5 s, the motors' tones taken out, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_open_65_a.m4a`: rolling. Changes: 2239.4 to 2247.9 s, the motors' tones taken out, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_open_65_b.m4a`: rolling. Changes: 2985.0 to 2993.5 s, the motors' tones taken out, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/traction_tones_legacy.json`: the pitch and levels of the C cars' motor tones. Changes: made again from sine tones
+- [BART: SFO Airport train ride from Montgomery Street to San Francisco International Airport, 2012](https://www.youtube.com/watch?v=_A1xYp01c-U) by NYCentral Trainspotter, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/audio/legacy_roll_tunnel_45_a.m4a`: rolling. Changes: 334.5 to 343.0 s, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_tunnel_45_b.m4a`: rolling. Changes: 351.6 to 360.1 s, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_tunnel_55_a.m4a`: rolling. Changes: 210.1 to 218.6 s, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_tunnel_55_b.m4a`: rolling. Changes: 486.6 to 495.1 s, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_tunnel_70_a.m4a`: rolling. Changes: 1255.0 to 1263.5 s, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_tunnel_70_b.m4a`: rolling. Changes: 1268.5 to 1277.0 s, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_open_40_a.m4a`: rolling. Changes: 840.3 to 848.8 s, looped with a crossfade, sharp clicks turned down
+  - `assets/audio/legacy_roll_open_40_b.m4a`: rolling. Changes: 979.3 to 987.8 s, looped with a crossfade, sharp clicks turned down
+- [BART_01.wav](https://freesound.org/people/bobv2/sounds/367671/) by bobv2, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/audio/legacy_howl_a.m4a`: squeal. Changes: 0.6 to 8.6 s, faded in and out
+  - `assets/audio/legacy_howl_b.m4a`: squeal. Changes: 28 to 37 s, faded in and out
+  - `assets/audio/legacy_howl_c.m4a`: squeal. Changes: 57 to 65 s, faded in and out
+- [BBC Sound Effects 07012044 "Interior, windscreen wipers. (Bedford light van.)"](https://sound-effects.bbcrewind.co.uk/search?q=07012044) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_wiper_sweep_4.m4a`: wiper. Changes: the middles of 5 strokes from 2.29 to 5.07 s (each from 0.14 s after a turn to 0.1 s before the next), joined with 40 ms crossfades, high-passed at 40 Hz; RMS -24 dBFS
+  - `assets/audio/weather_wiper_sweep_5.m4a`: wiper. Changes: the middles of 5 strokes from 208.42 to 213.48 s (each from 0.14 s after a turn to 0.1 s before the next), joined with 40 ms crossfades, high-passed at 40 Hz; RMS -24 dBFS
+  - `assets/audio/weather_wiper_turn_5.m4a`: wiper. Changes: 31.22 to 31.44 s, high-passed at 40 Hz, faded out over its last 80 ms; peak -6 dBFS
+  - `assets/audio/weather_wiper_turn_6.m4a`: wiper. Changes: 58.42 to 58.64 s, high-passed at 40 Hz, faded out over its last 80 ms; peak -6 dBFS
+- [BBC Sound Effects 07027038 "Weather: Thunder, rolls and claps."](https://sound-effects.bbcrewind.co.uk/search?q=07027038) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_far_1.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, loudest 2 s at -24 dBFS RMS
+- [BBC Sound Effects 07027043 "Weather: Thunder, rolls and claps."](https://sound-effects.bbcrewind.co.uk/search?q=07027043) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_far_2.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, loudest 2 s at -24 dBFS RMS
+- [BBC Sound Effects 07027044 "Weather: Thunder, rolls and claps."](https://sound-effects.bbcrewind.co.uk/search?q=07027044) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_far_3.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, loudest 2 s at -24 dBFS RMS
+- [BBC Sound Effects 07027045 "Weather: Thunder, rolls and claps."](https://sound-effects.bbcrewind.co.uk/search?q=07027045) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_far_4.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, loudest 2 s at -24 dBFS RMS
+- [BBC Sound Effects 07027046 "Weather: Thunder, rolls and claps."](https://sound-effects.bbcrewind.co.uk/search?q=07027046) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_far_5.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, loudest 2 s at -24 dBFS RMS
+- [BBC Sound Effects 07027047 "Weather: Thunder, rolls and claps."](https://sound-effects.bbcrewind.co.uk/search?q=07027047) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_near_5.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, peak -1 dBFS
+- [BBC Sound Effects 07027048 "Weather: Thunder, rolls and claps."](https://sound-effects.bbcrewind.co.uk/search?q=07027048) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_near_6.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, peak -1 dBFS
+- [BBC Sound Effects 07027049 "Weather: Blustery wind and rain."](https://sound-effects.bbcrewind.co.uk/search?q=07027049) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_rain_gust_out_1.m4a`: rain. Changes: 106.0 to 129.4 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+  - `assets/audio/weather_rain_gust_out_2.m4a`: rain. Changes: 301.0 to 330.6 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+- [BBC Sound Effects 07027050 "Weather: Heavy rain, dripping water, recorded under a perspex roof."](https://sound-effects.bbcrewind.co.uk/search?q=07027050) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_rain_drip_1.m4a`: rain. Changes: 104.0 to 123.2 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+  - `assets/audio/weather_rain_drip_2.m4a`: rain. Changes: 231.0 to 255.8 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+- [BBC Sound Effects 07043109 "Car, interior, windscreen wipers, slow."](https://sound-effects.bbcrewind.co.uk/search?q=07043109) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_wiper_sweep_1.m4a`: wiper. Changes: the middles of 3 strokes from 2.29 to 4.61 s (each from 0.14 s after a turn to 0.1 s before the next), joined with 40 ms crossfades, high-passed at 40 Hz; RMS -24 dBFS
+  - `assets/audio/weather_wiper_sweep_2.m4a`: wiper. Changes: the middles of 3 strokes from 63.32 to 65.61 s (each from 0.14 s after a turn to 0.1 s before the next), joined with 40 ms crossfades, high-passed at 40 Hz; RMS -24 dBFS
+  - `assets/audio/weather_wiper_sweep_3.m4a`: wiper. Changes: the middles of 3 strokes from 124.35 to 126.57 s (each from 0.14 s after a turn to 0.1 s before the next), joined with 40 ms crossfades, high-passed at 40 Hz; RMS -24 dBFS
+  - `assets/audio/weather_wiper_turn_1.m4a`: wiper. Changes: 82.17 to 82.39 s, high-passed at 40 Hz, faded out over its last 80 ms; peak -6 dBFS
+  - `assets/audio/weather_wiper_turn_2.m4a`: wiper. Changes: 103.67 to 103.89 s, high-passed at 40 Hz, faded out over its last 80 ms; peak -6 dBFS
+  - `assets/audio/weather_wiper_turn_3.m4a`: wiper. Changes: 59.09 to 59.31 s, high-passed at 40 Hz, faded out over its last 80 ms; peak -6 dBFS
+  - `assets/audio/weather_wiper_turn_4.m4a`: wiper. Changes: 123.46 to 123.68 s, high-passed at 40 Hz, faded out over its last 80 ms; peak -6 dBFS
+- [BBC Sound Effects 07043373 "Heavy rain in yard (with gully noise)."](https://sound-effects.bbcrewind.co.uk/search?q=07043373) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_rain_bed_heavy_1.m4a`: rain. Changes: 38.0 to 56.6 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+  - `assets/audio/weather_rain_bed_heavy_2.m4a`: rain. Changes: 118.0 to 143.2 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+- [BBC Sound Effects 07043374 "Rain on foliage."](https://sound-effects.bbcrewind.co.uk/search?q=07043374) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_rain_bed_light_1.m4a`: rain. Changes: 26.0 to 43.8 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+  - `assets/audio/weather_rain_bed_light_2.m4a`: rain. Changes: 222.0 to 245.6 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+- [BBC Sound Effects 07043376 "Driving rain on window. (Interior acoustic.)"](https://sound-effects.bbcrewind.co.uk/search?q=07043376) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_rain_screen_1.m4a`: rain. Changes: 111.0 to 127.2 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+  - `assets/audio/weather_rain_screen_2.m4a`: rain. Changes: 246.0 to 267.8 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+- [BBC Sound Effects 07043377 "Rain on window, with water dripping off roof. (Interior acoustic.)"](https://sound-effects.bbcrewind.co.uk/search?q=07043377) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_rain_roof_light_1.m4a`: rain. Changes: 8.0 to 25.4 s, high-passed at 20 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+  - `assets/audio/weather_rain_roof_light_2.m4a`: rain. Changes: 124.0 to 146.8 s, high-passed at 20 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+- [BBC Sound Effects 07043378 "Heavy rain on car roof. (Interior acoustic.)"](https://sound-effects.bbcrewind.co.uk/search?q=07043378) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_rain_roof_heavy_1.m4a`: rain. Changes: 96.0 to 116.2 s, high-passed at 20 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+  - `assets/audio/weather_rain_roof_heavy_2.m4a`: rain. Changes: 173.0 to 199.4 s, high-passed at 20 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+- [BBC Sound Effects 07043381 "Rain on corrugated iron shed roof."](https://sound-effects.bbcrewind.co.uk/search?q=07043381) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_rain_canopy_1.m4a`: rain. Changes: 14.0 to 30.6 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+  - `assets/audio/weather_rain_canopy_2.m4a`: rain. Changes: 118.0 to 139.4 s, high-passed at 25 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+- [BBC Sound Effects 07043384 "Gale force wind & rain on yacht. (Recorded in cabin.)"](https://sound-effects.bbcrewind.co.uk/search?q=07043384) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_rain_gust_in_1.m4a`: rain. Changes: 52.0 to 74.2 s, high-passed at 20 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+  - `assets/audio/weather_rain_gust_in_2.m4a`: rain. Changes: 115.0 to 143.8 s, high-passed at 20 Hz, looped with a 0.5 s crossfade (cliptools.best_loop); stereo 48 kHz, RMS -24 dBFS
+- [BBC Sound Effects 07043385 "Thunder crash."](https://sound-effects.bbcrewind.co.uk/search?q=07043385) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_near_1.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, peak -1 dBFS
+- [BBC Sound Effects 07043388 "Thunder crash."](https://sound-effects.bbcrewind.co.uk/search?q=07043388) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_near_2.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, peak -1 dBFS
+- [BBC Sound Effects 07043389 "Thunder crash."](https://sound-effects.bbcrewind.co.uk/search?q=07043389) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_near_3.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, peak -1 dBFS
+- [BBC Sound Effects 07043398 "Lightning strike with thunder crash."](https://sound-effects.bbcrewind.co.uk/search?q=07043398) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_near_4.m4a`: thunder. Changes: from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, peak -1 dBFS
+- [BBC Sound Effects 07043401 "Severe thunder storm with light rain."](https://sound-effects.bbcrewind.co.uk/search?q=07043401) by bbc.co.uk – © copyright BBC, [BBC RemArc](https://sound-effects.bbcrewind.co.uk/licensing). Used in:
+  - `assets/audio/weather_thunder_near_7.m4a`: thunder. Changes: 1.6 to 24.0 s, from the strike's onset to where it fades into the floor, high-passed at 18 Hz; stereo 48 kHz, peak -1 dBFS
+- [Clickick switch.ogg](https://commons.wikimedia.org/wiki/File:Clickick_switch.ogg) by stephan, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/). Used in:
+  - `assets/ui/menu_click.wav`: the click of the menu buttons. Changes: trimmed to its two clicks, mixed to mono and raised 9 dB
+- [Escalator.wav](https://freesound.org/people/jpeek345/sounds/363166/) by jpeek345, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/audio/escalator_24th_st_mission_first_28s.m4a`: escalator. Changes: Cut at 0.0 to the end of the source, folded to mono, resampled to 48 kHz, gain -3.8 dB; 20 ms fades; the first 28.5 s of the library clip, which ends with a passer-by saying a word; looped with a crossfade; sharp clicks of the steps turned down to 3 dB over the 0.2 s around them
+- [Fleet of the Future door chime](https://www.youtube.com/watch?v=h5auADBVJh0) by Actually Into Trains, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/audio/fotf_door_chime_clean.m4a`: door chime. Changes: Cut at 0.0 to the end of the source, folded to mono, resampled to 48 kHz, gain -2.6 dB; 20 ms fades; no noise reduction; a 1 ms click in the recording at 1.20 s, 90 ms before the second note (22 dB over the moment around it, only above 4 kHz), brought down to the level just before it
+- [Fleet of the Future door closing announcement](https://www.youtube.com/watch?v=q1DcNCC87-M) by Actually Into Trains, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/audio/train_doors_closing.m4a`: The doors are closing. Please stand clear of the doors. Changes: The short echo of a car added, levelled
+- [Fleet of the Future horn](https://www.youtube.com/watch?v=qAokU1mXg50) by Actually Into Trains, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/audio/fotf_horn_held.m4a`: horn held. Changes: Cut at 2.9 to 4.0 s of the source, folded to mono, resampled to 48 kHz; 20 ms fades; no noise reduction
+- [Full ride from Orinda into San Francisco, 2025-12-14](https://www.youtube.com/watch?v=2T6JLMjyYZY) by BHF AKA Storm Chaser Bowser, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/audio/fotf_squeal_oakland_wye_2025.m4a`: squeal. Changes: The wheel squeal on the Oakland Wye between 12th Street and West Oakland, cut at 988.6 to 999.8 s of the source, inside a Fleet of the Future car. Only the squeal is kept: every 20 ms its tone (2.86 to 3.13 kHz) and the octave above, each less the level the ride has there without squeal (984 to 988.5 s), so the train under it is not played twice; folded to mono, 48 kHz, 0.25 s fades, peak at -1 dBFS
+  - `assets/audio/gen_roll_tunnel_15_c.m4a`: rolling. Changes: From fotf_rolling_transbay_tube_1 (Cut at 1303.5 to 1314.0 s of the source, folded to mono, resampled to 48 kHz, gain -0.1 dB; seamless loop with a 0.5 s equal-power crossfade; no noise reduction), played at 0.50 of its speed, so the rail heard at 30 mph is heard at 15 mph (rolling noise scales with speed); the steadiest 5 s kept (fewest clicks above 1 kHz); its spectrum moved toward the earlier loop's within 10 dB, smoothed over an octave; level matched
+  - `assets/audio/gen_roll_tube_70_a.m4a`: rolling. Changes: Cut at 1311.0 to 1331.5 s of the source, inside a Fleet of the Future car running the Transbay Tube at a steady speed (70 mph, the usual speed in the Tube: https://en.wikipedia.org/wiki/Transbay_Tube); the 20 s whose level moves least in that part of the Tube; folded to mono, 48 kHz; seamless loop with a 0.5 s equal-power crossfade; nothing else changed
+  - `assets/audio/gen_roll_tube_70_b.m4a`: rolling. Changes: Cut at 1367.0 to 1387.5 s of the source, inside a Fleet of the Future car running the Transbay Tube at a steady speed (70 mph, the usual speed in the Tube: https://en.wikipedia.org/wiki/Transbay_Tube); the 20 s whose level moves least in that part of the Tube; folded to mono, 48 kHz; seamless loop with a 0.5 s equal-power crossfade; nothing else changed
+  - `assets/audio/gen_roll_tube_70_c.m4a`: rolling. Changes: Cut at 1441.0 to 1461.5 s of the source, inside a Fleet of the Future car running the Transbay Tube at a steady speed (70 mph, the usual speed in the Tube: https://en.wikipedia.org/wiki/Transbay_Tube); the 20 s whose level moves least in that part of the Tube; folded to mono, 48 kHz; seamless loop with a 0.5 s equal-power crossfade; nothing else changed
+  - `assets/audio/gen_roll_tunnel_15_c.m4a`: rolling. Changes: From fotf_rolling_transbay_tube_1 (Cut at 1303.5 to 1314.0 s of the source, folded to mono, resampled to 48 kHz, gain -0.1 dB; seamless loop with a 0.5 s equal-power crossfade; no noise reduction), played at 0.50 of its speed, so the rail heard at 30 mph is heard at 15 mph (rolling noise scales with speed); the steadiest 5 s kept (fewest clicks above 1 kHz); its spectrum moved toward the earlier loop's within 10 dB, smoothed over an octave; level matched; looped with a crossfade
+- [Industrial Air Horn](https://freesound.org/people/mcpable/sounds/131930/) by mcpable, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/audio/fotf_air_horn_held.m4a`: air horn. Changes: Built for the Fleet of the Future air horn: the rig horn's two tones (317 and 385 Hz) lifted out one by one and sped up onto the FotF air horn's chord as bartchives' videos show it (732, 1220 and 1960 Hz, with a faint 2695 Hz), at those videos' levels and with their 60 ms rise; the steady part looped out to a 6 s blast; mono, 48 kHz
+- [ROCK.FREEW.wav](https://freesound.org/people/sebastianlund/sounds/73532/) by sebastianlund, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/audio/rockridge_freeway_2009.m4a`: freeway. Changes: State Route 24 heard from the Rockridge platform: the 30 s of the recording whose level moves least (41 to 72 s), made a loop with a 1 s equal-power crossfade; folded to mono, 48 kHz
+- [Romance Anónimo (Jeux interdits).ogg](https://commons.wikimedia.org/wiki/File:Romance_An%C3%B3nimo_(Jeux_interdits).ogg) by Jim Greeninger (performer); composer unknown, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in:
+  - `assets/audio/busker_guitar_romance.m4a`: busker. Changes: 0.6 to 56.2 s of the recording (its first section, ending on a cadence), folded to mono 44.1 kHz, faded in over 0.05 s and out over the last 1.2 s, -21.5 LUFS
+- [Squeaky Windshield Wipers](https://freesound.org/s/180274/) by bspiller5, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Used in:
+  - `assets/audio/weather_wiper_squeak_1.m4a`: wiper. Changes: 22.93 to 23.49 s of the HQ preview, high-passed at 60 Hz
+  - `assets/audio/weather_wiper_squeak_2.m4a`: wiper. Changes: 33.61 to 34.23 s of the HQ preview, high-passed at 60 Hz
+  - `assets/audio/weather_wiper_squeak_3.m4a`: wiper. Changes: 41.69 to 42.07 s of the HQ preview, high-passed at 60 Hz
+  - `assets/audio/weather_wiper_squeak_4.m4a`: wiper. Changes: 45.77 to 46.11 s of the HQ preview, high-passed at 60 Hz
+
+### Announcement voices
+
+The voices on the platforms and inside the train. Their terms and files are in the last section.
+
+- [Lucent Articulator 4.0 text-to-speech engine (2001)](https://github.com/joshknnd1982/lucent-tts-sapi5) by Lucent Technologies: the platform voices, George and Gracie
+- [BART's recorded Fleet of the Future announcements](https://foia.fm/bayarea/BART/) by San Francisco Bay Area Rapid Transit District: the announcer inside the train
+
+## Typefaces
+
+### Lettering
+
+The lettering on every screen. Used unchanged.
+
+- [Arimo](https://github.com/googlefonts/arimo) by Steve Matteson and the Arimo Project Authors, [OFL 1.1](https://openfontlicense.org/open-font-license-official-text/). Used in:
+  - `data/fonts/Arimo-w700.ttf`: it stands in for Helvetica on the station signs from before Frutiger. Changes: cut at weights 550 and 700 (pipeline/sign_fonts.py)
+- [Open Sans](https://github.com/googlefonts/opensans) by Steve Matteson and the Open Sans Project Authors, [OFL 1.1](https://openfontlicense.org/open-font-license-official-text/). Used in:
+  - `data/fonts/OpenSans[wdth,wght].ttf`: version 3.003, unchanged; it stands in for Frutiger, the typeface of BART's signs, on the station name signs (blender/mission_textures.py)
+  - `data/fonts/OpenSans-w630-100.ttf`: the lettering of today's station signs. Changes: cut at weights 630 and 700 and at 87 and 93 % width (pipeline/sign_fonts.py)
+  - `sim/src/ui/fonts/open-sans-latin.woff2`: the HUD and menus. Changes: the Latin subset of the same file as WOFF2, made with fontTools pyftsubset
+
+## Software
+
+### Program libraries
+
+Code by others that runs in the simulator. Used unchanged. A hosted build carries their license texts in licences.txt.
+
+- [RVO2 Library](https://github.com/snape/RVO2) by University of North Carolina at Chapel Hill (Jur van den Berg, Stephen J. Guy, Jamie Snape, Ming C. Lin, Dinesh Manocha), [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Used in:
+  - `sim/src/peopleOrca.js`: how walkers on the platforms keep clear of each other: its ORCA step. Changes: ported to JavaScript and changed
+- [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) by Garrett Johnson, [MIT](https://opensource.org/license/mit). Used in:
+  - `sim/package.json`: finds quickly what a line of sight hits
+- [three.js](https://github.com/mrdoob/three.js) by three.js authors, [MIT](https://opensource.org/license/mit). Used in:
+  - `sim/package.json`: draws the 3D picture
+
+## ShareAlike
+
+Works under CC BY-SA ask that anything adapted from them is shared under the same license.
+The code in this repository is not adapted from them. These two clips are cut from a CC BY-SA video, so they are shared under CC BY-SA 4.0 with the credit above:
+
+- `assets/audio/fotf_arriving_powell_platform_2021.m4a`
+- `assets/audio/fotf_departing_powell_platform_2021.m4a`
+
+## Not under an open license
+
+These works keep their owners' rights. The license of this repository does not cover them, and anyone who reuses them needs to check the terms.
+
+- George and Gracie, the platform voices: 1,140 clips (`assets/audio/lucent_*.m4a`) rendered with the [Lucent Articulator 4.0](https://github.com/joshknnd1982/lucent-tts-sapi5) text-to-speech engine (2001) by Lucent Technologies. Proprietary; no license granted. The engine and its voice data are not in this repository.
+- [BART's recorded Fleet of the Future announcements](https://foia.fm/bayarea/BART/), San Francisco Bay Area Rapid Transit District: 109 clips (`assets/audio/train_*.m4a`) cut from the files BART released on a public records request ([MuckRock 174175](https://www.muckrock.com/foi/california-52/bart-voice-announcement-audio-recordings-san-francisco-bay-area-rapid-transit-174175/)). BART stated no license with them.
+- The recordings from the BBC Sound Effects archive, under the [RemArc licence](https://sound-effects.bbcrewind.co.uk/licensing), which allows personal, educational and research use and no commercial use.
+- [BART GTFS](https://www.bart.gov/schedules/developers), San Francisco Bay Area Rapid Transit District, used under [BART's Developer License Agreement](https://www.bart.gov/schedules/developers/developer-license-agreement): station names and positions, the route shape and the timetables. The data is not in this repository.

@@ -1,0 +1,97 @@
+/* The Controls screen's keyboard and its grouped table (ui/controlsScreen.js). Loaded by hud.css. */
+
+/* One colour a group, on the keys and beside the group's name: BART's line colours, which are told
+   apart on every map. The group's name says it too, so colour is never the only sign. */
+[data-group='drive'] { --group: var(--line-orange); }
+[data-group='doors'] { --group: var(--go); }
+[data-group='look'] { --group: var(--line-blue); }
+[data-group='maps'] { --group: var(--line-yellow); }
+[data-group='screen'] { --group: var(--ink-3); }
+[data-group='menu'] { --group: var(--ink); }
+[data-group='test'] { --group: transparent; } /* not in the picture, so no colour to match */
+
+#keyboard {
+  display: grid;
+  gap: 4px;
+  flex: none;
+}
+
+.keyboard-row {
+  display: flex;
+  gap: 4px;
+}
+
+.key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 52px;
+  padding: var(--space-1) 6px;
+  background: var(--page);
+  color: var(--ink-2);
+  font-family: 'Open Sans Condensed', var(--font);
+  font-size: var(--text-xs);
+  line-height: 1.15;
+}
+
+.key[data-group] {
+  position: relative;
+  background: var(--raised);
+}
+
+/* The group's colour as the square that stands beside its name in the table. */
+.key[data-group]::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  background: var(--group);
+}
+
+.key b {
+  display: block;
+  color: var(--ink);
+  font-size: var(--text-s);
+}
+
+#controls-table .group th {
+  padding-top: var(--space-5);
+  border-bottom-color: var(--ink-3);
+  color: var(--ink);
+  font-size: var(--text-m);
+  font-weight: 700;
+}
+
+#controls-table .group th::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--space-2);
+  background: var(--group);
+}
+
+#controls-table [data-group='test'] .group th::before {
+  display: none;
+}
+
+#controls-table tbody th {
+  text-wrap: balance;
+}
+
+#controls-table td {
+  white-space: nowrap;
+}
+
+/* A touch screen has no keys. */
+:root.touch #keyboard {
+  display: none;
+}
+
+/* Too narrow for a keyboard a word fits on: the table has every key. */
+@media (max-width: 800px) {
+  #keyboard {
+    display: none;
+  }
+}

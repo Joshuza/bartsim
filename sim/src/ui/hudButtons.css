@@ -1,0 +1,219 @@
+/* The HUD's buttons: the bar at the top right (maps, view, menu), the
+   key cap on every HUD button and the pad that makes each one big enough for a finger. Loaded after hud.css by style.css. */
+
+/* --- Buttons, top right, each with its key ------------------------------------------- */
+/* One even gap between them, and each as wide as its words and key. The bar is held to the
+   right edge, so a longer view name moves only the View button's left end. */
+#hud-bar {
+  position: fixed;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top, 0px) / var(--hud-scale) + var(--hud-edge));
+  right: calc(env(safe-area-inset-right, 0px) / var(--hud-scale) + var(--hud-edge));
+  display: flex;
+  gap: var(--space-2);
+}
+
+#hud-bar button {
+  min-height: var(--bar-height);
+  padding: 0 var(--space-2);
+  font-size: var(--text-s);
+  background: var(--panel);
+  border-color: transparent;
+  box-shadow: var(--panel-edge);
+  white-space: nowrap;
+}
+
+/* The view's dropdown, drawn as the bar's buttons are: its word, the view with a small arrow, its key. */
+#bar-view-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--bar-height);
+  padding: 0 var(--space-2);
+  background: var(--panel);
+  box-shadow: var(--panel-edge);
+  font: var(--text-s) var(--font-condensed);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#bar-view {
+  appearance: none;
+  margin: 0;
+  padding: 0 14px 0 0;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23fff'/%3E%3C/svg%3E") right center / 8px 5px no-repeat;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#bar-view:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The list the browser draws: dark, as the HUD is. */
+#bar-view option {
+  background: var(--panel-solid);
+  color: var(--ink);
+}
+
+/* Only where there is a mouse: after a tap, a touch screen keeps a button hovered. */
+@media (hover: hover) {
+  #hud-bar button:hover,
+  #bar-view-pick:hover {
+    background: var(--raised-hover);
+  }
+}
+
+/* As wide as a finger, so the pads below never reach the next button. */
+.touch #hud-bar button {
+  min-width: calc(var(--touch) / var(--hud-scale));
+}
+
+/* What E does in the view on show (hud.js). It hangs off the bar's left end, so no button moves as it comes and goes. */
+#bar-spot {
+  position: absolute;
+  right: calc(100% + var(--space-3));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: 0 var(--space-2);
+  background: rgb(11 13 15 / 60%);
+  font-family: var(--font-condensed);
+  white-space: nowrap;
+}
+
+/* No keys on a touch screen, and no room on a phone. */
+#bar-spot[hidden],
+.touch #bar-spot {
+  display: none;
+}
+
+/* A key cap on a HUD button: square-cut like the button, and quieter than its word. */
+:is(#hud button, #drive-mode, #hud-bar) kbd {
+  min-width: 20px;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--platform);
+  background: none;
+  color: inherit;
+  font: 600 var(--text-xs) / 18px var(--font-condensed);
+}
+
+/* On: the map that shows, the view in use, who drives. */
+:is(#hud-bar, #hud #drive-mode) button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--panel-solid);
+}
+
+/* The title is drawn over the film with no panel behind it, so the HUD's buttons, which sit in
+   the same corner as its menu, never show while it is up. */
+body:has(:is(#title, #play):not([hidden])) #hud-bar {
+  display: none;
+}
+
+/* A touch screen has no keys to show. With a gamepad in hand they would mislead: X closes the doors on the keyboard and
+   sounds the horn on the gamepad (ui/input.js). The action line names the gamepad's button. */
+:root[data-input='pad'] :is(#hud button, #drive-mode, #hud-bar) kbd,
+.touch :is(#hud button, #hud-bar button, #drive-mode) kbd {
+  display: none;
+}
+
+.touch #hud-bar button,
+.touch #hud #doors-panel button {
+  justify-content: center;
+  padding-inline: var(--space-3);
+}
+
+/* On a touch screen every HUD button answers a 44 px finger, however far the panels have
+   shrunk (Apple's and Google's smallest target). The button keeps its drawn size; an invisible
+   pad round it takes the touch. Nothing else to tap sits within that pad. */
+@media (pointer: coarse) {
+  #hud button,
+  #hud-bar button {
+    position: relative;
+  }
+
+  #hud button::before,
+  #hud-bar button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, calc(var(--touch) / var(--hud-scale)));
+    height: max(100%, calc(var(--touch) / var(--hud-scale)));
+    translate: -50% -50%;
+  }
+
+  /* A fold's summary is a whole row, so it is simply drawn 44 px tall. */
+  #next {
+    --fold-row: calc(var(--touch) / var(--hud-scale));
+  }
+}
+
+/* With the HUD off, how to get it back: a few seconds, then out of the view. */
+#hud-off {
+  position: fixed;
+  z-index: 1;
+  top: 76px;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--panel);
+  pointer-events: none;
+  animation: hud-off 6s forwards;
+}
+
+/* R asks before it restarts the trip (ui/askTwice.js). */
+#ask-restart {
+  position: fixed;
+  z-index: 2;
+  top: 76px;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--your-turn);
+  color: var(--panel-solid);
+  font-weight: 600;
+  pointer-events: none;
+  transition:
+    opacity var(--fade-short) var(--ease),
+    translate var(--fade-short) var(--ease),
+    display var(--fade-short) allow-discrete;
+}
+
+#ask-restart kbd {
+  color: var(--ink);
+}
+
+#ask-restart[hidden] {
+  display: none;
+  opacity: 0;
+  translate: -50% -16px;
+}
+
+@starting-style {
+  #ask-restart {
+    opacity: 0;
+    translate: -50% -16px;
+  }
+}
+
+#hud-off[hidden] {
+  display: none;
+}
+
+@keyframes hud-off {
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,13 @@
+# What the scripts fetch and build. Only the sounds are in the repository.
+/assets/*
+!/assets/audio/
+/data/
+/footage/
+/tools/
+
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.blend1
+.DS_Store

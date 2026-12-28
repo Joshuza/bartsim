@@ -1,0 +1,25 @@
+/* Everything on the page that is not the 3D view, put together from the files below. Their order
+   matters: where two rules disagree, the later file wins. The colours, sizes and fade times they
+   all use are in ui/base.css. The map and the touch controls load their own files.
+   Loaded by index.html.
+   Why it looks the way it does: sim/DESIGN.md.
+
+   BART's visual language: white type on near-black sign panels, set in Frutiger (Open Sans,
+   under the SIL Open Font License, stands in for it; DESIGN.md says why), and each line in its own colour from
+   BART's GTFS feed. One typeface, square-cut panels and buttons like BART's signs and a cab's
+   instruments (only the line bullets and station dots are round), colour only where it means
+   something. */
+@import './hud.css';
+@import './ui/hudButtons.css';
+@import './ui/operatorInfo.css';
+@import './ui/hudPhone.css';
+@import './ui/base.css';
+@import './ui/screens.css';
+@import './ui/mainMenu.css';
+@import './ui/qualityScreen.css';
+@import './ui/play.css';
+@import './ui/loading.css';
+@import './ui/pauseAndSettings.css';
+@import './ui/resultsAndCredits.css';
+@import './ui/screenSizes.css';
+@import './ui/legend.css';

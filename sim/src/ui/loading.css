@@ -1,0 +1,199 @@
+/* The loading screen. Loaded by style.css. */
+
+/* --- Loading -------------------------------------------------------------- */
+/* As in open-world games: the reel fills the screen, and along the bottom, on a shade that rises softly out of it, stand
+   the trip, a fact about the line, what is loading, and the bar, drawn as the trip's strip map (loadingStrip.js). */
+#loading {
+  place-items: end stretch;
+  padding: 0;
+}
+
+.loading-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(44ch, 50%));
+  gap: var(--space-5) var(--space-7);
+  align-items: end;
+  padding: min(160px, 17vh) max(var(--menu-edge), env(safe-area-inset-right)) max(var(--space-6), env(safe-area-inset-bottom))
+    max(var(--menu-edge), env(safe-area-inset-left));
+  background: linear-gradient(0deg, rgb(7 8 10 / 92%) 0%, rgb(7 8 10 / 88%) 35%, rgb(7 8 10 / 72%) 58%, rgb(7 8 10 / 36%) 80%, rgb(7 8 10 / 0%) 100%);
+}
+
+.loading-heading .caption {
+  color: #d0d6dc; /* 6:1 at the least, on the shade over a white shot */
+}
+
+.loading-heading h2 {
+  font-size: clamp(var(--text-2xl), 4vw, 56px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+#loading-toward {
+  display: block;
+  color: var(--ink);
+  font-size: var(--text-xl);
+  font-weight: 400;
+}
+
+.loading-fact {
+  color: var(--ink);
+  font-size: var(--text-m);
+  line-height: 1.5;
+  text-wrap: pretty;
+  transition: opacity var(--fade-long) var(--ease);
+}
+
+.loading-fact.changing {
+  opacity: 0;
+}
+
+.loading-progress {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.loading-progress p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+
+#loading-slow[hidden] {
+  display: none;
+}
+
+/* The words at the left, the two ways on side by side at the right. */
+.loading-progress #loading-slow {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+#loading-slow span {
+  margin-right: auto;
+}
+
+#loading-slow button {
+  flex: none;
+}
+
+/* A low window, such as a page at 200 % zoom: closer together, so the slow message still fits. */
+@media (max-height: 560px) {
+  .loading-band {
+    row-gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    background: linear-gradient(0deg, rgb(7 8 10 / 92%) 0%, rgb(7 8 10 / 72%) 82%, rgb(7 8 10 / 0%) 100%); /* the heading stands higher in it here */
+  }
+
+  .loading-heading h2 {
+    font-size: var(--text-xl);
+  }
+
+  #loading-toward {
+    font-size: var(--text-l);
+  }
+}
+
+/* The strip map: the line, a dot for each station, and the names under it. */
+.strip {
+  --share: 0;
+  --line: 8px;
+  position: relative;
+  height: 44px; /* the line and the row of names */
+  margin-inline: 7px; /* half a dot, so the first and last stand flush with the text above */
+}
+
+.strip-line {
+  position: absolute;
+  inset: 7px 0 auto;
+  height: var(--line);
+  border-radius: calc(var(--line) / 2);
+  background: color-mix(in srgb, var(--route-colour) 32%, #14171b);
+  overflow: hidden;
+}
+
+.strip-line::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--route-colour);
+  transform: translateX(calc((var(--share) - 1) * 100%)); /* slides in: Safari never draws a bar that starts at a scale of 0 */
+  transition: transform var(--fade-short) var(--ease); /* glides to each new share */
+}
+
+#loading-stations {
+  position: absolute;
+  inset: 0;
+}
+
+/* A station lights up once the bar has reached it. */
+#loading-stations > span {
+  --lit: clamp(0, (var(--share) - var(--at)) * 9999 + 1, 1);
+  position: absolute;
+  top: 11px; /* the middle of the line */
+  left: calc(var(--at) * 100%);
+}
+
+#loading-stations > span::before {
+  content: '';
+  position: absolute;
+  inset: -7px auto auto -7px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--page);
+  border-radius: 50%;
+  background: color-mix(in srgb, #fff calc(var(--lit) * 100%), #7d858f);
+  transition: background-color var(--fast) var(--ease);
+}
+
+#loading-stations b {
+  position: absolute;
+  top: 14px;
+  transform: translateX(-50%);
+  color: var(--ink);
+  font: 600 var(--text-s) / 1.3 var(--font-condensed);
+  opacity: calc(0.72 + 0.28 * var(--lit));
+  white-space: nowrap;
+  transition: opacity var(--fast) var(--ease);
+}
+
+#loading-stations > :first-child b {
+  left: -7px; /* flush with its dot */
+  transform: none;
+}
+
+#loading-stations > :last-child b {
+  right: -7px;
+  transform: none;
+}
+
+#loading-stations b.unnamed {
+  visibility: hidden;
+}
+
+/* The train: a white pill edged in the line's colour, its middle at the end of the filled line. */
+.strip-train {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--share) * 100%));
+  transition: transform var(--fade-short) var(--ease);
+}
+
+.strip-train::before {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+  top: 4px;
+  left: -14px;
+  width: 28px;
+  height: 14px;
+  border: 2px solid var(--route-colour);
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--page);
+}

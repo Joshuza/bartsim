@@ -1,0 +1,76 @@
+# bartsim
+
+![A Fleet of the Future train in the simulator](docs/bartsim.jpg)
+
+BART Simulator is a free fan-made unofficial train simulator in your browser. Drive across the San Francisco Bay Area's premier rapid transit system, with 20+ stations spanning 30+ miles.
+
+**Play it at [bartsimulator.com](https://bartsimulator.com).** It's free, with no ads and nothing to install.
+
+[Watch the trailer on YouTube](https://www.youtube.com/watch?v=xMUSIDWn6Cc)
+
+## Why I made this
+
+I'm an Astrophysics + CS major at UC Berkeley originally from a Boston suburb, and since I came to the Bay Area for the first time, I've fallen in love with the transit!
+
+Over the past month or so, I've been working on a free 3D BART simulator with the goal of making it as realistic as possible yet efficient enough to run in a web browser. I used publicly available reference pictures + recordings, as well as many of my own, to create a Three.js game where you can drive the new Fleet of the Future as well as the legacy fleet for the nostalgia.
+
+Unfortunately RAM usage is too high for it to work on phones but it runs just fine on my desktop from 2017 so it should run on your computer too. It's 100% noncommercial.
+
+Only the Red Line has been done so far, but I plan on getting the rest of the system finished in the new year.
+
+Also obligatory disclaimer: 3D modeling (done in Blender using Python scripts) and most of the code were done w/Claude Opus 5.5/5.6, and the menu music and a few sound effects were made w/ElevenLabs. And obviously not affiliated with BART in any way hence the parody logo!
+
+## What's in the game
+
+- The Red Line in both directions, on track laid along the real alignment, with the timetable from BART's public schedule data.
+- The Fleet of the Future and the legacy fleet, each with its own cab, announcements and sounds.
+- Three ways to drive. In Manual you run the handle and the doors, in Semi you close the doors and the train does the rest, and in Auto you just ride.
+- Views from the cab, a passenger seat, outside the train and beside the track.
+- Time of day and weather. The number of people on each platform follows BART's own ridership counts for that hour.
+
+## What's in this repository
+
+| Folder | What it holds |
+|---|---|
+| `sim/` | The game itself, in JavaScript with [three.js](https://threejs.org) and Vite |
+| `blender/` | Python scripts that build the 3D models in Blender: track, tunnels, stations, trains, scenery |
+| `pipeline/` | Python scripts that turn maps, lidar and schedules into what the models and the game need |
+| `assets/audio/` | The sounds and announcements |
+| `docs/` | How it works, where everything comes from, and research notes |
+
+The finished 3D models aren't here because they're too large for a git repository. The films and photos I used as references aren't here either.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22 or later.
+
+```
+cd sim
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173. The 3D models aren't in this repository, so the first time the game needs one, the development server downloads it from bartsimulator.com and keeps it in `assets/`. The first load is slower because of that.
+
+`W` and `S` move the handle, `O` opens the doors, `X` closes them, `Space` is the emergency brake and `Esc` pauses. [sim/README.md](sim/README.md) has the rest of the controls and explains how the game works inside.
+
+`npm test` runs the tests that work without the models. `npm run test:models` runs the ones that check the full-size models, which only work once you've built them.
+
+To build the models yourself, start with [docs/how-it-works.md](docs/how-it-works.md). It's a long job, and some of the hand-measured tables it uses aren't included.
+
+## How it was made
+
+The track comes from OpenStreetMap, and the ground and buildings beside it from public lidar and aerial photos. The stations and trains were modeled from photos and videos, used as reference only. [docs/sources.md](docs/sources.md) lists every source, and [docs/credits.md](docs/credits.md) credits each work.
+
+Some things are estimated. Most underground depths aren't published, so a tunnel can sit a few meters off. A few slow stretches are faster than on the real line, because the real crawl wasn't much fun to drive.
+
+## License
+
+The code is under the [GNU Affero General Public License, version 3](LICENSE). You can use it, change it and share it. If you publish a changed version, or let people use one over a network, you have to share its source under the same license.
+
+The license doesn't cover the work of others in this repository, which keeps its own terms:
+
+- The sounds in `assets/audio/`. Some are openly licensed and some aren't, including the Lucent platform voices, BART's own announcements and the BBC recordings. `manifest.json` in that folder says where each one came from. Check it before you reuse any of them.
+- The Open Sans font (OFL 1.1) and the code ported from the RVO2 Library (Apache 2.0).
+- The 3D models and textures that the development server downloads. They're © eddyzow, except for the parts credited to others.
+- BART's name, train designs and signs.

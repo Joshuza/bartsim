@@ -1,0 +1,28 @@
+// The street and the city each station of the Red Line is in, under its name on the Play screen. From BART's own list of
+// stations (https://api.bart.gov/api/stn.aspx?cmd=stns, read 2026-12-16), without the house numbers.
+export const STATION_STREETS = {
+  R60: 'Nevin Avenue, Richmond',
+  R50: 'Cutting Boulevard, El Cerrito',
+  R40: 'Fairmount Avenue, El Cerrito',
+  R30: 'Sacramento Street, Berkeley',
+  R20: 'Shattuck Avenue, Berkeley',
+  R10: 'Adeline Street, Berkeley',
+  K30: '40th Street, Oakland',
+  K20: 'Broadway, Oakland',
+  K10: 'Broadway, Oakland',
+  M10: '7th Street, Oakland',
+  M16: 'Market Street, San Francisco',
+  M20: 'Market Street, San Francisco',
+  M30: 'Market Street, San Francisco',
+  M40: 'Market Street, San Francisco',
+  M50: 'Mission Street, San Francisco',
+  M60: 'Mission Street, San Francisco',
+  M70: 'Diamond Street, San Francisco',
+  M80: 'Geneva Avenue, San Francisco',
+  M90: 'John Daly Boulevard, Daly City',
+  W10: 'D Street, Colma',
+  W20: 'Mission Road, South San Francisco',
+  W30: 'Huntington Avenue, San Bruno',
+  Y10: 'International Terminal, Level 3',
+  W40: 'North Rollins Road, Millbrae',
+};

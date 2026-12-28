@@ -1,0 +1,985 @@
+/* The Play screen, where a trip is picked: BART's map fills the window and a panel on the right asks one thing
+   at a time. Loaded by style.css; phones and low windows are in screenSizes.css. */
+#play:not([hidden]) {
+  --z: var(--title-zoom, 1);
+  --panel: 340px;
+  --name: 19px; /* a station's name: the longest, 12th St/Oakland City Center, on one line */
+  --steps: 607px; /* the height of the tallest step without the picture */
+  --most: 214px; /* the picture's height at 4:3 */
+  --picture: clamp(100px, calc(100dvh / var(--z) - var(--steps)), var(--most)); /* its height: what the steps leave of the window, up to 4:3, so no step scrolls and no gap opens above the answers */
+  --sheet: #0d1013; /* the panel, darker than the land so the map ends at it */
+  --soft: #b9c0c8; /* the panel's second text: 10:1 on --sheet */
+  --label: #8d949c; /* its small capitals: 6:1 */
+  display: block;
+  padding: 0;
+  overflow: clip;
+  background: #1d232a; /* the map's land (ui/playMap.js), until the map is in */
+}
+
+@media (min-width: 1400px) {
+  #play:not([hidden]) {
+    --panel: 400px;
+    --name: 23px;
+    --steps: 635px;
+    --most: 258px;
+  }
+}
+
+#play-map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none; /* a drag moves a map larger than the window */
+  user-select: none;
+}
+
+#play-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- The names on the map --------------------------------------------------- */
+.play-name {
+  --halo: #1d232a;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #fff;
+  font: 600 calc(16px * var(--z)) / 1.2 var(--font);
+  text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color var(--fast) var(--ease);
+}
+
+/* Another line's station: smaller and grey (6:1 on the land), and a little dimmer (5.4:1, 4.5:1 on the bay) once a trip is lit. */
+.play-name.other {
+  color: #9aa1a9;
+  font-size: calc(12.5px * var(--z));
+  font-weight: 500;
+}
+
+.play-name.dim {
+  color: #9098a1;
+}
+
+/* A Red Line station the trip does not reach. */
+.play-name.off {
+  color: #99a1aa;
+}
+
+/* The ends of the line the ways run to. Bolder, not larger: the letters at an end sit close beside its name. */
+.play-name.big {
+  z-index: 1;
+  font-weight: 700;
+}
+
+/* What a click or Enter would take: the reversed sign that marks the selected entry on the main menu. It is drawn
+   round the name, so nothing moves. Held down, it is the pressed button's grey. */
+.play-name.plate {
+  --plate: var(--ink);
+  background: var(--plate);
+  box-shadow: -6px 0 0 var(--plate), 6px 0 0 var(--plate); /* to the sides only: the names over and under it stay clear */
+  color: var(--page);
+  font-weight: 600; /* the plate marks it, and the name keeps its width */
+  text-shadow: none;
+  clip-path: inset(0.13em -6px 0); /* its top trimmed clear of the tails of the name above, where the line slants */
+}
+
+.play-name.plate.pressed {
+  --plate: #c9ced4;
+  scale: 0.96;
+}
+
+.play-name:is(.left, .above-left) {
+  transform-origin: right;
+}
+
+.play-name:is(.right, .below-right) {
+  transform-origin: left;
+}
+
+/* Over or under a level run, centred on its station, as BART's map names the Antioch and Dublin lines. */
+.play-name:is(.above, .below) {
+  transform-origin: center;
+}
+
+/* Up from a level run, as BART's map names the Dublin line (ui/playSchematic.js SLANT). */
+.play-name.up {
+  transform-origin: bottom left;
+  rotate: -40deg;
+}
+
+/* --- The key along the foot of the map --------------------------------------- */
+/* The lines come with the map, so without it there is nothing to name. */
+dt:has(+ #trip-about-lines:empty),
+#trip-about-lines:empty {
+  display: none;
+}
+
+.trip-lines {
+  position: absolute;
+  bottom: 20px;
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  color: var(--label);
+  font: 600 calc(13px * var(--z)) / 1.3 var(--font);
+  pointer-events: none;
+}
+
+.trip-lines.placed {
+  display: flex;
+}
+
+.trip-lines span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.trip-lines i {
+  width: 20px;
+  height: 6px;
+  opacity: 0.4;
+}
+
+.trip-lines .on {
+  color: #fff;
+}
+
+.trip-lines .on i {
+  opacity: 1;
+}
+
+/* Only the Red Line can be ridden: said once, in the empty land right of Oakland (ui/playMap.js placeNote). */
+.play-note {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  width: max-content;
+  color: #9098a1;
+  font: 500 calc(14px * var(--z)) / 1.45 var(--font);
+  text-wrap: balance;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.play-note.placed {
+  visibility: visible;
+}
+
+/* --- The panel --------------------------------------------------------------- */
+.trip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: var(--panel);
+  padding: 26px 28px 28px;
+  overflow: hidden auto;
+  scroll-padding-bottom: 96px; /* a weather pick reached by Tab scrolls clear of the pinned Drive */
+  zoom: var(--z);
+  background: var(--sheet);
+  box-shadow: -8px 0 30px rgb(0 0 0 / 35%);
+  color: var(--ink);
+}
+
+.trip-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.play-back {
+  min-height: var(--touch);
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.play-back span {
+  font-size: 20px;
+  line-height: 1;
+  translate: 0 -2px; /* the arrow's middle on the word's */
+}
+
+.play-back kbd {
+  margin-left: var(--space-2);
+  font-size: 12px;
+}
+
+:root:not(.gamepad) :is(.play-back, .drive, .first-foot) .for-pad,
+:root.gamepad :is(.play-back, .drive, .first-foot) .for-keys {
+  display: none;
+}
+
+@media (hover: none) {
+  :is(.play-back, .drive) kbd {
+    display: none;
+  }
+}
+
+/* Where the player is in the steps, the current one in white. Four of them fit one line of the panel. */
+.trip-steps {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #7e868f; /* 5:1 on --sheet */
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.trip-steps li {
+  white-space: nowrap; /* on each one: base.css lets every list item wrap */
+}
+
+.trip-steps li + li::before {
+  content: '›';
+  margin-right: 4px;
+  color: #4a5159;
+}
+
+.trip[data-asks='start'] .trip-steps [data-step='start'],
+.trip[data-asks='way'] .trip-steps [data-step='way'],
+.trip[data-asks='train'] .trip-steps [data-step='train'],
+.trip[data-asks='time'] .trip-steps [data-step='time'] {
+  color: #fff;
+}
+
+.trip h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+/* After a click the focus has moved on to the next answer for the keys, and showing it would look like a choice. */
+:root:not([data-input='pad']) #trip.by-pointer :focus-visible,
+#trip-question:focus-visible {
+  outline: none;
+}
+
+/* The time step also holds the cars and weather rows, 186 px, which the picture gives up. In a window
+   too low for 60 px of it the picture goes, rather than shrink to a sliver, so Drive stays on screen down to 800 px. */
+.trip[data-asks='time'] {
+  --room: calc(100dvh / var(--z) - var(--steps) - 186px);
+  --picture: min(var(--room), var(--most), max(0px, (var(--room) - 59px) * 1000));
+}
+
+/* The station shown, or the line before one is: its picture, name and street. */
+.trip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.trip-picture {
+  position: relative;
+  flex: none;
+  height: var(--picture);
+  overflow: hidden;
+  background: var(--page) var(--rest, none) center / cover;
+  outline: 1px solid rgb(255 255 255 / 10%);
+  outline-offset: -1px;
+}
+
+.trip-picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.trip[data-station='none'] .trip-picture img {
+  display: none;
+}
+
+#trip-from {
+  font-size: var(--name);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* With the keys or a gamepad the focus is on this name, which steps along the line. The map marks the station it names,
+   but not before one is named or when the map did not load, so the name has the ring of every other control. */
+#trip-from:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+#trip-street {
+  margin: 4px 0 0;
+  color: var(--soft);
+  font-size: 16px;
+}
+
+/* The steps: only the one asked is there. */
+.trip-step {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 16px;
+  animation: step-in min(150ms, var(--fade-short)) var(--ease) both;
+}
+
+.trip-step[inert] {
+  display: none;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.trip-grow {
+  flex: 1;
+  margin-top: -16px; /* it adds no gap of its own where nothing is spare */
+}
+
+.trip [hidden] {
+  display: none !important;
+}
+
+.trip-label {
+  margin: 0 0 8px;
+  color: var(--label);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.trip-about,
+.trip-sum {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 7px 16px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.trip-about dt,
+.trip-sum dt {
+  color: var(--label);
+}
+
+.trip-about dd,
+.trip-sum dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  margin: 0;
+  font-weight: 600;
+}
+
+.trip-sum {
+  font-size: 16px;
+}
+
+.trip-sum dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-about dd i {
+  display: inline-block;
+  width: 18px;
+  height: 6px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.trip-hint {
+  margin: 0;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.trip-hint > span {
+  display: none;
+}
+
+:root:not([data-input='pad']) .trip:not(.by-touch) .trip-hint .by-mouse,
+:root:not([data-input='pad']) .trip.by-touch .trip-hint .by-touch,
+:root[data-input='pad'] .trip-hint .by-pad {
+  display: inline;
+}
+
+/* No map: the hint says only what still works. A touch screen has Last trip and Try again in sight. */
+#trip[data-map='failed'] .trip-hint :is(.by-mouse, .by-touch) {
+  display: none;
+}
+
+:root:not([data-input='pad']) #trip[data-map='failed']:not(.by-touch) .trip-hint .no-map {
+  display: inline;
+}
+
+/* Reached with the keys: what they do here. */
+:root[data-input='keys'] #trip:not(.by-pointer, .by-touch) :is(#trip-hint, #trip-next) .by-keys {
+  display: inline;
+}
+
+:root[data-input='keys'] #trip:not(.by-pointer, .by-touch) :is(#trip-hint, #trip-next) :is(.by-mouse, .no-map) {
+  display: none;
+}
+
+/* Before a station is shown, how to find one; after that, how to take it. A finger has the button for that. */
+.trip:not([data-station='none']) #trip-hint,
+.trip:is([data-station='none'], .by-touch) #trip-next {
+  display: none;
+}
+
+/* The ways: a tap on an end of the line or on a way says enough. */
+.trip.by-touch .way-hint {
+  display: none;
+}
+
+/* --- The buttons in the panel: the last trip, the ways, and Start here -------- */
+.trip-way {
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 18px;
+  background: #1d232a;
+  border: 0;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.trip-way span {
+  color: var(--soft);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* The last trip: its station whole on one line, and the way under it. */
+#trip-again {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  font-size: 17px;
+}
+
+/* Under the pointer, reached with the keys, or chosen: the white plate, as on the map and the main menu. The two ways
+   (they have a value) are plated by .near alone, which follows the last of mouse and keys. */
+.trip-ways .trip-way:is(.near, [aria-pressed='true']),
+.trip-way:hover:where(:not([value])):not(:disabled),
+:root:is([data-input='keys'], [data-input='pad']) .trip-way:focus-visible {
+  background: var(--ink);
+  color: var(--page);
+}
+
+.trip-way:is(.near, [aria-pressed='true'], :hover:where(:not([value])), :focus-visible) span {
+  color: #3b4148;
+}
+
+.trip-way:active:not(:disabled) {
+  background: #c9ced4;
+  color: var(--page);
+  translate: none;
+  scale: 0.985;
+}
+
+@media (hover: none) {
+  .trip-way:hover:not(.near, [aria-pressed='true']) {
+    background: #1d232a;
+    color: var(--ink);
+  }
+
+  .trip-way:hover:not(.near, [aria-pressed='true']) span {
+    color: var(--soft);
+  }
+}
+
+.trip-ways {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Start here: the touch screen's second tap, the game's blue button. */
+button.trip-take {
+  min-height: 52px;
+  background: var(--accent);
+  border: 0;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+button.trip-take:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+button.trip-take:active:not(:disabled) {
+  translate: none;
+  scale: 0.985;
+}
+
+/* --- The trains -------------------------------------------------------- */
+/* Two cards one over the other, each the train's picture with its name and a line of facts. The picture gives way in a low
+   window, so Continue stays on screen. The one selected has the white plate of the ways above. */
+.trip[data-asks='train'] .trip-card {
+  display: none;
+}
+
+.trip-trains {
+  display: grid;
+  gap: 12px;
+}
+
+.trip-trains label {
+  display: block;
+  background: #1d232a;
+  cursor: pointer;
+  transition: scale min(90ms, var(--press)) ease-out; /* at once with less motion, as a button goes down */
+}
+
+.trip-trains label:active {
+  scale: 0.985;
+}
+
+.trip-trains input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.trip-trains img {
+  display: block;
+  width: 100%;
+  height: clamp(84px, calc((100dvh / var(--z) - 440px) / 2), 194px); /* 440: all of the step that is not a picture */
+  object-fit: cover;
+}
+
+.trip-trains span {
+  display: grid;
+  gap: 3px;
+  padding: 10px 14px 12px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.trip-trains strong {
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.trip-trains label:hover {
+  background: #2a323b;
+}
+
+.trip-trains label:has(input:checked) {
+  background: var(--ink);
+  outline: 3px solid var(--ink);
+}
+
+.trip-trains label:has(input:checked) :is(span, strong) {
+  color: var(--page);
+}
+
+.trip-trains label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The step fills the panel and never runs past it: both pictures take the same share of what the words leave, up to 188 px,
+   so Continue covers no words at any window size. A phone's panel scrolls instead. */
+@media (min-width: 801px) and (min-height: 501px) {
+  .trip-step[data-step='train'] {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .trip-step[data-step='train'] .trip-grow {
+    display: none;
+  }
+
+  .trip-trains {
+    flex: 0 1 auto;
+    grid-template-rows: repeat(2, minmax(24px, 188px) auto);
+    gap: inherit; /* as far apart as the last is from Continue */
+    min-height: 0;
+  }
+
+  .trip-trains label {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .trip-trains img {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .trip-step[data-step='train'] .drive {
+    margin-top: auto;
+  }
+}
+
+/* --- The time, and Drive ------------------------------------------------------- */
+.trip-when {
+  display: grid;
+}
+
+#trip-waiting {
+  margin: 10px 0 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+/* The day's sky from before sunrise to night, with a tick at each time a trip can start and a mark
+   at the one chosen. The colours are placed by eye. */
+.trip-times {
+  --mark: 6px;
+  --sky: 46px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0 3px;
+}
+
+.trip-times::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--sky);
+  background: linear-gradient(90deg, #26365c 0%, #3a4568 5%, #e2a37b 15%, #8fc4ea 28%, #4d9fe0 50%, #7db9e6 66%, #e59a62 80%, #2b2f58 91%, #0d1126 100%);
+}
+
+.trip-times::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: calc((var(--at, 0) + 0.5) * 12.5% - var(--mark) / 2);
+  width: var(--mark);
+  height: calc(var(--sky) + 12px);
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--sheet);
+  transition: left var(--fast) var(--ease);
+  pointer-events: none;
+}
+
+.trip-times label {
+  display: grid;
+  grid-template-rows: var(--sky) auto;
+  gap: 8px;
+  min-width: 0;
+  color: var(--soft);
+  font: 600 14px / 1.2 var(--font-condensed);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trip-times input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.trip-times i {
+  align-self: end;
+  justify-self: center;
+  width: 2px;
+  height: 10px;
+  background: rgb(255 255 255 / 70%);
+  transition: height var(--fast) var(--ease);
+}
+
+.trip-times label:hover i {
+  height: 100%;
+}
+
+.trip-times label:is(:hover, :has(input:checked)) {
+  color: var(--ink);
+}
+
+.trip-times label:has(input:checked) {
+  font-weight: 800;
+}
+
+.trip-times:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 8px;
+}
+
+/* A pick of time, cars or weather goes in a little under the pointer, as a button does, and what is picked comes up into
+   place. The click is uiSound.js's, as for the buttons. */
+:is(.trip-times, .trip-pick) label {
+  transition: color var(--fast) var(--ease), scale min(90ms, var(--press)) ease-out;
+}
+
+:is(.trip-times, .trip-pick) label:active {
+  scale: 0.92;
+}
+
+:is(.trip-times, .trip-pick) label:has(input:checked) {
+  animation: picked 220ms var(--ease);
+}
+
+@keyframes picked {
+  from {
+    scale: 0.86;
+    opacity: 0.55;
+  }
+}
+
+:root.still-ui :is(.trip-times, .trip-pick) label:has(input:checked) {
+  animation: none;
+}
+
+/* The train's length and the weather: rows of direct picks under the time strip, each value a column with
+   its word under a band (menus.js addPicksToPlay). For the cars the bands fill from 3 up to the chosen length in the
+   line's colour, so the row reads as the train's length (menus.js showCars). For the weather each column's band is a
+   swatch of its sky. */
+.trip-picks {
+  display: grid;
+  margin-top: 14px;
+}
+
+.trip-pick {
+  --band: 14px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0 3px;
+}
+
+.trip-pick label {
+  display: grid;
+  grid-template-rows: var(--band) auto;
+  gap: 6px;
+  min-width: 0;
+  color: var(--soft);
+  font: 600 14px / 1.2 var(--font-condensed);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trip-pick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.trip-pick label:is(:hover, :has(input:checked)) {
+  color: var(--ink);
+}
+
+.trip-pick label:has(input:checked) {
+  font-weight: 800;
+}
+
+.trip-pick:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px; /* clear of the weather's note, 6px below */
+}
+
+.trip-cars i {
+  background: rgb(255 255 255 / 10%);
+  transition: background var(--fast) var(--ease);
+}
+
+.trip-cars label[data-in] i {
+  background: var(--line, #4d9fe0);
+}
+
+/* The skies by eye: the time strip's midday blue, the marine layer's grey, fog's white, rain's and a storm's darker greys,
+   and Live split between the clear and the grey, as it may be either. */
+.trip-weather {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.trip-weather i {
+  border-bottom: 3px solid transparent;
+  background: var(--sky);
+  opacity: 0.75;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.trip-weather label:is(:hover, :has(input:checked)) i {
+  opacity: 1;
+}
+
+.trip-weather label:has(input:checked) i {
+  border-bottom-color: #fff;
+}
+
+.trip-weather [data-value='clear'] { --sky: #4d9fe0; }
+.trip-weather [data-value='cloudy'] { --sky: #9aa3ad; }
+.trip-weather [data-value='fog'] { --sky: #d6dadf; }
+.trip-weather [data-value='rain'] { --sky: #5f6873; }
+.trip-weather [data-value='storm'] { --sky: #353b44; }
+.trip-weather [data-value='live'] { --sky: linear-gradient(90deg, #4d9fe0 50%, #9aa3ad 50%); }
+
+/* What Live means, shown whatever is picked: Clear is the first pick, and shown only on Live it went unseen.
+   A caption under the swatches, across the panel's full width, so it stays on one line (beside the label it
+   wrapped and squeezed the row). */
+.weather-hint {
+  margin: 6px 0 0;
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.15;
+}
+
+/* The game's blue button at its largest. Under the pointer it turns into the white plate that marks the selected entry
+   on the main menu.
+   In a short window the time step runs past the panel's foot and the panel scrolls. Drive stays pinned to the foot
+   meanwhile, so it is always whole on screen, and the panel's padding below it is filled so rows scroll out of sight
+. The pin is measured inside that padding: 0 leaves Drive where it rests once the panel is scrolled down. */
+button.drive {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  box-shadow: 0 28px 0 var(--sheet);
+  flex: none;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat left / 0% 100% var(--accent);
+  border: 0;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+button.drive kbd {
+  border-color: #bfe3f4;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+}
+
+button.drive:hover:not(:disabled) {
+  background-color: var(--accent);
+}
+
+@media (hover: hover) { /* after a tap it would stay white */
+  button.drive:hover:not(:disabled) {
+    background-size: 100% 100%;
+    color: var(--page);
+  }
+
+  button.drive:hover:not(:disabled) kbd {
+    border-color: var(--page);
+  }
+}
+
+button.drive:active:not(:disabled) {
+  background-image: linear-gradient(#c9ced4, #c9ced4);
+  background-size: 100% 100%;
+  color: var(--page);
+  translate: none;
+  scale: 0.985;
+}
+
+button.drive:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* --- The stations not in yet, or not coming ---------------------------------- */
+.trip:not([data-state='ready']) > :is(.trip-step, .trip-card, h2),
+.trip:not([data-state='failed']) > .trip-failed {
+  display: none;
+}
+
+.trip-failed {
+  display: grid;
+  flex: 1;
+  gap: var(--space-4);
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+/* The map not coming: the part of the screen the panel leaves says so, and the panel works on. */
+.play-map-failed {
+  position: absolute;
+  inset: 0 calc(var(--panel) * var(--z)) 0 0;
+  display: grid;
+  gap: var(--space-4);
+  place-content: center;
+  justify-items: center;
+  padding: 24px;
+  font-size: calc(17px * var(--z));
+  text-align: center;
+}
+
+.play-map-failed[hidden] {
+  display: none;
+}
+
+/* The line's stations where the map would be: two columns that scroll if the window is short. */
+.play-map-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(12em, 1fr));
+  gap: var(--space-2);
+  max-height: 60dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.play-map-list button {
+  width: 100%;
+  min-height: 44px;
+  text-align: start;
+}
+
+.play-map-list button[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* An upright phone: above the sheet along the foot (screenSizes.css), at its tallest. */
+@media (max-width: 600px), (max-width: 800px) and (orientation: portrait) {
+  .play-map-failed {
+    inset: 0 0 min(62dvh, calc(380px * var(--z))) 0;
+  }
+}
+
+/* A line's bullet, on the HUD's signs, the main menu and the pause menu. */
+.line-bullet {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--line, var(--route-colour));
+}

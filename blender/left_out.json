@@ -1,0 +1,19 @@
+{
+"why": "On the raised platform and line of San Bruno Caltrain station, which the game leaves out. At El Cerrito (red_north) two slim crowns that stood inside a bush and a pine. In red_south -12000 one tree stood inside the glass-block wall of San Bruno station. In glen_park 0 six trees hung 2.5 to 12 m over the ground beside Balboa Park station. In red_north 24000 and 25500 and red_south -3000 six trees stood in freeway roads. In glen_park 0, 500 and 1000 twenty trees stood on Interstate 280, its overpasses or a sign gantry. In red_south -15000 and red_millbrae -16500 the 115 kV wires over the airport junction were read as trees 34 to 44 m tall. In red_north 35000, 35500 and 36000 six trees were utility poles. In red_south -12000 two pines under 5 m on the pavement before San Bruno station looked like a crown without a trunk. In red_north 38000 a pole of 2018 stood where Mayfair Station is now. In red_south -2000 one trunk stood inside two others of the same crown, and their leaves lay in one plane.",
+"red_north 38000": {"poles": [[10344.28, 20998.69]]},
+"red_south -2000": {"trees": [[-2414.97, -2958.78]]},
+"red_south -13000": {"trees": [[2074.36, -11827.0], [2091.1, -11820.0], [2124.86, -11936.37], [2117.78, -11887.44], [2115.36, -11878.87], [2115.86, -11876.87], [2103.36, -11849.37], [2096.36, -11832.87], [2072.86, -11822.37], [2088.36, -11814.87]], "poles": [[2104.86, -11853.87], [2052.36, -11743.37], [2036.36, -11736.37], [2044.36, -11757.37], [2126.36, -11948.87]]},
+"red_south -13500": {"trees": [[2296.56, -12291.79], [2300.76, -12290.46], [2230.65, -12144.55], [2182.65, -12056.05], [2290.78, -12294.3], [2264.78, -12209.8], [2226.78, -12145.8], [2207.28, -12094.8]], "poles": [[2138.78, -11963.3], [2139.78, -11965.8]]},
+"red_north 35000": {"trees": [[11911.4, 18569.54], [12044.39, 18381.96], [11721.08, 18578.28]]},
+"red_south -12000": {"trees": [[1644.88, -10969.27], [1656.11, -10884.53], [1655.07, -10882.24]]},
+"glen_park 0": {"trees": [[-1097.16, -1800.08], [-1096.66, -1801.83], [-1092.15, -1679.37], [-1067.66, -1679.58], [-1091.66, -1675.08], [-1090.66, -1672.08], [-1134.81, -1747.74], [-1141.25, -1744.73], [-1134.47, -1721.73], [-1137.54, -1719.41], [-1126.01, -1751.84], [-1189.75, -2042.81]]},
+"red_north 24000": {"trees": [[14643.21, 9279.16]]},
+"red_north 25500": {"trees": [[14837.12, 10873.53], [14845.62, 10794.03], [14844.62, 10787.4], [14845.19, 10788.28]]},
+"red_south -3000": {"trees": [[-3265.56, -3868.98]]},
+"glen_park 1000": {"trees": [[-728.29, -948.72], [-721.92, -948.24], [-719.92, -948.24], [-628.19, -868.38], [-626.96, -865.26], [-759.02, -998.05], [-701.28, -950.86], [-365.77, -755.59], [-749.86, -963.26], [-746.2, -964.21]]},
+"glen_park 500": {"trees": [[-1108.29, -1531.56], [-911.57, -1160.85], [-936.97, -1141.54], [-933.55, -1130.04]]},
+"red_south -15000": {"trees": [[3118.18, -13428.14], [3113.17, -13426.3], [3118.67, -13436.3], [3119.17, -13431.8], [3141.17, -13483.8], [3113.17, -13421.8], [3142.67, -13487.3], [3138.67, -13474.8], [3133.17, -13471.8], [3133.17, -13466.8], [3123.67, -13440.3], [3120.67, -13427.8], [3115.67, -13422.3]]},
+"red_millbrae -16500": {"trees": [[3152.94, -13518.16], [3150.94, -13517.66], [3144.94, -13496.66]]},
+"red_north 35500": {"trees": [[11613.07, 19078.73], [11733.91, 18875.79], [11668.33, 18984.21], [11614.91, 19077.29]]},
+"red_north 36000": {"trees": [[11502.35, 19284.3]]}
+}

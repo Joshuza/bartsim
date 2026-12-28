@@ -1,0 +1,202 @@
+/* The HUD (hud.css) on a phone: fewer things, drawn larger. ui/settings.js keeps the scale at 0.92
+   or more there, so 14 px type stays near 13 px on the glass. The touch lever (touch.css) takes
+   the right edge and is the throttle, so the instruments leave theirs out. Loaded after hud.css and
+   operatorInfo.css by style.css. */
+.touch #lever {
+  display: none;
+}
+
+/* The frame rate stands beside the touch lever, in the margin under the panels. */
+.touch #fps {
+  right: var(--lever-room);
+  bottom: 0;
+  line-height: 11px;
+}
+
+@media (max-height: 500px), (orientation: portrait) and (max-width: 600px) {
+  :root {
+    --sign-width: 330px;
+    --strip-pad: 14px;
+  }
+
+  #message {
+    --message-width: 330px; /* a longer line wraps */
+  }
+
+  #next-name {
+    font-size: var(--text-l);
+  }
+
+  #limit {
+    min-width: 48px;
+    font-size: var(--text-xl);
+    line-height: 40px;
+  }
+
+  .instruments {
+    grid-template-rows: 16px 44px 18px;
+  }
+
+  #stop-gauge {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  #doors-panel {
+    width: 270px;
+  }
+
+  #hud[data-view='outside'] .doors-buttons {
+    display: none;
+  }
+
+  #route-map {
+    --map-height: 180px;
+  }
+}
+
+/* --- A phone on its side ------------------------------------------------------------------ */
+@media (max-height: 500px) {
+  /* Too short for the doors over the instruments: the instruments stay at the bottom left and the
+     doors go to the foot on the right, beside the touch lever, on a strip from that edge. */
+  #bottom-left {
+    display: contents;
+  }
+
+  #bottom-left .hud-panel {
+    position: absolute;
+    bottom: var(--hud-edge);
+  }
+
+  #hud #doors-panel {
+    --notch: calc(env(safe-area-inset-right, 0px) / var(--hud-scale));
+    left: auto;
+    right: 0;
+    width: max-content; /* the key names make it wider than a phone's */
+    min-width: 270px;
+    margin: 0 calc(-1 * var(--notch)) 0 0;
+    padding: var(--space-2) calc(var(--space-4) + var(--notch)) var(--space-2) 72px;
+    background: linear-gradient(270deg, var(--strip) calc(100% - 110px), transparent);
+  }
+
+  .touch #hud #doors-panel {
+    right: calc(var(--lever-room) / var(--hud-scale) - var(--notch));
+    margin-right: 0;
+  }
+
+  /* The timetable takes the action line's place while it is open. */
+  #top-left:has(#timetable[open]) #message {
+    display: none;
+  }
+}
+
+/* A small phone on its side: the map and the sign side by side. */
+@media (max-height: 500px) and (max-width: 700px) {
+  :root {
+    --sign-width: 276px;
+  }
+
+  #message {
+    --message-width: 276px;
+  }
+
+  #route-map {
+    width: 335px;
+  }
+}
+
+/* --- A phone held upright ---------------------------------------------------------------- */
+/* One column that flows from the top, so no panel can land on another: under the buttons the
+   sign and the coaching line; at the bottom, left of the lever, the doors over the
+   instruments. ui/hudFit.js shrinks the HUD if the column runs out of room. */
+@media (orientation: portrait) and (max-width: 600px) {
+  #hud {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    --edge: calc(var(--hud-edge) * var(--hud-scale)); /* #hud itself is not zoomed */
+    padding: calc(var(--edge) + 44px * var(--hud-scale) + var(--space-2)) 0 var(--edge);
+  }
+
+  #bar-view {
+    min-width: 0; /* the buttons share the width here, whatever they say */
+  }
+
+  #bar-view-pick .word {
+    position: absolute; /* the view's name says enough here; a screen reader still reads "View:" */
+    opacity: 0;
+  }
+
+  /* The buttons share the whole width, so each is wider than a finger and its touch pad
+     (hudButtons.css) never reaches the next one. */
+  #hud-bar {
+    left: var(--hud-edge);
+    gap: var(--space-1);
+  }
+
+  .touch #hud-bar button {
+    flex: 1;
+    min-height: 44px;
+    margin-right: 0;
+    padding-inline: var(--space-1);
+  }
+
+  #top-left,
+  #bottom-left {
+    display: contents;
+  }
+
+  /* #hud twice, to outweigh the places the outside view gives the map and the doors. */
+  #hud#hud :is(#next, #route-map, #track-ahead, #message, #cluster, #doors-panel) {
+    position: relative;
+    inset: auto;
+    translate: none;
+    flex: none;
+  }
+
+  #hud #track-ahead {
+    align-self: stretch;
+    width: auto;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  #hud #message {
+    margin-bottom: auto; /* what is under it stands at the foot, the doors panel there or not */
+  }
+
+  #hud #route-map {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    width: 100%;
+    mask-image: linear-gradient(to left, transparent, #000 32px); /* the bands run off under the lever */
+  }
+
+  .touch #hud #route-map {
+    width: calc(100% - var(--lever-room) / var(--map-zoom));
+  }
+
+  /* The doors over the instruments, as on a computer. */
+  #hud #doors-panel {
+    order: 1;
+    width: 300px;
+  }
+
+  #hud #cluster {
+    order: 2;
+    width: 300px;
+    padding-right: 40px;
+  }
+
+  /* The throttle's words under the speed and the limit, beside the lever. */
+  .instruments {
+    grid-template-columns: var(--speed-width, 50px) 1fr;
+    grid-template-rows: 16px 44px 18px auto;
+  }
+
+  .instruments #effort {
+    grid-area: 4 / 1 / 5 / 3;
+    margin-top: var(--space-2);
+  }
+}

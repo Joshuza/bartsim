@@ -1,0 +1,846 @@
+/* The in-game HUD (src/hud.js): strips at the edges of the window with the middle of the view and the
+   cab's own displays clear. Every panel sits in a corner: top left the next stop with
+   the action line under it; top right the buttons with the line map under them; bottom left, on the
+   cab's side wall, the instruments and who drives, with the doors over them at a platform.
+   Every panel scales with --hud-scale (the window's size times Settings > HUD size). The
+   panels are zoomed by it, which scales their offsets too, so the margins grow with the panels.
+   The route map has its own zoom, so its offsets are worked out for that.
+   What fills the timetable and the throttle lever is in ui/operatorInfo.css;
+   phones are in ui/hudPhone.css, and the top right buttons, their key caps and
+   every HUD button's touch pad are in ui/hudButtons.css. */
+@import './ui/hudHelp.css';
+@import './ui/controlsScreen.css';
+
+:root {
+  --hud-scale: 1;
+  --hud-edge: 12px;
+  --sign-width: 320px; /* the longest names on one line, and the row under them */
+  --map-height: 330px;
+  --map-zoom: max(var(--hud-scale), 0.85); /* the route map's names stay readable on a phone: it shrinks less than the panels */
+  --strip: rgb(11 13 15 / 78%); /* behind a strip's words; the grey ones still pass 4.5:1 over white */
+  --strip-fade: 28px; /* a strip's right padding, where it fades into the picture */
+  --bar-height: 34px; /* the buttons at the top right */
+  --button-height: 28px; /* the buttons in the panels */
+  --your-turn: #f8b83c; /* the action line when the player has something to do */
+  --strip-pad: 16px; /* the words' distance from the window's edge */
+  --fold-row: 24px; /* the sign's row with the timetable's summary */
+}
+
+/* Fingers get the full size. */
+.touch {
+  --bar-height: var(--touch);
+  --button-height: var(--touch);
+}
+
+#hud {
+  position: fixed;
+  /* The panels keep clear of a phone's notch and rounded corners. */
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  /* Instruments and maps in the condensed cut, as BART sets its maps and diagrams (DESIGN.md). */
+  font-family: var(--font-condensed);
+  font-variant-numeric: tabular-nums; /* a changing number keeps its width */
+}
+
+/* Changing ends at a reversal: a caption over the view, its opacity set by hud.js. */
+#change-ends {
+  position: fixed;
+  inset: auto 16px 22vh;
+  text-align: center;
+  opacity: var(--shown, 0);
+  pointer-events: none;
+}
+
+#change-ends p {
+  display: inline-block;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-condensed);
+  font-size: var(--text-l);
+}
+
+#hud[hidden],
+#hud-bar[hidden],
+#hud [hidden] {
+  display: none;
+  opacity: 0;
+}
+
+/* HUD panels that come and go (the whole HUD on H, the stop gauge, the track-ahead view, a
+   message) fade in and out over a screen's arrival time instead of popping. display is
+   transitioned discretely so the fade-out plays before the panel goes; @starting-style gives
+   the fade-in a start. Browsers without these show and hide the panels at once. */
+#hud,
+#hud-bar,
+#track-ahead,
+#message,
+#action {
+  transition:
+    opacity var(--fade-short) var(--ease),
+    display var(--fade-short) allow-discrete;
+}
+
+/* The words of an announcement (ui/captions.js): low in the picture, right of the panels at the bottom left. In the
+   cab it stands at the foot of the windscreen, over the console, so the driving display and the gauges stay clear. */
+#caption {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--hud-edge) * var(--hud-scale));
+  left: calc(344px * var(--hud-scale));
+  text-align: center;
+  pointer-events: none;
+}
+
+#caption[data-view='cab'] {
+  bottom: 33vh;
+  left: 16px;
+}
+
+#caption[hidden] {
+  display: none;
+}
+
+#caption p {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 12px;
+  background: var(--strip);
+  color: var(--ink);
+  font-family: var(--font-condensed);
+  font-size: calc(18px * var(--hud-scale));
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* With the HUD set to None nothing of it shows, the captions included. */
+body:has(#hud[data-level='none']) :is(#change-ends, #caption) {
+  display: none;
+}
+
+/* While the opening move is on, the HUD waits, so it reads as a film, and it takes no clicks: a click there plays the
+   rest of the move. It fades in once the camera is in the cab (hud.js hudInOpening). */
+[data-opening='move'] :is(#hud, #hud-bar, #hud-off) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@starting-style {
+  #hud,
+  #hud-bar,
+  #stop-gauge,
+  #track-ahead,
+  #message,
+  #action {
+    opacity: 0;
+  }
+}
+
+.hud-panel,
+#hud-bar,
+#message {
+  zoom: var(--hud-scale);
+}
+
+#route-map {
+  zoom: var(--map-zoom);
+}
+
+.hud-panel {
+  position: absolute;
+  background: var(--panel);
+  box-shadow: var(--panel-edge);
+}
+
+/* A strip runs to the window's edge, under a phone's notch too, and fades into the picture. */
+.hud-strip {
+  --notch: calc(env(safe-area-inset-left, 0px) / var(--hud-scale));
+  left: 0;
+  margin-left: calc(-1 * var(--notch));
+  padding: var(--space-2) var(--strip-fade) var(--space-2) calc(var(--strip-pad) + var(--notch));
+  background: linear-gradient(90deg, var(--strip) calc(100% - var(--strip-fade)), transparent);
+  box-shadow: none;
+}
+
+#hud p {
+  margin: 0;
+}
+
+#hud button {
+  min-height: var(--button-height);
+  font-size: var(--text-s);
+  pointer-events: auto;
+}
+
+#hud button,
+#hud-bar button {
+  font-family: var(--font-condensed);
+}
+
+/* The line under an instrument's value. */
+.detail {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* --- Top left: the next stop, the action line under it, and a warning ----------------- */
+/* Each is zoomed by itself, so the stack is not. */
+#top-left {
+  position: absolute;
+  top: calc(var(--hud-edge) * var(--hud-scale));
+  left: 0;
+  display: grid;
+  justify-items: start;
+  /* Never under 4 px, the least the HUD keeps between panels (scripts/hud-measure.mjs GAP_PX): at 1366x768 the scale
+     alone took it to 3. */
+  gap: max(var(--space-1), calc(var(--space-1) * var(--hud-scale)));
+}
+
+#top-left .hud-panel {
+  position: relative;
+}
+
+/* The whole sign opens the timetable (hud.js). */
+#next {
+  width: var(--sign-width);
+  pointer-events: auto;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 6px var(--space-1); /* with the name's and the row's own leading, the same room over and under the words */
+}
+
+/* A long name takes a second line, as it does on BART's signs, and is never cut off. */
+#next-name {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* The distance and time to the stop, at the start of the timetable's row. */
+.sign-stop {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  font-size: var(--text-m);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+#next-label {
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+#next[data-ahead='true'] #next-label,
+.sign-stop b:empty {
+  display: none;
+}
+
+/* The sign's second row opens the timetable under it, with a click, Enter or Space. No arrow: it
+   is a row of facts that unfolds, not a list to choose from. It lights up under the pointer. */
+#hud summary {
+  display: flex;
+  align-items: baseline; /* the distance and the timetable's small words on one baseline */
+  gap: var(--space-3);
+  padding-block: calc((var(--fold-row) - var(--text-m) * 1.3) / 2); /* the row is --fold-row tall, the words in its middle */
+  cursor: pointer;
+  list-style: none;
+  pointer-events: auto;
+}
+
+#hud summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) {
+  #next:hover summary {
+    background: linear-gradient(90deg, rgb(255 255 255 / 6%), transparent);
+  }
+}
+
+#hud summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* --- Route map, at the right under the buttons; the Line map button hides it ----------------- */
+/* No panel behind it, as in the film's graphic: the bands and the type carry their own dark edges. */
+#route-map {
+  position: absolute;
+  /* under the bar and the BART map button's row (#map-corner), so no name or band ever passes under the button */
+  top: calc((var(--hud-edge) + 2 * (var(--space-2) + var(--bar-height))) * var(--hud-scale) / var(--map-zoom));
+  right: calc(var(--hud-edge) - 10px); /* EDGE_ROOM_PX in ui/minimap.js: the drawing ends in line with the buttons */
+  width: 420px; /* room for the longest name beside the bands; see ANCHOR in ui/minimap.js */
+  height: var(--map-height);
+}
+
+#hud:not([data-map='on']) #route-map {
+  display: none;
+}
+
+/* While the line map shows, the BART map button sits over it as a second row of the bar: right edge flush with
+   Help's, the bar's own gap above it, the bar's size. The line map starts below that row. */
+#map-corner {
+  position: fixed;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top, 0px) / var(--hud-scale) + var(--hud-edge) + var(--bar-height) + var(--space-2));
+  right: calc(env(safe-area-inset-right, 0px) / var(--hud-scale) + var(--hud-edge));
+  zoom: var(--hud-scale);
+}
+
+#hud:not([data-map='on']) #map-corner {
+  display: none;
+}
+
+#hud #map-corner button {
+  min-height: var(--bar-height);
+  padding: 0 var(--space-2);
+  font-size: var(--text-s);
+  background: var(--panel);
+  border-color: transparent;
+  box-shadow: var(--panel-edge);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  #hud #map-corner button:hover {
+    background: var(--raised-hover);
+  }
+}
+
+/* --- The detailed track ahead (Settings), near a station ------------------------------------- */
+/* At the top, between the sign and the buttons: in the middle where it fits, else up against the buttons, and narrower
+   where the room is less. --bar-room is what the buttons and the line map take of the right side (ui/hudFit.js). */
+#track-ahead {
+  --panel-width: min(520px, 100% - var(--sign-width) - var(--bar-room, 0px) - 2 * var(--space-2));
+  top: var(--hud-edge);
+  left: min(50% - var(--panel-width) / 2, 100% - var(--bar-room, 0px) - var(--space-2) - var(--panel-width));
+  width: var(--panel-width);
+  display: grid;
+  grid-template-rows: auto 150px;
+  overflow: hidden;
+}
+
+.map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2) 0 var(--space-4);
+}
+
+.map-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.map-zoom {
+  display: flex;
+  gap: var(--space-1);
+}
+
+#hud .map-zoom button {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 0 var(--space-2);
+  font-size: var(--text-s);
+}
+
+#hud .map-zoom button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--panel-solid);
+}
+
+#track-ahead canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#track-ahead:not([data-near]) {
+  display: none;
+}
+
+/* The action line keeps to the sign's width beside it. */
+@media (min-width: 1000px) {
+  #hud:has(#track-ahead[data-near]:not([hidden])) {
+    --message-width: var(--sign-width);
+  }
+}
+
+/* --- The action line, under the sign (ui/coach.js) --------------------------------------- */
+/* Yellow only when it is the player's turn. With nothing to do it goes after some seconds. */
+#message {
+  position: relative;
+  max-width: var(--message-width, 460px);
+  z-index: 1; /* over a tag pinned to the train in the outside view */
+  display: grid;
+  justify-items: start;
+}
+
+#action,
+.leaving-line,
+#just-now {
+  --line: var(--strip);
+  padding: 6px var(--strip-fade) 6px var(--strip-pad);
+}
+
+/* The action line's strip is an element of its own, so it can change its height without a layout (ui/hintExit.js). */
+#action > .line-back,
+.leaving-line > .line-back,
+#just-now {
+  background: linear-gradient(90deg, var(--line) calc(100% - var(--strip-fade)), transparent);
+}
+
+#message .line-back {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform-origin: 0 0;
+}
+
+#action:empty {
+  display: none;
+  transition: none;
+}
+
+#action,
+.leaving-line {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-m);
+}
+
+#message .new-row {
+  flex-basis: 100%;
+}
+
+/* A first ride's hints, a row each (ui/firstDrive.js), and on their way out (ui/hintExit.js). */
+#message .hint-row {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+#message .hint-row.going,
+#message .leaving-line {
+  position: absolute;
+  white-space: nowrap;
+}
+
+#message .leaving-line {
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+}
+
+#message .used {
+  background: var(--go);
+  color: var(--panel-solid);
+}
+
+/* What has just happened, for a few seconds. */
+#just-now {
+  padding-block: var(--space-1);
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+#just-now:empty {
+  display: none;
+}
+
+#message[data-tone='alarm'] #action {
+  --line: var(--alarm-fill);
+  color: #fff;
+}
+
+#message[data-tone='do'] #action,
+.leaving-line[data-tone='do'] {
+  --line: var(--your-turn);
+  color: var(--panel-solid);
+  font-weight: 600;
+}
+
+#message kbd {
+  color: var(--ink);
+}
+
+#notice {
+  margin-left: var(--hud-edge);
+  width: 320px;
+  padding: var(--space-3) var(--space-4);
+  color: var(--caution);
+  font-size: var(--text-s);
+}
+
+#notice button {
+  display: block;
+  margin-top: var(--space-2);
+}
+
+/* With the HUD off, by itself (hud.js). A note that only tells something, such as the live weather, stays away. */
+body > #notice {
+  position: fixed;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top, 0px) + var(--hud-edge));
+  left: env(safe-area-inset-left, 0px);
+  font-family: var(--font-condensed);
+}
+
+body > #notice button {
+  min-height: var(--button-height);
+  font-family: inherit;
+  font-size: var(--text-s);
+}
+
+body > #notice[data-passing],
+body:has(#pause:not([hidden])) > #notice {
+  display: none;
+}
+
+/* --- Bottom left: the doors over speed, limit, the throttle and who drives ----------------- */
+/* One column on the cab's side wall. Each panel is zoomed by itself, so the stack is not. The
+   strips take the width of the wider one, so their fades end together. */
+#bottom-left {
+  position: absolute;
+  bottom: calc(var(--hud-edge) * var(--hud-scale));
+  left: 0;
+  display: grid;
+  justify-items: stretch;
+  gap: 8px; /* never under ui/hudFit.js's GAP_PX, which keeps panels apart */
+}
+
+#bottom-left .hud-panel {
+  position: relative;
+}
+
+/* Speed and limit on three shared rows (subgrid): caption, value, detail. Both captions on the
+   first row, both values on the second, so the 0 and the limit plate stand level. The
+   limit's detail is one line, a long one running on under the throttle's words. The throttle
+   beside them takes the whole height. */
+.instruments {
+  display: grid;
+  grid-template-columns: var(--speed-width, 50px) 100px auto;
+  grid-template-rows: 16px 38px 18px;
+  column-gap: var(--space-3);
+}
+
+/* In km/h the speed has room for three digits from the start, so nothing moves at 100. */
+#cluster.metric {
+  --speed-width: 71px;
+}
+
+.instruments > * {
+  grid-row: span 3;
+  min-width: 0;
+}
+
+#speed-readout,
+#command {
+  display: grid;
+  grid-template-rows: subgrid;
+  align-items: center;
+  justify-items: start;
+}
+
+#speed {
+  grid-row: 2;
+}
+
+#speed-unit {
+  grid-row: 1;
+}
+
+/* The biggest number on screen (DESIGN.md: numbers first), two digits wide from the start. */
+#speed {
+  min-width: 2ch;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1;
+}
+
+#cluster.over #speed {
+  color: var(--alarm);
+}
+
+/* The limit, as the plate it is at the trackside: black on white. Red when the train is over it. */
+#limit {
+  min-width: 42px;
+  padding: 0 6px;
+  background: var(--ink);
+  color: var(--panel-solid);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  text-align: center;
+}
+
+#cluster.over #limit {
+  background: var(--alarm-fill);
+  color: #fff;
+}
+
+/* Not in force (manual with limits off): an outline, for advice. */
+#cluster:not(.commanded) #limit {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--ink-2);
+  color: var(--ink-2);
+}
+
+/* Time to brake for the next limit. */
+#next-limit.brake {
+  color: var(--caution);
+  font-weight: 700;
+}
+
+/* The stop gauge, across the top of the instruments for the last stretch: the train (blue) runs
+   toward the mark in the middle, and over it if it runs past. --at runs from -1 (far short)
+   through 0 (the mark) to 1 (far past). ui/hudFit.js measures the panel with it, so the HUD's
+   scale stays put as a station comes up. */
+#stop-gauge {
+  display: grid;
+  grid-template-columns: auto 1fr 112px;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  transition: opacity var(--fade-short) var(--ease);
+}
+
+#hud:not([data-fitting]) #stop-gauge:not([data-near='true']) {
+  display: none;
+}
+
+#gauge-scale {
+  position: relative;
+  height: 12px;
+  background: var(--rule);
+  overflow: visible;
+}
+
+#gauge-scale i {
+  --at: 0;
+  position: absolute;
+  inset-block: 3px;
+  left: calc(50% + var(--at) * 50%);
+  width: 1px;
+  background: var(--ink-3);
+}
+
+#gauge-scale i.mark {
+  inset-block: -5px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+#gauge-tolerance {
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% + var(--from) * 50%);
+  right: calc(50% - var(--to) * 50%);
+  background: var(--go);
+  opacity: 0.4;
+}
+
+/* As wide as the scale and moved by half of itself at most, so the marker at its middle runs the
+   scale without a layout. */
+#gauge-train,
+#gauge-stops {
+  --at: -1;
+  position: absolute;
+  z-index: 1;
+  inset: -4px 0;
+  transform: translateX(calc(var(--at) * 50%));
+}
+
+#gauge-train::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 4px);
+  width: 8px;
+  background: var(--focus);
+}
+
+/* In manual with the brake on: the outline of the train where it would stop. */
+#gauge-stops::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 4px);
+  width: 8px;
+  border: 1.5px solid var(--ink-2);
+}
+
+#stop-gauge:not([data-stops='true']) #gauge-stops {
+  display: none;
+}
+
+#stop-gauge[data-state='good'] #gauge-train::after {
+  background: var(--go);
+}
+
+#stop-gauge[data-state='past'] #gauge-train::after {
+  background: var(--alarm);
+}
+
+.gauge-value {
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+#gauge-readout {
+  font-size: var(--text-m);
+  line-height: 1.2;
+}
+
+#gauge-words {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+/* --- Bottom left, over the instruments: the doors ----------------------------------------- */
+/* The state with its two buttons, and under them the side and what happens next. Only for the last
+   stretch to a platform and while the train stands at it, when the stop gauge shows too, or while the
+   doors are not closed: between stations they have nothing to say. ui/hudFit.js measures the
+   HUD with the panel (data-fitting). */
+#doors-panel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+#hud:not([data-fitting]):has(#stop-gauge:not([data-near='true'])) #doors-panel[data-doors='closed'] {
+  display: none;
+}
+
+.doors-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+#doors-state {
+  font-size: var(--text-m);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+#doors-side {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#doors-side:empty {
+  display: none;
+}
+
+#doors-panel[data-doors='open'] #doors-state {
+  color: var(--go);
+}
+
+#doors-panel:is([data-doors='opening'], [data-doors='closing']) #doors-state {
+  color: var(--caution);
+}
+
+/* Each button as wide as its word and key, the key just after the word. */
+.doors-buttons {
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+}
+
+#hud #doors-panel button {
+  padding-inline: var(--space-2);
+}
+
+/* What is left of the dwell, emptying toward the left in the gap under the buttons. */
+#dwell-bar {
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 3px;
+  background: var(--go);
+  transform: scaleX(var(--left, 0));
+  transform-origin: left;
+}
+
+/* The line is held, so the panel keeps its size. */
+#doors-line {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-2);
+  min-height: 1.3em;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  line-height: 1.3;
+}
+
+/* --- Labels pinned to points on the track --------------------------------------------- */
+.marker {
+  position: fixed; /* pinned in window coordinates (cameras.project), whatever the #hud insets */
+  left: 0;
+  top: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--panel-solid);
+  box-shadow: inset 0 -3px 0 var(--route-colour);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--text-s);
+  white-space: nowrap;
+}
+
+.marker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-left: -1px;
+  width: 2px;
+  height: 14px;
+  background: var(--route-colour);
+}
+
+/* Without track labels: a small, see-through mark lying at the stop, no text and no stem. */
+.marker.low {
+  width: 28px;
+  height: 5px;
+  padding: 0;
+  background: var(--route-colour);
+  opacity: 0.55;
+}
+
+.marker.low::after {
+  display: none;
+}
+
+/* The frame rate (Settings, or the F key): the corner of the window, over everything. */
+#fps {
+  position: fixed;
+  right: calc(env(safe-area-inset-right, 0px) + 6px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+  z-index: 2;
+  padding: 0 5px;
+  background: rgb(11 13 15 / 60%);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 16px;
+  pointer-events: none;
+}

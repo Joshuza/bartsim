@@ -1,0 +1,130 @@
+/* The HUD's own explanations (ui/hudHelp.js): the note beside an item focused with Tab, and the ? page, the
+   controls at a glance (ui/controlsScreen.js). Loaded by hud.css. */
+
+/* --- The note --------------------------------------------------------------------------- */
+#explain {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: 280px;
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--ink);
+  color: var(--panel-solid);
+  font-size: var(--text-s);
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+#explain[hidden] {
+  display: none;
+}
+
+#hud [tabindex='0']:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* --- The ? page: the controls at a glance ------------------------------------------ */
+/* A plain sheet over the held view: no blur behind it, and the HUD steps back as in the pause menu. */
+body:has(#legend:not([hidden])) #menu-veil {
+  backdrop-filter: none;
+}
+
+body:has(#legend:not([hidden])) :is(#hud, #hud-bar) {
+  opacity: 0;
+}
+
+.sign.help-sheet {
+  width: min(920px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.help-sheet h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  text-wrap: balance;
+}
+
+/* Drive and Doors in the left column, Look and the maps in the right. */
+.help-groups {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-6);
+  align-items: start;
+}
+
+.help-group {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed; /* the same column shares in every table, so the two tables of a column line up */
+  font-variant-numeric: tabular-nums;
+}
+
+.help-group thead th:nth-child(1) { width: 38%; }
+.help-group thead th:nth-child(2) { width: 32%; }
+.help-group thead th:nth-child(3) { width: 30%; }
+
+.help-group thead th {
+  padding: 0 var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.help-group thead th:first-child {
+  color: var(--ink);
+  font-size: var(--text-s);
+}
+
+.help-group :is(tbody th, td) {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  vertical-align: baseline;
+}
+
+.help-group tbody th {
+  font-weight: 600;
+  text-align: left;
+}
+
+.help-group td {
+  white-space: nowrap;
+}
+
+.help-group td:last-child {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.help-group td.none {
+  color: var(--ink-3); /* no gamepad button: a quiet mark, so the cell does not look forgotten */
+}
+
+:root.touch .help-groups,
+:root:not(.touch) .help-sheet .touch-only {
+  display: none;
+}
+
+/* A narrow window: one column of groups. */
+@media (max-width: 860px) {
+  .help-groups {
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+}
+
+@media (min-width: 1680px) and (min-height: 1000px) {
+  #explain {
+    font-size: var(--text-m);
+  }
+}

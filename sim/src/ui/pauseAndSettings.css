@@ -1,0 +1,158 @@
+/* The pause menu and the settings. Loaded by style.css. */
+
+/* --- Pause ---------------------------------------------------------------- */
+/* A column down the left like the title's, with the paused world beside it (screens.css). */
+#pause {
+  place-items: stretch start;
+  padding: 0;
+}
+
+#pause .sign {
+  justify-content: safe center; /* on a short window it starts at the top and scrolls, never cut off */
+  width: min(440px, 100%);
+  min-height: 100%;
+  padding: max(var(--space-7), env(safe-area-inset-top)) var(--space-6) var(--space-7) max(var(--space-6), env(safe-area-inset-left));
+  background: var(--panel);
+}
+
+#pause h2 {
+  font-size: var(--text-2xl);
+}
+
+/* Where the run is, under Paused: the line in its colour, then the next stop. */
+.pause-where {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px var(--space-3);
+  margin-bottom: var(--space-3);
+  color: var(--ink-2);
+}
+
+.pause-where .line-bullet {
+  margin-top: 4px;
+}
+
+#pause-next {
+  grid-column: 2;
+  color: var(--ink);
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+
+#pause button.primary {
+  min-height: 56px;
+  font-size: var(--text-l);
+}
+
+/* --- Settings ------------------------------------------------------------- */
+/* The groups, one at a time under a row of tabs, in the frame Controls and Credits have. Each setting
+   is a row: its name at the left, its control at the right. */
+#settings:has(.settings-tabs [value='driving']:checked) fieldset:not([data-tab='driving']),
+#settings:has(.settings-tabs [value='world']:checked) fieldset:not([data-tab='world']),
+#settings:has(.settings-tabs [value='sound']:checked) fieldset:not([data-tab='sound']),
+#settings:has(.settings-tabs [value='look']:checked) fieldset:not([data-tab='look']),
+#settings:has(.settings-tabs [value='performance']:checked) fieldset:not([data-tab='performance']),
+#settings:has(.settings-tabs [value='privacy']:checked) fieldset:not([data-tab='privacy']) {
+  visibility: hidden; /* still takes its room, so the grid is as tall as the longest group */
+}
+
+/* The groups lie on top of each other, so the panel is as tall as the longest one and stays put, centred in
+   the window, from one tab to the next. */
+.settings-grid {
+  display: grid;
+}
+
+.settings-grid fieldset {
+  grid-area: 1 / 1;
+  align-self: start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-tabs [hidden] {
+  display: none; /* Privacy, where nothing is counted */
+}
+
+/* The tab names the group; its legend is for a screen reader. */
+.settings-grid legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.settings-grid fieldset > :is(label, .setting, .row) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 400px);
+  gap: var(--space-4);
+  align-items: center;
+  min-height: 52px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.settings-grid fieldset > .setting {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  padding-block: var(--space-1);
+}
+
+.settings-grid label.check {
+  display: flex;
+  flex-direction: row-reverse; /* the box comes first in the page, and stands at the right */
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.settings-grid fieldset > .row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.settings-grid output {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-grid .stepper output {
+  color: var(--ink); /* the chosen value, not a caption beside a slider */
+}
+
+.settings-grid .note {
+  margin-top: var(--space-3);
+}
+
+#sound-status {
+  font-weight: 600;
+}
+
+#mute-button.on {
+  border-color: var(--caution);
+  color: var(--caution);
+}
+
+/* A narrow window: the control goes under its name, and the tabs on two rows. */
+@media (max-width: 720px) {
+  .settings-tabs {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .settings-grid fieldset > label:not(.check) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-3);
+    padding-block: var(--space-2);
+  }
+
+  .settings-grid label > input[type='range'] {
+    grid-column: 1 / -1;
+  }
+
+  .settings-grid fieldset > .setting {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+  }
+}

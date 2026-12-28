@@ -1,0 +1,259 @@
+/* The main menu. Loaded by style.css. */
+
+/* --- Main menu ------------------------------------------------------------ */
+/* Full screen over the game, as a train simulator's front page: the name at the top left, the trip
+   to drive at the foot on the left, and the other screens on the right. Play and the last trip are two
+   plates of one size, so neither outweighs the other. One entry is selected at a time, as a white plate,
+   which the keys, a gamepad and the pointer all move.
+   Only while shown: an id outranks .screen[hidden]. */
+#title:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--menu-edge) var(--menu-edge) var(--space-5);
+}
+
+#title > * {
+  zoom: var(--title-zoom, 1);
+}
+
+.brand {
+  margin: 0 0 auto;
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+.brand small {
+  display: block;
+  margin-top: var(--space-4);
+  font-size: var(--text-l);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+/* The name as type: "bart" in BART's line blue, "sim" in the white of the type. Never BART's own logo. */
+.brand-bart {
+  color: var(--line-blue);
+}
+
+/* Who made it, in the top right corner. */
+.maker-corner {
+  position: absolute;
+  top: calc(var(--menu-edge) / var(--title-zoom, 1) - var(--space-2)); /* the zoom above enlarges offsets too */
+  right: calc(var(--menu-edge) / var(--title-zoom, 1));
+  display: grid;
+}
+
+/* Under the maker's name, as wide as it and on its own panel, so it reads over a bright film. */
+.maker-note {
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: rgb(7 8 10 / 0.86);
+  color: #fff;
+  font-size: var(--text-s);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.maker {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  gap: 0.3em;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid #fff; /* a border that shows */
+  background: #00749c; /* the logo's blue, darkened until white type reads on it (5.3 to 1) */
+  color: #fff;
+  font-size: var(--text-l);
+  text-decoration: none;
+  transition-property: background-color;
+  transition-duration: var(--fast);
+}
+
+.maker strong {
+  font-weight: 800;
+}
+
+.maker:hover {
+  background: #005f80;
+  color: #fff;
+}
+
+.credits-maker .brand-name {
+  font-weight: 800;
+}
+
+.home-menu {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.home-drive,
+.home-more {
+  display: grid;
+  background: var(--panel); /* the film runs behind it, and its signs and rails would cross the words */
+  box-shadow: var(--panel-edge);
+}
+
+.home-drive {
+  width: min(420px, 100%);
+}
+
+.home-more {
+  width: 200px;
+}
+
+.home-menu :is(button, a) {
+  justify-content: flex-start;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  color: var(--ink);
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat left / 0% 100%;
+  border: 0;
+  font-size: var(--text-l);
+  text-align: left;
+}
+
+/* The source code is a link, on a plate like the buttons beside it. */
+.home-more a {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.home-drive button:not([hidden]) {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: var(--space-1);
+  min-height: 92px;
+  padding-inline: var(--space-5);
+}
+
+.home-drive button + button {
+  border-top: 1px solid var(--rule);
+}
+
+.home-menu :is(button, a)[hidden] {
+  display: none; /* no last trip yet */
+}
+
+.home-drive strong {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.home-drive button > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-m);
+  font-weight: 400;
+}
+
+.home-drive .line-bullet {
+  flex: none;
+  margin-top: 0;
+}
+
+.home-menu :is(button, a):is(:hover, :active):not(:disabled) {
+  background-color: transparent;
+  translate: none;
+}
+
+.home-menu :is(button, a):focus {
+  background-size: 100% 100%;
+  outline: none; /* the plate is the focus mark */
+}
+
+.home-menu :is(button, a):focus,
+.home-menu :is(button, a):focus > span {
+  color: var(--page);
+}
+
+.home-note {
+  color: var(--ink);
+  font-size: var(--text-s);
+}
+
+/* The line under the name breaks before the maker's corner (380 px with its gap), which would cover its end. */
+@media (max-width: 960px) {
+  .brand small {
+    max-width: calc(100vw - 2 * var(--menu-edge) - 380px);
+  }
+}
+
+/* A narrow window. */
+@media (max-width: 700px) {
+  .brand {
+    font-size: var(--text-2xl);
+  }
+
+  .brand small {
+    max-width: none;
+  }
+
+  .maker-corner {
+    position: static; /* over the name, as there is no room beside it */
+  }
+
+  .home-menu {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-drive,
+  .home-more {
+    width: 100%;
+  }
+
+  .home-more {
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+
+  .home-more :is(button, a) {
+    justify-content: center;
+    padding-inline: var(--space-1);
+    font-size: var(--text-m);
+  }
+
+  #menu-hints {
+    display: none;
+  }
+}
+
+/* A short window: smaller name, tighter rows. */
+@media (max-height: 640px) {
+  .brand {
+    font-size: var(--text-2xl);
+  }
+
+  .brand small {
+    margin-top: var(--space-2);
+    font-size: var(--text-m);
+  }
+
+  .home-menu :is(button, a) {
+    min-height: 44px;
+    padding-block: var(--space-1);
+  }
+
+  .home-drive button:not([hidden]) {
+    min-height: 66px; /* both together as high as the three opposite */
+  }
+}

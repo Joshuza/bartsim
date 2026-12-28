@@ -1,0 +1,9 @@
+{
+ "note": "station models with signs through other signs or fixtures (pipeline/check_sign_clash.py): [crossings, thin parts into signs]. A number may only come down; a model not listed has none",
+ "most": {
+  "red_ashby.glb": [62, 0],
+  "red_macarthur.glb": [14, 0],
+  "red_richmond.glb": [9, 3],
+  "red_south_san_francisco.glb": [4, 0]
+ }
+}

@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>BART Simulator: drive a BART train in your browser</title>
+    <!-- What a search result and a shared link show. The build writes the address over %SITE% (scripts/site-address.mjs). test-models/searchTags.test.js keeps these in step with each other. -->
+    <meta name="description" content="BART Simulator is a free fan-made unofficial train simulator in your browser. Drive across the San Francisco Bay Area's premier rapid transit system, with 20+ stations spanning 30+ miles." />
+    <link rel="canonical" href="%SITE%" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/ui/icon.png" />
+    <meta name="theme-color" content="#07080a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="%SITE%" />
+    <meta property="og:site_name" content="BART Simulator" />
+    <meta property="og:title" content="BART Simulator: drive a BART train in your browser" />
+    <meta property="og:description" content="BART Simulator is a free fan-made unofficial train simulator in your browser. Drive across the San Francisco Bay Area's premier rapid transit system, with 20+ stations spanning 30+ miles." />
+    <meta property="og:image" content="%SITE%ui/share-train.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A train in the game at sunset, on elevated track beside trees and buildings" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "BART Simulator",
+        "alternateName": "bartsim",
+        "url": "%SITE%",
+        "image": "%SITE%ui/share-train.jpg",
+        "description": "BART Simulator is a free fan-made unofficial train simulator in your browser. Drive across the San Francisco Bay Area's premier rapid transit system, with 20+ stations spanning 30+ miles.",
+        "author": { "@type": "Person", "name": "eddyzow", "url": "https://eddyzow.net" },
+        "applicationCategory": "GameApplication",
+        "genre": "Train simulator",
+        "operatingSystem": "Windows, macOS, Linux, ChromeOS",
+        "browserRequirements": "A current Chrome, Edge, Firefox or Safari on a computer",
+        "playMode": "https://schema.org/SinglePlayer",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" }
+      }
+    </script>
+    <!-- Phones and tablets get the page at the foot of <body> that asks for a computer, and nothing
+         else is downloaded. An iPad calls itself a Mac, so a Mac worked mainly by touch is
+         one. The last line catches a phone asking for the desktop site: touch only, and neither
+         Windows nor ChromeOS, whose touch laptops do get the game. The stored
+         bartsim.phone is how the touch checks in scripts/ get past it. -->
+    <script>
+      (function () {
+        var ua = navigator.userAgent;
+        var touchFirst = matchMedia('(pointer: coarse)').matches;
+        var phone =
+          /Android|iPhone|iPad|iPod|Mobile/.test(ua) ||
+          (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1 && touchFirst) ||
+          (!/Windows|CrOS/.test(ua) && touchFirst && !matchMedia('(any-pointer: fine)').matches);
+        var checking = false;
+        var root = document.documentElement;
+        try {
+          // ?phone=test opens the test version for phones (src/phoneTest.js), and ?phone=off ends it. Nothing links
+          // to either yet.
+          var asked = phone && /[?&]phone=(test|off)(&|$)/.exec(location.search);
+          if (asked) {
+            ['bartsim.phone', 'bartsim.phoneTest', 'bartsim.phoneRunning'].forEach(function (key) { localStorage.removeItem(key); });
+            if (asked[1] === 'test') {
+              localStorage.setItem('bartsim.phone', 'play');
+              localStorage.setItem('bartsim.phoneTest', '1');
+            }
+            history.replaceState(null, '', location.pathname + location.hash);
+          }
+          checking = localStorage.getItem('bartsim.phone') === 'play';
+          var test = phone && checking && localStorage.getItem('bartsim.phoneTest') === '1';
+          // A page in view is marked as running, and the mark goes when it is put away or closed. Found on loading, it
+          // means the phone stopped the page, most likely out of memory: the phone page again, never the game by itself.
+          if (test && localStorage.getItem('bartsim.phoneRunning')) {
+            ['bartsim.phone', 'bartsim.phoneTest', 'bartsim.phoneRunning'].forEach(function (key) { localStorage.removeItem(key); });
+            checking = test = false;
+          }
+          if (test) {
+            root.classList.add('phone-test');
+            var mark = function () {
+              if (document.hidden) localStorage.removeItem('bartsim.phoneRunning');
+              else localStorage.setItem('bartsim.phoneRunning', String(Date.now()));
+            };
+            mark();
+            document.addEventListener('visibilitychange', mark);
+            addEventListener('pageshow', mark);
+            addEventListener('pagehide', function () { localStorage.removeItem('bartsim.phoneRunning'); });
+          }
+        } catch (error) {} // storage refused: it is a visitor
+        if (phone && !checking) root.classList.add('phone');
+      })();
+    </script>
+    <!-- Dark from the first paint, before the stylesheet arrives on a slow connection. The phone
+         page's whole look is here too, in the phone's own typeface, so it needs no other file:
+         one screen of film with the name and the buttons at its foot, then pictures to scroll through. -->
+    <style>
+      html { background: #07080a; color-scheme: dark; }
+      /* The game's typeface, from the game's own file (src/ui/base.css): a phone never gets the game's styles. Only the
+         phone page uses it by this name, so a computer does not fetch it here. */
+      @font-face { font-family: 'Phone Open Sans'; src: url('/src/ui/fonts/open-sans-latin.woff2') format('woff2'); font-weight: 300 800; font-stretch: 75% 100%; font-display: swap; }
+      #phone, .phone body > * { display: none; }
+      .phone body { margin: 0; }
+      .phone #phone { display: block; }
+      #phone {
+        --side-left: max(20px, env(safe-area-inset-left)); --side-right: max(20px, env(safe-area-inset-right));
+        color: #f2f3f5; background: #07080a; font: 16px/1.5 'Phone Open Sans', Frutiger, 'Segoe UI', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; overflow-x: clip;
+      }
+      #phone :is(h1, h2, h3, p, ul, figure) { margin: 0; padding: 0; }
+      #phone p { color: #c3c9d1; text-wrap: pretty; }
+      #phone a { color: #f2f3f5; }
+      /* The first screen: the film, and under it, where a thumb reaches, the name and the buttons. The film takes the
+         room the words leave and fades out above them. The screen ends a little early, so the top of the next part
+         shows that there is more. */
+      #phone .hero {
+        display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; min-height: 560px; height: calc(100vh - 56px); height: calc(100svh - 56px);
+        padding: 0 var(--side-right) 24px var(--side-left);
+      }
+      #phone .film { flex: 1; position: relative; min-height: 0; margin: 0 calc(-1 * var(--side-right)) -12px calc(-1 * var(--side-left)); }
+      #phone .film > *, #phone .film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #14171b; }
+      #phone .film::after { content: ""; position: absolute; inset: auto 0 -1px; height: 30%; background: linear-gradient(rgb(7 8 10 / 0%), rgb(7 8 10 / 60%) 55%, #07080a); }
+      #phone-film::-webkit-media-controls-start-playback-button { display: none; } /* iPhones in Low Power Mode */
+      #phone h1 { font-size: clamp(64px, 20vw, 88px); font-weight: 800; line-height: 0.9; letter-spacing: -0.035em; }
+      #phone h1 small { display: block; margin-top: 16px; font-size: 20px; font-weight: 400; line-height: 1.3; letter-spacing: 0; text-wrap: balance; }
+      #phone .brand-bart { color: #0099cc; }
+      #phone h2 { font-size: 32px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+      #phone .send h2 { font-size: 16px; line-height: 1.4; letter-spacing: 0; }
+      #phone .send { display: grid; gap: 12px; }
+      #phone .address { color: #f2f3f5; font-weight: 600; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+      #phone .note { color: #aab1ba; font-size: 13px; line-height: 1.4; } /* whose it is not, on the first screen */
+      #phone .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+      #phone .button {
+        display: flex; flex: 1 0 auto; align-items: center; justify-content: center; box-sizing: border-box; min-height: 56px; padding: 0 16px;
+        border: 0; border-radius: 0; color: #fff; background: #0079ad; font: inherit; font-weight: 600; line-height: 1.2; text-decoration: none;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out, background-color 120ms ease-out;
+      }
+      #phone .hero .buttons { min-height: 56px; } /* the script brings them a moment later */
+      #phone .button[hidden] { display: none; }
+      #phone .button:active { transform: scale(0.97); background: #00648f; }
+      #phone [data-copy] { min-width: 124px; padding: 0 8px; } /* as wide as "Link copied", so nothing moves */
+      /* Copy link steps back when there is a share sheet beside it. */
+      #phone [data-share]:not([hidden]) ~ .button { background: rgb(255 255 255 / 16%); }
+      #phone :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+      /* The parts below: a picture from edge to edge with a few words over it. */
+      #phone .part { display: grid; gap: 20px; padding: 24px 0 40px; }
+      #phone .words { display: grid; gap: 8px; max-width: 560px; padding: 0 var(--side-right) 0 var(--side-left); }
+      #phone img { display: block; width: 100%; height: auto; background: #14171b; }
+      #phone .wide { aspect-ratio: 4 / 5; object-fit: cover; }
+      #phone figure { position: relative; }
+      #phone figcaption { position: absolute; left: var(--side-left); bottom: 14px; font-weight: 600; text-shadow: 0 0 2px rgb(0 0 0 / 60%), 0 1px 8px rgb(0 0 0 / 80%); }
+      #phone .trains { display: grid; gap: 4px; }
+      #phone .stations {
+        display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: var(--side-left);
+        padding: 0 var(--side-right) 0 var(--side-left); list-style: none; scrollbar-width: none;
+      }
+      #phone .stations::-webkit-scrollbar { display: none; }
+      #phone .stations li { flex: 0 0 min(80vw, 420px); scroll-snap-align: start; font-weight: 600; }
+      #phone .stations img { margin-bottom: 10px; aspect-ratio: 4 / 3; object-fit: cover; }
+      #phone .need { gap: 24px; padding: 40px var(--side-right) 40px var(--side-left); }
+      #phone .needs { display: grid; gap: 1px; list-style: none; }
+      #phone .needs li { padding: 14px 0; border-top: 1px solid rgb(255 255 255 / 14%); }
+      #phone .foot { display: grid; gap: 12px; padding: 32px var(--side-right) max(32px, env(safe-area-inset-bottom)) var(--side-left); border-top: 1px solid rgb(255 255 255 / 14%); font-size: 14px; }
+      #phone .foot p { max-width: 640px; color: #aab1ba; }
+      #phone .maker { display: flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; text-underline-offset: 3px; }
+      #phone summary { display: flex; align-items: center; min-height: 48px; font-size: 16px; font-weight: 600; cursor: pointer; }
+      #phone details[open] { display: grid; gap: 12px; }
+      #phone .foot p a { padding: 14px 0; } /* a thumb needs more height than the text has */
+      #phone .foot li a { padding: 9px 0; }
+      #phone details ul { margin-top: 12px; padding-left: 18px; color: #c3c9d1; }
+      #phone details li + li { margin-top: 16px; }
+      #phone details p { margin-top: 12px; }
+      @media (max-width: 379px) { #phone h1 small { font-size: 18px; } #phone .button { padding: 0 8px; font-size: 15px; } #phone [data-copy] { min-width: 112px; } }
+      /* A phone on its side: each part fills the screen, and scrolling comes to rest on one, so two never share it.
+         A part is as high as the screen with the browser's bars away (lvh), and what must be read fits with them there
+         (svh). First the film at the left and the words at the right. */
+      @media (max-height: 520px) and (orientation: landscape) {
+        .phone { scroll-snap-type: y mandatory; }
+        #phone > section, #phone > footer { box-sizing: border-box; min-height: 100vh; min-height: 100lvh; scroll-snap-align: start; }
+        #phone { --bars: 0px; }
+        @supports (height: 1lvh) { #phone { --bars: calc(100lvh - 100svh); } }
+        #phone .hero { display: grid; grid-template: 1fr auto / 1fr minmax(0, 360px); gap: 12px 28px; height: 100vh; height: 100lvh; min-height: 0; padding-bottom: calc(14px + var(--bars)); }
+        #phone .film { grid-row: 1 / span 2; margin: 0 0 calc(-14px - var(--bars)) calc(-1 * var(--side-left)); }
+        #phone .film::after { inset: 0 -1px 0 auto; width: 18%; height: auto; background: linear-gradient(90deg, rgb(7 8 10 / 0%), #07080a); }
+        #phone h1 { align-self: end; }
+        #phone h1 { font-size: 52px; }
+        #phone h1 small { margin-top: 6px; font-size: 16px; }
+        #phone .hero .send { gap: 6px; }
+        #phone .note { font-size: 12px; line-height: 1.35; }
+        #phone .part { align-content: center; padding: 16px 0 calc(16px + var(--bars)); }
+        #phone .part:not(.all, .need) { grid-template-columns: 1fr 1fr; align-items: center; align-content: stretch; gap: 0; padding: 0; }
+        #phone .part:not(.all, .need) > :not(.words) { grid-row: 1; }
+        #phone .part:not(.all) > .words { grid-column: 2; padding-left: 24px; padding-bottom: var(--bars); }
+        #phone .wide { height: 100vh; height: 100lvh; aspect-ratio: auto; }
+        #phone .wide[data-src*=map] { align-self: start; box-sizing: border-box; height: 100vh; height: 100svh; padding-left: env(safe-area-inset-left); object-fit: contain; background: none; } /* all of the line, its names clear of a notch */
+        #phone .trains { grid-template-columns: 1fr 1fr; }
+        #phone .trains img { max-height: calc(100vh - 110px); max-height: calc(100svh - 110px); object-fit: cover; }
+        #phone .stations li { flex-basis: auto; }
+        #phone .stations img { width: auto; height: calc(100vh - 186px); height: calc(100svh - 186px); max-height: 270px; }
+        #phone .need { grid-template-columns: 1.3fr 1fr; gap: 16px 32px; padding: 16px var(--side-right) calc(16px + var(--bars)) var(--side-left); }
+        #phone .need > * { grid-column: 1; }
+        #phone .needs { grid-area: 1 / 2 / span 3; align-content: center; }
+        #phone .needs li { padding: 10px 0; }
+        #phone .foot { align-content: center; padding-top: 16px; }
+      }
+      /* A tablet. */
+      @media (min-width: 700px) and (min-height: 521px) {
+        #phone { --side-left: 48px; --side-right: 48px; }
+        #phone .hero { padding-bottom: 48px; }
+        #phone .send { max-width: 440px; }
+        #phone h1 { font-size: 112px; }
+        #phone h2 { font-size: 40px; }
+        #phone .wide { aspect-ratio: 4 / 3; }
+        #phone .trains { grid-template-columns: 1fr 1fr; }
+        #phone .need { max-width: 560px; }
+      }
+      @media (prefers-reduced-motion: reduce) { #phone .button { transition: none; } }
+    </style>
+    <!-- Without scripts there is no game, so everybody gets the phone page, its still and its pictures. -->
+    <noscript>
+      <style>
+        body { margin: 0; }
+        body > * { display: none; }
+        #phone { display: block !important; }
+        #phone-film, #phone .part img, #phone .button { display: none !important; }
+        #phone figcaption { position: static; padding-left: var(--side-left); }
+        #phone .stations { flex-wrap: wrap; }
+        #phone .stations li { flex-basis: 100%; }
+      </style>
+    </noscript>
+    <!-- Every file the game needs is named below and written into the page from here, on computers
+         only (scripts/computer-only.mjs). -->
+    <!-- The game's own files may not come: say so, and offer to try again, before any of its code runs. Plain
+         script and its own look, so it needs no other file. main.js calls gameStarted once the menu is up. -->
+    <script id="boot-guard">
+      (function () {
+        if (document.documentElement.classList.contains('phone')) return;
+        var box = null;
+        var done = false;
+        function say(text) {
+          if (done) return;
+          if (box) box.remove();
+          box = document.createElement('div');
+          box.setAttribute('role', 'alert');
+          box.style.cssText = 'position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px;background:#07080a;color:#f2f3f5;font:18px/1.5 system-ui,sans-serif;text-align:center';
+          var words = document.createElement('p');
+          words.textContent = text;
+          var again = document.createElement('button');
+          again.type = 'button';
+          again.textContent = 'Try again';
+          again.style.cssText = 'padding:14px 28px;border:0;background:#f2f3f5;color:#07080a;font:inherit;cursor:pointer';
+          again.onclick = function () { location.reload(); };
+          box.appendChild(words);
+          box.appendChild(again);
+          (document.body || document.documentElement).appendChild(box);
+        }
+        var slow = setTimeout(function () {
+          say('The game is still loading. You can wait, or try again.');
+        }, 20000);
+        window.addEventListener('error', function (event) {
+          var file = event.target;
+          if (file.tagName === 'SCRIPT' || (file.tagName === 'LINK' && file.rel === 'stylesheet')) {
+            clearTimeout(slow);
+            say('The game did not load. Check the connection, then try again.');
+          } else if (file === window) {
+            clearTimeout(slow);
+            say('The game could not start in this browser. It runs in a current Chrome, Edge, Firefox or Safari.');
+          }
+        }, true);
+        window.gameStarted = function () {
+          clearTimeout(slow);
+          if (box) box.remove();
+          done = true;
+        };
+      })();
+    </script>
+    <!-- game files -->
+    <link rel="preload" as="image" href="/ui/reel_poster.jpg?v=1227a" fetchpriority="high" />
+    <link rel="preload" as="font" type="font/woff2" href="/src/ui/fonts/open-sans-latin.woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <!-- Changing ends at a reversal (src/hud.js): a caption while the view glides to the other
+         cab (src/cameras.js). Under the HUD, so the doors panel stays in view. -->
+    <div id="change-ends" aria-hidden="true"><p></p></div>
+    <!-- The announcement being said, with Settings, Sound, Captions on (ui/captions.js). -->
+    <div id="caption" hidden><p></p></div>
+
+    <!-- In-game HUD (src/hud.js, laid out in src/hud.css) at the corners, with the middle of the view
+         clear. Top left: the next stop sign with the action line under it (what
+         to do next). Top right: the buttons and the line map under them. Bottom left: the doors over
+         speed, limit, power and brake and who drives. H steps it through Full,
+         Off (the buttons only) and None (nothing). What each item is, in words, is in src/ui/hudHelp.js. -->
+    <div id="hud" hidden data-level="full">
+      <!-- Top left, one under the other: the next stop, what to do now, and a warning if there is one. -->
+      <div id="top-left">
+        <section id="next" class="hud-panel hud-strip" aria-label="Next stop and timetable">
+          <strong id="next-name"></strong>
+          <!-- One row under the name: the distance and time to the stop. The row opens the timetable
+               under it: BART's times at the next stations, the time since the last stop and the clock. -->
+          <details id="timetable">
+            <summary><span class="sign-stop"><span id="next-label">Next stop</span><b id="next-distance"></b><b id="next-time"></b></span></summary>
+            <ol id="timetable-rows"></ol>
+            <p class="leg"><span id="leg-caption">Since the last stop</span><span id="leg"></span></p>
+            <p class="leg"><span>Time of day</span><span id="time-of-day"></span></p>
+          </details>
+        </section>
+
+        <!-- The action line: always what to do next, and under it what has just happened (ui/coach.js). -->
+        <div id="message" role="status">
+          <p id="action"></p>
+          <p id="just-now"></p>
+        </div>
+        <div id="notice" class="hud-panel" role="alert" hidden></div>
+      </div>
+
+      <canvas id="route-map" role="group" aria-label="Line map: the stations ahead"></canvas>
+      <!-- A second row under the bar, over the line map: the BART map button sits there while the line map shows, and goes
+           back into the bar when it does not (hud.js). -->
+      <div id="map-corner"></div>
+
+      <section id="track-ahead" class="hud-panel" aria-label="Track ahead in detail" hidden>
+        <header class="map-head">
+          <p class="map-title"><span class="caption">Track ahead</span></p>
+          <div class="map-zoom">
+            <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
+            <button type="button" data-zoom="auto" title="Back to automatic zoom">Auto</button>
+            <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+          </div>
+        </header>
+        <canvas></canvas>
+      </section>
+
+      <!-- Bottom left, one over the other on the cab's side wall, clear of the windscreen and the
+           cab's displays: the doors, then the instruments and who drives. -->
+      <div id="bottom-left">
+        <section id="doors-panel" class="hud-panel hud-strip" aria-label="Doors" data-doors="closed">
+          <p class="doors-head"><span class="caption">Doors</span><strong id="doors-state">Closed</strong></p>
+          <div class="doors-buttons">
+            <button id="doors-open" type="button" disabled>Open<kbd>O</kbd></button>
+            <button id="doors-close" type="button" disabled>Close<kbd>X</kbd></button>
+            <span id="dwell-bar" aria-hidden="true"></span>
+          </div>
+          <p id="doors-line"><span id="doors-side"></span><span id="doors-note"></span></p>
+        </section>
+
+        <!-- The instruments: speed, limit, and the throttle lever with what the train is doing beside
+             it, then who drives. The stop gauge joins them for the last stretch to the mark and while
+             the train stands at it. -->
+        <section id="cluster" class="hud-panel hud-strip" aria-label="Speed, limit and throttle">
+          <div id="stop-gauge" aria-label="Stopping mark">
+            <span class="caption">Stop</span>
+            <div id="gauge-scale"><span id="gauge-tolerance"></span><span id="gauge-stops"></span><span id="gauge-train"></span></div>
+            <p class="gauge-value"><strong id="gauge-readout"></strong> <span id="gauge-words"></span></p>
+          </div>
+          <div class="instruments">
+            <p id="speed-readout"><span id="speed-unit" class="caption">mph</span><b id="speed">0</b></p>
+            <p id="command"><span class="caption">Limit</span><b id="limit">0</b><span id="next-limit" class="detail"></span></p>
+            <div id="effort">
+              <div id="lever" aria-hidden="true"><span class="power"></span><span class="electric"></span><span class="friction"></span><i></i></div>
+              <div class="lever-words">
+                <b id="handle-text">Coast</b>
+                <span id="effort-text" class="detail">Stopped</span>
+              </div>
+            </div>
+          </div>
+          <div id="drive-mode" role="group" aria-label="Who drives"><button type="button" data-operation="manual">Manual</button><button type="button" data-operation="semi">Semi</button><button type="button" data-operation="auto">Auto</button><kbd>T</kbd></div>
+        </section>
+      </div>
+
+      <div id="marker" class="marker" hidden></div>
+      <div id="train-label" class="marker" hidden>Front of train</div>
+      <p id="fps" hidden></p>
+    </div>
+
+    <!-- Buttons that stay when the HUD is off (src/hud.js), each with its key. The view is picked from a dropdown,
+         the only one on the page; V still goes to the next view. The words before it say what E does
+         in that view. ui/networkMap.js adds the system map's button. The line map is turned on and off in Settings
+         or with B. -->
+    <nav id="hud-bar" aria-label="Maps, view, menu and help" hidden>
+      <span id="bar-spot" hidden><span id="bar-spot-name"></span><kbd>E</kbd></span>
+      <label id="bar-view-pick"><span class="word">View</span><select id="bar-view"><option value="cab">Cab</option><option value="outside">Outside</option><option value="passenger">Passenger</option><option value="trackside">Trackside</option></select><kbd>V</kbd></label>
+      <button id="bar-menu" type="button">Menu<kbd>Esc</kbd></button>
+      <button id="bar-help" type="button">Help<kbd>?</kbd></button>
+    </nav>
+    <p id="hud-off" hidden><span id="hud-off-what">HUD off.</span> <kbd>H</kbd> <span id="hud-off-next">hides the buttons too.</span></p>
+    <p id="ask-restart" role="status" hidden>Press <kbd>R</kbd> again to restart</p>
+
+    <!-- Everything around the drive (src/ui/menus.js). One screen shows at a time. -->
+    <!-- The game itself behind the main menu and the loading screen. menus.js gives it its picture. -->
+    <div id="backdrop" class="layer">
+      <video id="backdrop-film" muted loop playsinline aria-hidden="true"></video>
+      <p id="menu-hints" aria-hidden="true">
+        <span class="for-keys"><kbd class="outside">←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd class="outside">→</kbd> Move</span>
+        <span class="for-keys inside"><kbd>←</kbd><kbd>→</kbd> Change</span>
+        <span class="for-keys"><kbd>Enter</kbd> Select</span>
+        <span class="for-keys inside"><kbd>Esc</kbd> Back</span>
+        <span class="for-pad"><kbd>D-pad</kbd> Move<span class="inside"> and change</span></span>
+        <span class="for-pad"><kbd>A</kbd> Select</span>
+        <span class="for-pad inside"><kbd>B</kbd> Back</span>
+      </p>
+    </div>
+    <div id="menu-veil" class="layer"></div>
+
+    <!-- The main menu, full screen over the game. Each
+         trip to drive is at the left, and the rest at the right. The pointer, the keys and a gamepad share one selection. -->
+    <section id="title" class="screen" hidden>
+      <div class="maker-corner">
+        <a class="maker" href="https://eddyzow.net" target="_blank" rel="noopener">An <strong>@eddyzow</strong> project</a>
+        <p class="maker-note">An independent, non-commercial fan project. Not affiliated with, endorsed by, or connected to BART. All BART trademarks remain the property of San Francisco Bay Area Rapid Transit District.</p>
+      </div>
+      <h1 class="brand"><span class="brand-bart">bart</span>sim<small>Drive a BART train across the San Francisco Bay Area</small></h1>
+      <nav class="home-menu" aria-label="Main menu">
+        <div class="home-drive">
+          <button type="button" data-open="play" autofocus><strong>Play</strong><span>Choose a station on the map</span></button>
+          <button id="last-trip-button" type="button" hidden><strong>Drive again</strong><span><span class="line-bullet"></span><span id="last-trip-name"></span></span></button>
+        </div>
+        <div class="home-more">
+          <button type="button" data-open="settings">Settings</button>
+          <button type="button" data-open="controls">Controls</button>
+          <button type="button" data-open="credits">Credits</button>
+          <a href="https://github.com/eddyzow/bartsim" target="_blank" rel="noopener">Source code</a>
+        </div>
+      </nav>
+      <p class="home-note">Map data © OpenStreetMap contributors. <a href="about/">About the game</a></p>
+    </section>
+
+    <!-- The first visit's questions, one step each after Drive: the graphics quality, then who drives (src/ui/qualityScreen.js, operationScreen.js). -->
+    <section id="quality" class="screen" aria-labelledby="quality-question" hidden></section>
+
+    <!-- Play: the map, and one question after another beside it (src/ui/tripPicker.js). -->
+    <section id="play" class="screen" aria-label="Play" hidden>
+      <!-- BART's lines as its own map draws them (src/ui/playMap.js). Everything on it can be done in the panel, so a screen reader passes it over. -->
+      <div id="play-map" aria-hidden="true"><canvas></canvas></div>
+      <!-- Where the map would be, when it did not load: the line's stations to pick from. The keys and Last trip work too. -->
+      <div id="play-map-failed" class="play-map-failed" hidden>
+        <p role="alert">The map did not load. Choose a station from the list.</p>
+        <ol id="play-map-list" class="play-map-list" aria-label="Red Line stations"></ol>
+        <button id="play-map-retry" type="button">Reload map</button>
+      </div>
+      <!-- The key to the map, along its foot. The other lines cannot be picked until they are built. -->
+      <div id="trip-lines" class="trip-lines">
+        <span class="on"><i style="background: var(--line-red)"></i>Red</span>
+        <span><i style="background: var(--line-yellow)"></i>Yellow</span>
+        <span><i style="background: var(--line-orange)"></i>Orange</span>
+        <span><i style="background: var(--line-green)"></i>Green</span>
+        <span><i style="background: var(--line-blue)"></i>Blue</span>
+      </div>
+      <p id="play-note" class="play-note">The Red Line is currently playable. Remaining stations are under development.</p>
+      <!-- The panel: one question at a time (ui/tripPicker.js), with the station or trip it is about. -->
+      <section id="trip" class="trip" aria-label="Trip" data-state="loading" data-asks="start">
+        <div class="trip-top">
+          <button class="play-back" type="button" data-back><span aria-hidden="true">&lsaquo;</span>Back<kbd class="for-keys" aria-hidden="true">Esc</kbd><kbd class="for-pad" aria-hidden="true">B</kbd></button>
+          <ol class="trip-steps" aria-label="Steps">
+            <li data-step="start">Start station</li>
+            <li data-step="way">Direction</li>
+            <li id="trip-step-train" data-step="train" hidden>Train</li>
+            <li data-step="time">Departure time</li>
+          </ol>
+        </div>
+        <h2 id="trip-question" tabindex="-1">Start station</h2>
+        <div id="trip-card" class="trip-card">
+          <div id="trip-picture" class="trip-picture"></div>
+          <div class="trip-station">
+            <div id="trip-from" role="slider" tabindex="0" aria-labelledby="trip-question" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" autofocus></div>
+            <p id="trip-street"></p>
+          </div>
+        </div>
+        <div class="trip-step" data-step="start" role="group" aria-labelledby="trip-question">
+          <dl id="trip-about" class="trip-about" hidden>
+            <dt>Lines</dt><dd id="trip-about-lines"></dd>
+            <dt class="trip-platform">Platform</dt><dd id="trip-about-platform" class="trip-platform"></dd>
+            <dt>Opened</dt><dd id="trip-about-opened"></dd>
+          </dl>
+          <div id="trip-ends" class="trip-ends" hidden>
+            <p class="trip-label">Ends of the line from here</p>
+            <dl id="trip-ends-list" class="trip-sum"></dl>
+          </div>
+          <p id="trip-hint" class="trip-hint"><span class="by-mouse">Point at a station on the map, or move along the line with the arrow keys.</span><span class="by-keys">Move along the line with the arrow keys, then press Enter.</span><span class="by-touch">Tap a Red Line station. Drag to move the map.</span><span class="by-pad">Move along the line with the d-pad.</span><span class="no-map">Choose a station from the list, or move along the line with the arrow keys.</span></p>
+          <p id="trip-next" class="trip-hint"><span class="by-mouse">Click the station on the map to start there.</span><span class="by-keys">Press Enter to start here.</span><span class="by-pad">Press A to start here.</span></p>
+          <button id="trip-take" class="trip-take" type="button" hidden>Start here</button>
+          <div class="trip-grow"></div>
+          <div id="trip-again-box" class="trip-again-box" hidden>
+            <p class="trip-label" id="trip-again-label">Use previous trip</p>
+            <button id="trip-again" class="trip-way" type="button" aria-describedby="trip-again-label"><strong id="trip-again-name"></strong><span id="trip-again-way"></span></button>
+          </div>
+        </div>
+        <!-- The ways and how to pick one at the panel's foot, where Last trip and Drive sit on the other steps. -->
+        <div class="trip-step" data-step="way" role="group" aria-labelledby="trip-question" inert>
+          <div class="trip-grow"></div>
+          <p class="trip-hint">Your trip ends at the last station.</p>
+          <p class="trip-hint way-hint"><span class="by-mouse">Click an end of the line on the map, or pick a way with the up and down keys.</span><span class="by-pad">Pick a way with up and down.</span><span class="no-map">Pick a way with the up and down keys.</span></p>
+          <div id="trip-ways" class="trip-ways" role="group" aria-labelledby="trip-question"></div>
+        </div>
+        <!-- The trains to drive: a click selects one, Continue goes on with it (ui/menus.js addTrainsToPlay). -->
+        <div class="trip-step" data-step="train" role="group" aria-labelledby="trip-question" inert>
+          <div id="trip-trains" class="trip-trains" role="radiogroup" aria-labelledby="trip-question"></div>
+          <div class="trip-grow"></div>
+          <button id="trip-train-next" class="drive" type="button">Continue<kbd class="for-keys" aria-hidden="true">Enter</kbd><kbd class="for-pad" aria-hidden="true">A</kbd></button>
+        </div>
+        <div class="trip-step" data-step="time" role="group" aria-labelledby="trip-question" inert>
+          <dl class="trip-sum">
+            <dt>Direction</dt><dd id="trip-time-way"></dd>
+            <dt>Departure in the game</dt><dd id="trip-departure"></dd>
+            <dt>Trip</dt><dd id="trip-facts"></dd>
+          </dl>
+          <div class="trip-grow"></div>
+          <div class="trip-when">
+            <p class="trip-label" id="trip-times-label">Preferred time</p>
+            <div id="trip-times" class="trip-times" role="radiogroup" aria-labelledby="trip-times-label" aria-describedby="trip-waiting"></div>
+            <output id="trip-waiting"></output>
+          </div>
+          <div class="trip-picks">
+            <p class="trip-label" id="trip-cars-label">Cars</p>
+            <div id="trip-cars" class="trip-pick trip-cars" role="radiogroup" aria-labelledby="trip-cars-label"></div>
+          </div>
+          <div class="trip-picks">
+            <p class="trip-label" id="trip-weather-label">Weather</p>
+            <div id="trip-weather" class="trip-pick trip-weather" role="radiogroup" aria-labelledby="trip-weather-label" aria-describedby="trip-weather-hint"></div>
+            <p class="weather-hint" id="trip-weather-hint"></p>
+          </div>
+          <button id="drive-button" class="drive" type="button">Drive<kbd class="for-keys" aria-hidden="true">Enter</kbd><kbd class="for-pad" aria-hidden="true">A</kbd></button>
+        </div>
+        <div class="trip-failed">
+          <p id="trip-failed-text" role="alert">The stations did not load. Check the connection.</p>
+          <button id="trip-retry" type="button">Try again</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- One bar for everything that loads, over the film (src/ui/loading.js). -->
+    <section id="loading" class="screen" hidden>
+      <div class="loading-band">
+        <div class="loading-heading">
+          <span id="loading-line" class="caption">Yellow Line</span>
+          <h2><span id="loading-route">Balboa Park</span> <span id="loading-toward">toward Antioch</span></h2>
+        </div>
+        <p id="loading-fact" class="loading-fact"></p>
+        <p id="loading-said" class="said" role="status"></p>
+        <div class="loading-progress">
+          <p><span id="loading-now">Loading</span><span id="loading-percent">0%</span></p>
+          <!-- The bar is the trip's strip map (ui/loadingStrip.js). -->
+          <div id="loading-overall" class="strip" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+            <span class="strip-line"></span>
+            <span id="loading-stations"></span>
+            <span class="strip-train"></span>
+          </div>
+          <p id="loading-slow" hidden><span>Loading is taking longer than usual. You can wait or reload the page.</span><button type="button" data-reload>Reload page</button><button type="button" data-choose>Choose another trip</button></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pause" class="screen" aria-labelledby="pause-heading" hidden>
+      <div class="sign">
+        <h2 id="pause-heading">Paused</h2>
+        <p class="pause-where"><span class="line-bullet"></span><span id="pause-line"></span><span id="pause-next"></span></p>
+        <button id="resume-button" class="primary" type="button" autofocus>Resume</button>
+        <nav class="menu-list" aria-label="Menu">
+          <button id="restart-button" type="button">Restart the trip</button>
+          <button type="button" data-open="settings">Settings</button>
+          <button type="button" data-open="controls">Controls</button>
+          <button type="button" data-open="credits">Credits</button>
+          <button id="quit-button" type="button">Main menu</button>
+        </nav>
+      </div>
+    </section>
+
+    <section id="settings" class="screen" aria-labelledby="settings-heading" hidden>
+      <div class="sign wide scroll">
+        <header class="sign-top">
+          <button class="play-back" type="button" data-back><span aria-hidden="true">&lsaquo;</span>Back<kbd class="for-keys" aria-hidden="true">Esc</kbd><kbd class="for-pad" aria-hidden="true">B</kbd></button>
+          <h2 id="settings-heading">Settings</h2>
+        </header>
+        <!-- One group at a time, shown by pauseAndSettings.css. As a choice of one it is a single stop for the keys, changed with left and right. -->
+        <div class="segmented settings-tabs" role="radiogroup" aria-label="Group of settings">
+          <label><input type="radio" name="settingsTab" value="driving" autofocus checked />Driving</label>
+          <label><input type="radio" name="settingsTab" value="world" autofocus />World</label>
+          <label><input type="radio" name="settingsTab" value="sound" autofocus />Sound</label>
+          <label><input type="radio" name="settingsTab" value="look" autofocus />Look</label>
+          <label><input type="radio" name="settingsTab" value="performance" autofocus />Performance</label>
+          <label data-analytics hidden><input type="radio" name="settingsTab" value="privacy" autofocus />Privacy</label>
+        </div>
+        <div class="settings-grid">
+          <fieldset data-tab="driving">
+            <legend>Driving</legend>
+            <label class="check"><input type="checkbox" data-setting="limits" /> Penalty brake over the speed limit</label>
+            <label class="check"><input type="checkbox" data-setting="handleTravel" /> Handle takes a moment to pass each notch</label>
+            <label class="check"><input type="checkbox" data-setting="trackLabels" /> Track labels</label>
+            <label class="check"><input type="checkbox" data-setting="trackAheadPanel" /> Detailed track ahead near stations</label>
+            <div class="setting" role="radiogroup" aria-labelledby="operation-caption">
+              <span id="operation-caption">Who drives at the start</span>
+              <div class="segmented">
+                <label><input type="radio" name="operation" value="manual" data-setting="operation" />Manual</label>
+                <label><input type="radio" name="operation" value="semi" data-setting="operation" />Semi</label>
+                <label><input type="radio" name="operation" value="auto" data-setting="operation" />Auto</label>
+              </div>
+            </div>
+            <div class="setting" role="radiogroup" aria-labelledby="units-caption">
+              <span id="units-caption">Units</span>
+              <div class="segmented">
+                <label><input type="radio" name="units" value="imperial" data-setting="units" />mph and feet</label>
+                <label><input type="radio" name="units" value="metric" data-setting="units" />km/h and meters</label>
+              </div>
+            </div>
+            <div class="setting" role="radiogroup" aria-labelledby="touch-caption">
+              <span id="touch-caption">Touch controls</span>
+              <div class="segmented">
+                <label><input type="radio" name="touchControls" value="auto" data-setting="touchControls" />Auto</label>
+                <label><input type="radio" name="touchControls" value="on" data-setting="touchControls" />Always</label>
+                <label><input type="radio" name="touchControls" value="off" data-setting="touchControls" />Off</label>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset data-tab="world">
+            <legend>World</legend>
+            <!-- A stepper over a hidden radio group (menus.js): the arrows pick the time before or after. -->
+            <div class="setting stepper" role="group" aria-labelledby="time-caption">
+              <span id="time-caption">Time of day (weekday timetable)</span>
+              <div class="stepper-row">
+                <button class="step" type="button" data-step="-1" aria-label="Earlier">&lsaquo;</button>
+                <output aria-live="polite"></output>
+                <button class="step" type="button" data-step="1" aria-label="Later">&rsaquo;</button>
+              </div>
+              <div hidden>
+                <input type="radio" name="serviceTime" value="05:30" data-setting="serviceTime" data-label="5:30 am (first trains)" />
+                <input type="radio" name="serviceTime" value="07:30" data-setting="serviceTime" data-label="7:30 am (morning peak)" />
+                <input type="radio" name="serviceTime" value="10:00" data-setting="serviceTime" data-label="10:00 am" />
+                <input type="radio" name="serviceTime" value="12:30" data-setting="serviceTime" data-label="12:30 pm" />
+                <input type="radio" name="serviceTime" value="15:00" data-setting="serviceTime" data-label="3:00 pm" />
+                <input type="radio" name="serviceTime" value="17:30" data-setting="serviceTime" data-label="5:30 pm (evening peak)" />
+                <input type="radio" name="serviceTime" value="20:30" data-setting="serviceTime" data-label="8:30 pm" />
+                <input type="radio" name="serviceTime" value="23:00" data-setting="serviceTime" data-label="11:00 pm" />
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" data-setting="otherTrains" /> Trains on the other track</label>
+            <label class="check"><input type="checkbox" data-setting="people" /> People on the platforms</label>
+          </fieldset>
+          <fieldset data-tab="sound">
+            <legend>Sound</legend>
+            <div class="row">
+              <span>Sound <span id="sound-status"></span></span>
+              <button id="mute-button" type="button" title="Key: M">Mute</button>
+            </div>
+            <label>Volume <output></output><input id="volume" type="range" min="0" max="1" step="0.05" data-setting="volume" data-format="percent" /></label>
+            <label class="check"><input type="checkbox" data-setting="captions" /> Captions for announcements</label>
+          </fieldset>
+          <fieldset data-tab="look">
+            <legend>Look</legend>
+            <label class="check"><input type="checkbox" data-setting="grade" /> Film color grade</label>
+            <label>Grade strength <output></output><input type="range" min="0" max="1" step="0.05" data-setting="gradeStrength" data-format="percent" /></label>
+            <label>Field of view <output></output><input type="range" min="40" max="110" step="1" data-setting="fovDeg" data-format="degrees" /></label>
+            <label>Cab shake <output></output><input type="range" min="0" max="1.5" step="0.05" data-setting="cabMotion" data-format="percent" /></label>
+            <label class="check"><input type="checkbox" data-setting="openingMove" /> Opening camera move</label>
+            <label class="check"><input type="checkbox" data-setting="uiMotion" /> Interface animation</label>
+            <div class="setting" role="radiogroup" aria-labelledby="hud-level-caption">
+              <span id="hud-level-caption">HUD</span>
+              <div class="segmented">
+                <label><input type="radio" name="hudLevel" value="full" data-setting="hudLevel" />Full</label>
+                <label><input type="radio" name="hudLevel" value="off" data-setting="hudLevel" />Off</label>
+                <label><input type="radio" name="hudLevel" value="none" data-setting="hudLevel" />None</label>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" data-setting="showLineMap" /> Line map (key B)</label>
+            <label>HUD size <output></output><input type="range" min="0.75" max="1.5" step="0.05" data-setting="hudScale" data-format="times" /></label>
+          </fieldset>
+          <fieldset data-tab="performance">
+            <legend>Performance</legend>
+            <div class="setting" role="radiogroup" aria-labelledby="quality-caption">
+              <span id="quality-caption">Graphics quality</span>
+              <div class="segmented">
+                <label><input type="radio" name="renderQuality" value="auto" data-setting="renderQuality" />Auto</label>
+                <label><input type="radio" name="renderQuality" value="performance" data-setting="renderQuality" />Light</label>
+                <label><input type="radio" name="renderQuality" value="balanced" data-setting="renderQuality" />Balanced</label>
+                <label><input type="radio" name="renderQuality" value="high" data-setting="renderQuality" />High</label>
+                <label><input type="radio" name="renderQuality" value="best" data-setting="renderQuality" />Best</label>
+              </div>
+            </div>
+            <div class="setting" role="radiogroup" aria-labelledby="frame-rate-caption">
+              <span id="frame-rate-caption">Frame rate</span>
+              <div class="segmented">
+                <label><input type="radio" name="frameRate" value="steady" data-setting="frameRate" />Steady 60</label>
+                <label><input type="radio" name="frameRate" value="screen" data-setting="frameRate" />Screen's own</label>
+              </div>
+            </div>
+            <label>Render scale <output></output><input type="range" min="0.5" max="1" step="0.05" data-setting="renderScale" data-format="percent" /></label>
+            <label>Draw distance <output></output><input type="range" min="250" max="600" step="25" data-setting="drawDistanceM" data-format="distance" /></label>
+            <label class="check"><input type="checkbox" data-setting="bloom" /> Glow round lights</label>
+            <label class="check"><input type="checkbox" data-setting="vignette" /> Darker corners</label>
+            <label class="check"><input type="checkbox" data-setting="dither" /> Smoother dark gradients</label>
+            <label class="check"><input type="checkbox" data-setting="showFps" /> Frame rate counter</label>
+            <p class="note">Auto changes the quality to keep the picture smooth. The other levels stay as you set them. Surface sharpness, road wear and reflection detail change at the next trip. Steady 60 runs cooler and quieter on a 120 Hz screen.</p>
+          </fieldset>
+          <!-- Shown with its tab only where visits are counted at all (src/analytics.js). -->
+          <fieldset data-tab="privacy">
+            <legend>Privacy</legend>
+            <label class="check"><input type="checkbox" data-setting="analytics" /> Count my visits</label>
+            <p class="note">The counts show which trips people drive and where the game fails. <a href="privacy/" target="_blank" rel="noopener">What is counted</a></p>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    <section id="controls" class="screen" aria-labelledby="controls-heading" hidden>
+      <div class="sign wide scroll">
+        <header class="sign-top">
+          <button class="play-back" type="button" data-back><span aria-hidden="true">&lsaquo;</span>Back<kbd class="for-keys" aria-hidden="true">Esc</kbd><kbd class="for-pad" aria-hidden="true">B</kbd></button>
+          <h2 id="controls-heading">Controls</h2>
+        </header>
+        <p class="touch-only">
+          Drag the lever on the right edge up for power and down to brake. The red line below Brake 5 is the gate to the emergency brake.
+          Drag the view to look around. Doors, maps, views and Drive have their own buttons.
+        </p>
+        <div id="keyboard" class="keys-only" aria-hidden="true"></div>
+        <table id="controls-table">
+          <thead><tr><th scope="col">Action</th><th scope="col">Keyboard and mouse</th><th scope="col">Gamepad</th></tr></thead>
+        </table>
+        <p id="gamepad-status" class="note">Connect a gamepad and press any button to use it.</p>
+      </div>
+    </section>
+
+    <!-- The controls at a glance, on ? or the Help button: the controls a driver needs, in four groups by what
+         they do, each with its keys and gamepad buttons (ui/controlsScreen.js, from input.js BINDINGS). The train is held
+         meanwhile (menus.js legend), and Esc or ? goes back to it. -->
+    <section id="legend" class="screen" hidden aria-labelledby="legend-heading">
+      <div class="sign help-sheet">
+        <h2 id="legend-heading">Controls</h2>
+        <div id="legend-groups" class="help-groups"></div>
+        <ul class="legend-list touch-only">
+          <li><span class="keys">The lever</span>Up for power, down to brake</li>
+          <li><span class="keys">Drag the view</span>Look around</li>
+        </ul>
+        <footer class="button-row">
+          <button type="button" class="primary" data-back autofocus>Back to the train</button>
+          <button type="button" data-open="controls">All controls</button>
+        </footer>
+      </div>
+    </section>
+
+    <section id="credits" class="screen" aria-labelledby="credits-heading" hidden>
+      <div class="sign wide scroll">
+        <header class="sign-top">
+          <button class="play-back" type="button" data-back><span aria-hidden="true">&lsaquo;</span>Back<kbd class="for-keys" aria-hidden="true">Esc</kbd><kbd class="for-pad" aria-hidden="true">B</kbd></button>
+          <h2 id="credits-heading">Credits</h2>
+        </header>
+        <p class="credits-maker">An <a href="https://eddyzow.net" target="_blank" rel="noopener">@eddyzow</a> project.</p>
+        <p class="credits-maker"><span class="brand-name"><span class="brand-bart">bart</span>sim</span> is an independent, non-commercial student tribute project created for Bay Area transit fans. It is not affiliated with, sponsored by, or endorsed by the San Francisco Bay Area Rapid Transit District (BART).</p>
+        <p>All BART names and train designs are trademarks or property of BART and are depicted solely for realistic simulation using publicly available schedules, elevation maps, and reference footage.</p>
+        <p>All films and photos were viewed and used as reference only, and none were copied directly into the game.</p>
+        <!-- Filled from sim/credits.json by ui/credits.js; this short list shows if that file cannot load. -->
+        <div id="credits-list">
+        <ul>
+          <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> by OpenStreetMap contributors</li>
+          <li><a href="https://www.bart.gov/schedules/developers" target="_blank" rel="noopener">BART GTFS</a> by San Francisco Bay Area Rapid Transit District</li>
+          <li><a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS 3D Elevation Program</a> by U.S. Geological Survey</li>
+          <li><a href="https://www.bart.gov/news/articles/2025/news20250902" target="_blank" rel="noopener">BART Cab Cam (2025)</a> by San Francisco Bay Area Rapid Transit District</li>
+          <li><a href="https://www.youtube.com/watch?v=_KcUBW6fdNo" target="_blank" rel="noopener">BART: Exclusive Tour of the Fleet of the Future (2016)</a> by Bay Area Transit News</li>
+          <li><a href="https://www.youtube.com/watch?v=3-Jrp6it9Ss" target="_blank" rel="noopener">Tunnel Vision: An Unauthorized BART Ride</a> by Vincent Woo</li>
+          <li><a href="https://github.com/googlefonts/opensans" target="_blank" rel="noopener">Open Sans</a> by Steve Matteson and the Open Sans Project Authors</li>
+        </ul>
+        </div>
+        <p>
+          Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.
+        </p>
+        <p>© 2026 eddyzow. This covers the original work in the game only. The works credited here, the map data and BART's names and designs belong to their owners.</p>
+        <p><a href="licences.txt" target="_blank" rel="noopener">Licenses and notices</a><span data-analytics hidden> · <a href="privacy/" target="_blank" rel="noopener">Privacy</a></span></p>
+      </div>
+    </section>
+
+    <section id="results" class="screen" aria-labelledby="results-label" hidden>
+      <div class="sign wide scroll">
+        <span id="results-label" class="caption">Trip over</span>
+        <div class="results-head">
+          <strong id="results-trip"></strong>
+          <span id="results-driver"></span>
+        </div>
+        <!-- The run in a few figures (ui/results.js runFigures). -->
+        <dl id="results-figures"></dl>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Station</th>
+              <th scope="col">Arrived</th>
+              <th scope="col">Stopped</th>
+            </tr>
+          </thead>
+          <tbody id="results-rows"></tbody>
+        </table>
+        <p class="note">Times count from when the doors closed at the first station.</p>
+        <nav class="sign-foot button-row results-buttons">
+          <button id="again-button" class="primary" type="button" autofocus>Drive again</button>
+          <button id="results-title-button" type="button">Main menu</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Black over everything, faded in and out between the big changes (src/ui/transitions.js).
+         The page opens on black and fades in once its first screen is ready. -->
+    <div id="curtain" class="on" aria-hidden="true"></div>
+    <div id="fatal" role="alert" hidden></div>
+
+    <!-- What a phone or a tablet shows in place of the game: a short film, the link to
+         send to a computer, and pictures of the game below. Its look is in the head. The film is named
+         only in the script and the pictures only as data-src, so a computer never fetches them. -->
+    <main id="phone">
+      <section class="hero">
+        <div class="film">
+          <video id="phone-film" muted loop playsinline autoplay aria-hidden="true"></video>
+          <noscript><img src="/ui/phone/film.jpg" alt="" /></noscript>
+        </div>
+        <h1><span class="brand-bart">bart</span>sim<small>BART Simulator: drive a BART train across the San Francisco Bay Area</small></h1>
+        <div class="send">
+          <h2 id="phone-heading">Play on a computer</h2>
+          <div class="buttons">
+            <button class="button" type="button" data-share hidden>Send myself the link</button>
+            <button class="button" type="button" data-copy hidden>Copy link</button>
+          </div>
+          <p class="address">bartsimulator.com</p>
+          <p class="note">An independent, non-commercial fan project. Not affiliated with, endorsed by, or connected to BART. All BART trademarks remain the property of San Francisco Bay Area Rapid Transit District.</p>
+        </div>
+      </section>
+      <section class="part">
+        <div class="words"><h2>Drive from the cab</h2><p>Drive the train and work the doors yourself, or let it do both and watch the ride.</p></div>
+        <img class="wide" data-src="ui/phone/cab.webp" width="1080" height="1350" alt="The driver's cab at speed, with open track ahead" />
+      </section>
+      <section class="part all">
+        <div class="words"><h2>24 stations</h2><p>Every stop on the Red Line from Richmond to Millbrae.</p></div>
+        <ol class="stations">
+          <li><img data-src="ui/stations/R60.avif" width="1280" height="720" alt="" />Richmond</li>
+          <li><img data-src="ui/stations/R50.avif" width="1280" height="720" alt="" />El Cerrito del Norte</li>
+          <li><img data-src="ui/stations/R40.avif" width="1280" height="720" alt="" />El Cerrito Plaza</li>
+          <li><img data-src="ui/stations/R30.avif" width="1280" height="720" alt="" />North Berkeley</li>
+          <li><img data-src="ui/stations/R20.avif" width="1280" height="720" alt="" />Downtown Berkeley</li>
+          <li><img data-src="ui/stations/R10.avif" width="1280" height="720" alt="" />Ashby</li>
+          <li><img data-src="ui/stations/K30.avif" width="1280" height="720" alt="" />MacArthur</li>
+          <li><img data-src="ui/stations/K20.avif" width="1280" height="720" alt="" />19th St/Oakland</li>
+          <li><img data-src="ui/stations/K10.avif" width="1280" height="720" alt="" />12th St/Oakland City Center</li>
+          <li><img data-src="ui/stations/M10.avif" width="1280" height="720" alt="" />West Oakland</li>
+          <li><img data-src="ui/stations/M16.avif" width="1280" height="720" alt="" />Embarcadero</li>
+          <li><img data-src="ui/stations/M20.avif" width="1280" height="720" alt="" />Montgomery St</li>
+          <li><img data-src="ui/stations/M30.avif" width="1280" height="720" alt="" />Powell St</li>
+          <li><img data-src="ui/stations/M40.avif" width="1280" height="720" alt="" />Civic Center/UN Plaza</li>
+          <li><img data-src="ui/stations/M50.avif" width="1280" height="720" alt="" />16th St Mission</li>
+          <li><img data-src="ui/stations/M60.avif" width="1280" height="720" alt="" />24th St Mission</li>
+          <li><img data-src="ui/stations/M70.avif" width="1280" height="720" alt="" />Glen Park</li>
+          <li><img data-src="ui/stations/M80.avif" width="1280" height="720" alt="" />Balboa Park</li>
+          <li><img data-src="ui/stations/M90.avif" width="1280" height="720" alt="" />Daly City</li>
+          <li><img data-src="ui/stations/W10.avif" width="1280" height="720" alt="" />Colma</li>
+          <li><img data-src="ui/stations/W20.avif" width="1280" height="720" alt="" />South San Francisco</li>
+          <li><img data-src="ui/stations/W30.avif" width="1280" height="720" alt="" />San Bruno</li>
+          <li><img data-src="ui/stations/Y10.avif" width="1280" height="720" alt="" />SFO Airport</li>
+          <li><img data-src="ui/stations/W40.avif" width="1280" height="720" alt="" />Millbrae</li>
+        </ol>
+      </section>
+      <section class="part all">
+        <div class="words"><h2>Two trains</h2></div>
+        <div class="trains">
+          <figure><img data-src="ui/trains/fotf.jpg" width="960" height="489" alt="" /><figcaption>Fleet of the Future</figcaption></figure>
+          <figure><img data-src="ui/trains/legacy.jpg" width="960" height="489" alt="" /><figcaption>Legacy train</figcaption></figure>
+        </div>
+      </section>
+      <section class="part">
+        <div class="words"><h2>Start anywhere on the line</h2><p>Pick a station on the map, then a direction. Your trip ends at the last station.</p></div>
+        <img class="wide" data-src="ui/phone/map.webp" width="1080" height="1350" alt="The game's map, with the Red Line and its stations lit" />
+      </section>
+      <section class="part need">
+        <h2>What you need</h2>
+        <p>bartsim is a free train simulator. You drive the Red Line between Richmond and Millbrae, with track, signals and stations modeled on the real BART. It runs in the browser.</p>
+        <ul class="needs">
+          <li>A laptop or desktop computer</li>
+          <li>A current Chrome, Edge, Firefox or Safari</li>
+          <li>A keyboard or a gamepad</li>
+        </ul>
+        <div class="buttons">
+          <button class="button" type="button" data-share hidden>Send myself the link</button>
+          <button class="button" type="button" data-copy hidden>Copy link</button>
+        </div>
+      </section>
+      <footer class="foot">
+        <a class="maker" href="https://eddyzow.net" target="_blank" rel="noopener">An @eddyzow project</a>
+        <p><a href="about/">About the game</a></p>
+        <details>
+          <summary>Credits</summary>
+          <p>All films and photos were viewed and used as reference only, and none were copied directly into the game.</p>
+          <ul>
+            <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> by OpenStreetMap contributors</li>
+            <li><a href="https://www.bart.gov/schedules/developers" target="_blank" rel="noopener">BART GTFS</a> by San Francisco Bay Area Rapid Transit District</li>
+            <li><a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS 3D Elevation Program</a> by U.S. Geological Survey</li>
+            <li><a href="https://www.bart.gov/news/articles/2025/news20250902" target="_blank" rel="noopener">BART Cab Cam (2025)</a> by San Francisco Bay Area Rapid Transit District</li>
+            <li><a href="https://www.youtube.com/watch?v=_KcUBW6fdNo" target="_blank" rel="noopener">BART: Exclusive Tour of the Fleet of the Future (2016)</a> by Bay Area Transit News</li>
+            <li><a href="https://www.youtube.com/watch?v=3-Jrp6it9Ss" target="_blank" rel="noopener">Tunnel Vision: An Unauthorized BART Ride</a> by Vincent Woo</li>
+            <li><a href="https://github.com/googlefonts/opensans" target="_blank" rel="noopener">Open Sans</a> by Steve Matteson and the Open Sans Project Authors</li>
+          </ul>
+          <p>bartsim is an independent, non-commercial student tribute project created for Bay Area transit fans. It is not affiliated with, sponsored by, or endorsed by the San Francisco Bay Area Rapid Transit District (BART). All BART names and train designs are trademarks or property of BART and are depicted solely for realistic simulation using publicly available schedules, elevation maps, and reference footage. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+          <p>© 2026 eddyzow. This covers the original work in the game only. The works credited here, the map data and BART's names and designs belong to their owners.</p>
+          <p>The full list is in the game's Credits on a computer. <a href="licences.txt" target="_blank" rel="noopener">Licenses and notices</a><span data-analytics hidden> · <a href="privacy/">Privacy</a></span></p>
+        </details>
+      </footer>
+      <script>
+        (function () {
+          if (!document.documentElement.classList.contains('phone')) return;
+          var page = document.getElementById('phone');
+          var url = location.origin + location.pathname;
+          var address = page.querySelector('.address');
+          address.textContent = url.replace(/^https?:\/\/|\/$/g, '');
+          // A short film made for phones, 1 to 2 MB. People who prefer less motion or save data keep the still picture,
+          // and the film is never fetched. The paths are from the page, so they also work where the site lives in a folder.
+          var film = document.getElementById('phone-film');
+          film.poster = 'ui/phone/film.jpg?v=1227a';
+          var still = matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(navigator.connection && navigator.connection.saveData);
+          if (!still) {
+            // iPhones and most Android phones play the smaller kind (HEVC); the rest get H.264
+            var small = film.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"') !== '';
+            film.src = 'ui/phone/film' + (small ? '' : '_h264') + '.mp4?v=1227a'; // autoplay may be refused, in Low Power Mode for one: the still stays then
+          }
+          // The pictures further down come as they are about to be seen.
+          var pictures = page.querySelectorAll('img[data-src]');
+          var seen = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              entry.target.src = entry.target.dataset.src;
+              seen.unobserve(entry.target);
+            });
+          }, { rootMargin: '400px' });
+          pictures.forEach(function (picture) { seen.observe(picture); });
+          // Turning the phone keeps the part that was on the screen. Safari keeps the distance scrolled, which is another part.
+          var parts = page.querySelectorAll('section, footer');
+          var shown = null;
+          var width = innerWidth;
+          var turning = 0;
+          addEventListener('scroll', function () {
+            if (turning || innerWidth !== width) return;
+            parts.forEach(function (part) { if (part.getBoundingClientRect().top <= innerHeight / 2) shown = part; });
+          }, { passive: true });
+          addEventListener('resize', function () {
+            if (innerWidth === width && !turning) return; // only the browser's bars came or went
+            width = innerWidth;
+            clearTimeout(turning); // a turn can come as several resizes: wait for the last
+            turning = setTimeout(function () {
+              turning = 0;
+              if (shown) shown.scrollIntoView();
+            }, 150);
+          });
+          page.querySelectorAll('[data-share]').forEach(function (share) {
+            if (!navigator.share) return;
+            share.hidden = false;
+            share.onclick = function () {
+              navigator.share({ title: 'bartsim', url: url }).catch(function () {}); // closing the share sheet is no error
+            };
+          });
+          page.querySelectorAll('[data-copy]').forEach(function (copy) {
+            if (!navigator.clipboard) return;
+            copy.hidden = false;
+            copy.onclick = function () {
+              navigator.clipboard.writeText(url).then(
+                function () { copy.textContent = 'Link copied'; },
+                function () { copy.textContent = 'Could not copy the link'; }
+              );
+            };
+          });
+        })();
+      </script>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+    <!-- A phone's visit is counted too, where visits are (src/analytics.js). -->
+    <script>
+      if (document.documentElement.classList.contains('phone')) {
+        var counts = '%BASE%src/analytics.js'; // named here so that Vite leaves the file as it is
+        addEventListener('load', function () {
+          import(counts).then(function (analytics) { analytics.countVisit(); }, function () {});
+        });
+      }
+    </script>
+  </body>
+</html>

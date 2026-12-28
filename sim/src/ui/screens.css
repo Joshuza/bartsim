@@ -1,0 +1,258 @@
+/* What all screens share: how they lie over the game, fade in and out, and the keys along the foot.
+   Each screen's own layout is in a file of its own. Loaded by style.css. */
+
+/* --- Screens -------------------------------------------------------------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the window, so a wide table scrolls inside its sign */
+  place-items: center;
+  /* Clear of a phone's notch and rounded corners (index.html asks for viewport-fit=cover). */
+  padding: max(var(--space-5), env(safe-area-inset-top)) max(var(--space-5), env(safe-area-inset-right))
+    max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-5), env(safe-area-inset-left));
+  overflow: auto;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+/* A screen fades and rises in as one piece, and leaves the same way backwards; ui/transitions.js showScreen
+   moves it. */
+.screen.leaving {
+  pointer-events: none;
+}
+
+/* Full-screen layers (the reel, the veil) fade in and out with the class "on". */
+.layer {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fade-layer) var(--ease),
+    visibility 0s linear var(--fade-layer);
+}
+
+/* While it fades out it is still visible, and the veil lies over the HUD: it lets clicks through to the buttons
+   under it from the moment it starts to go. */
+.layer:not(.on) {
+  pointer-events: none;
+}
+
+.layer.on {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--fade-layer) var(--ease),
+    visibility 0s;
+}
+
+/* Black over everything for the big changes; it starts on, so the page opens on black. */
+#curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fade-long) cubic-bezier(0.45, 0, 0.55, 1); /* black eases in and out evenly */
+}
+
+#curtain.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* If the black lasts (the page still arriving on a slow connection), it says so after a
+   moment instead of leaving a black screen. A quick change never shows it. */
+#curtain::after {
+  content: 'Loading';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  color: var(--ink-2);
+  font: 600 var(--text-s) / 1 var(--font);
+  letter-spacing: 0.08em;
+  opacity: 0;
+}
+
+#curtain.on::after {
+  animation: curtain-word var(--fade-layer) var(--ease) 1.5s both;
+}
+
+@keyframes curtain-word {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Settings > Interface animation off, or a system that asks for less motion (menus.js sets the class). */
+:root.still-ui {
+  --fast: 1ms;
+  --press: 1ms;
+  --fade-short: 1ms;
+  --fade-screen: 0ms; /* not even a frame of the film without its shade */
+  --fade-gone: 0ms;
+  --fade-layer: 1ms;
+  --fade-long: 1ms;
+}
+
+/* A sign panel: the plain dark plate of BART's signs. */
+.sign {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(440px, 100%);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  background: var(--panel-solid);
+  box-shadow: var(--panel-edge);
+}
+
+.sign.wide {
+  width: min(880px, 100%);
+}
+
+.sign.scroll {
+  max-height: calc(100dvh - 2 * var(--space-5));
+  overflow: auto;
+}
+
+.sign h2 {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Back stands at the top left of Settings, Controls and Credits, where Play has it, and stays there
+   while the rest scrolls under its band. */
+.sign-top {
+  position: sticky;
+  top: calc(-1 * var(--space-5));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-6)) 0;
+  padding: var(--space-4) var(--space-6);
+  background: var(--panel-solid);
+}
+
+.sign-top .play-back {
+  margin: 0;
+}
+
+/* What the keys move to is never left under that band. */
+.sign.scroll:has(.sign-top) {
+  scroll-padding-top: 96px;
+}
+
+/* In a sign that scrolls, the results' buttons stay in reach at the bottom, on a band of the sign's own black
+   that the text scrolls under, with a hairline above it while there is more to scroll. */
+.sign-foot {
+  position: sticky;
+  bottom: calc(-1 * var(--space-6));
+  margin: 0 calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--rule);
+  background: var(--panel-solid);
+}
+
+#menu-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: var(--veil);
+  /* Every layer over the film darkens at once and lightens only once the screen before has all but gone, so in a
+     change the picture only dims and comes back, never brighter than either screen. */
+  transition: opacity var(--fade-screen) var(--ease-even) var(--fade-gone), visibility 0s linear calc(var(--fade-gone) + var(--fade-screen));
+}
+
+#menu-veil.on {
+  transition: opacity var(--fade-screen) var(--ease), visibility 0s;
+}
+
+/* With a mouse (a desktop GPU, most likely) the paused world behind a menu also blurs. */
+@media (pointer: fine) {
+  #menu-veil {
+    backdrop-filter: blur(6px) saturate(0.8);
+  }
+}
+
+/* Paused, the view stays in sight beside the menu, without the panels over it. */
+body:has(#pause:not([hidden])) #menu-veil {
+  background: rgb(7 8 10 / 30%);
+  backdrop-filter: none;
+}
+
+body:has(#pause:not([hidden])) :is(#hud, #hud-bar) {
+  opacity: 0;
+}
+
+/* The game itself behind the main menu and the loading screen (menus.js). */
+#backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: var(--page) center / cover no-repeat; /* menus.js puts the still picture here */
+}
+
+#backdrop-film {
+  opacity: 0; /* reel.js shows it over the still once it can play through; no fade, the still is its first frame */
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#backdrop-film.on {
+  opacity: 1;
+}
+
+/* A shade where type lies straight on the picture, so it reads over any shot: round the name at
+   the top left of the main menu and along its foot. */
+#backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(0 0 0 / 78%) 0%, rgb(0 0 0 / 0%) 18%),
+    radial-gradient(ellipse 90% 75% at 0% 0%, rgb(0 0 0 / 82%) 0%, rgb(0 0 0 / 62%) 45%, rgb(0 0 0 / 0%) 100%);
+  opacity: 0;
+  transition: opacity var(--fade-screen) var(--ease-even) var(--fade-gone); /* the veil's timing */
+}
+
+/* It stays under the veil, so between the title and a screen with the veil the picture only darkens or lightens,
+   never both in one change. */
+body:has(#title:not([hidden], .leaving), #menu-veil.on) #backdrop::after {
+  opacity: 1;
+  transition: opacity var(--fade-screen) var(--ease);
+}
+
+/* The keys that work the menus, along the foot; a gamepad's buttons once one is connected. Those
+   marked "inside" do nothing on the main menu itself, so they show on Play only. */
+#menu-hints {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--menu-edge) / var(--menu-zoom, 1)); /* its own zoom enlarges the offset */
+  bottom: var(--space-5);
+  display: flex;
+  gap: var(--space-5);
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: var(--text-s);
+}
+
+#menu-hints kbd {
+  margin-right: var(--space-1);
+}
+
+:root:not(.gamepad) #menu-hints .for-pad,
+:root.gamepad #menu-hints .for-keys,
+body:has(#title:not([hidden])) #menu-hints .inside,
+body:not(:has(#title:not([hidden]))) #menu-hints .outside,
+body:has(#loading:not([hidden])) #menu-hints {
+  display: none;
+}

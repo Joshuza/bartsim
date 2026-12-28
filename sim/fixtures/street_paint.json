@@ -1,0 +1,253 @@
+{
+ "note": "street paint faults per near tile (pipeline/street_paint_check.py): a number may only come down",
+ "most": {
+  "near_s-1000": {
+   "across": 1,
+   "opposed": 1,
+   "pattern": 3
+  },
+  "near_s-11500": {
+   "opposed": 1,
+   "pattern": 21
+  },
+  "near_s-12000": {
+   "joint": 1,
+   "opposed": 1,
+   "pattern": 1
+  },
+  "near_s-13000": {
+   "joint": 3,
+   "junction": 1
+  },
+  "near_s-13500": {
+   "across": 1
+  },
+  "near_s-1500": {
+   "across": 1,
+   "joint": 2,
+   "opposed": 3,
+   "pattern": 21
+  },
+  "near_s-15000": {
+   "joint": 2
+  },
+  "near_s-15500": {
+   "joint": 1,
+   "pattern": 2
+  },
+  "near_s-15648": {
+   "across": 2,
+   "pattern": 5
+  },
+  "near_s-17500": {
+   "across": 1,
+   "joint": 2,
+   "pattern": 2
+  },
+  "near_s-18000": {
+   "opposed": 2
+  },
+  "near_s-18500": {
+   "across": 1
+  },
+  "near_s-18580": {
+   "joint": 2,
+   "pattern": 12
+  },
+  "near_s-2000": {
+   "pattern": 14,
+   "solid": 1
+  },
+  "near_s-2500": {
+   "opposed": 3
+  },
+  "near_s-3000": {
+   "joint": 4,
+   "pattern": 10,
+   "solid": 2
+  },
+  "near_s-3500": {
+   "joint": 1,
+   "solid": 1
+  },
+  "near_s-4000": {
+   "opposed": 1
+  },
+  "near_s-4500": {
+   "opposed": 1,
+   "pattern": 8
+  },
+  "near_s-500": {
+   "across": 2,
+   "opposed": 3,
+   "pattern": 15
+  },
+  "near_s-5000": {
+   "across": 1,
+   "joint": 2,
+   "opposed": 3,
+   "pattern": 13
+  },
+  "near_s-5500": {
+   "pattern": 3
+  },
+  "near_s-6000": {
+   "joint": 1
+  },
+  "near_s-6500": {
+   "joint": 2,
+   "pattern": 24
+  },
+  "near_s17457": {
+   "pattern": 2
+  },
+  "near_s17500": {
+   "opposed": 2,
+   "pattern": 21
+  },
+  "near_s18000": {
+   "across": 2,
+   "joint": 1,
+   "pattern": 1
+  },
+  "near_s18500": {
+   "opposed": 2,
+   "pattern": 11
+  },
+  "near_s19000": {
+   "joint": 1
+  },
+  "near_s19500": {
+   "opposed": 3
+  },
+  "near_s20000": {
+   "pattern": 3
+  },
+  "near_s20068": {
+   "joint": 2,
+   "pattern": 8
+  },
+  "near_s20500": {
+   "opposed": 1,
+   "pattern": 9
+  },
+  "near_s21000": {
+   "opposed": 1,
+   "pattern": 3
+  },
+  "near_s21500": {
+   "pattern": 15
+  },
+  "near_s22000": {
+   "joint": 1,
+   "pattern": 27
+  },
+  "near_s22500": {
+   "across": 3,
+   "joint": 4,
+   "pattern": 10
+  },
+  "near_s23000": {
+   "across": 4,
+   "joint": 3,
+   "opposed": 3,
+   "pattern": 9
+  },
+  "near_s23500": {
+   "joint": 2,
+   "pattern": 7
+  },
+  "near_s24500": {
+   "joint": 1
+  },
+  "near_s25000": {
+   "opposed": 1,
+   "pattern": 5
+  },
+  "near_s25500": {
+   "across": 4,
+   "opposed": 2,
+   "pattern": 10
+  },
+  "near_s26000": {
+   "joint": 5,
+   "opposed": 1,
+   "pattern": 5
+  },
+  "near_s26500": {
+   "opposed": 4
+  },
+  "near_s27000": {
+   "pattern": 5
+  },
+  "near_s27500": {
+   "pattern": 11
+  },
+  "near_s28000": {
+   "joint": 1,
+   "pattern": 16,
+   "solid": 2
+  },
+  "near_s31500": {
+   "opposed": 1
+  },
+  "near_s32500": {
+   "opposed": 1
+  },
+  "near_s33000": {
+   "opposed": 2
+  },
+  "near_s35000": {
+   "joint": 1,
+   "opposed": 1,
+   "pattern": 3
+  },
+  "near_s36000": {
+   "opposed": 1
+  },
+  "near_s36500": {
+   "joint": 1,
+   "opposed": 3,
+   "pattern": 1
+  },
+  "near_s37500": {
+   "joint": 2,
+   "pattern": 12
+  },
+  "near_s38000": {
+   "joint": 1,
+   "overlaid": 1,
+   "pattern": 5
+  },
+  "near_s38500": {
+   "joint": 2,
+   "overlaid": 1,
+   "pattern": 4,
+   "solid": 1
+  },
+  "near_s39000": {
+   "joint": 3,
+   "opposed": 4,
+   "pattern": 7
+  },
+  "near_s40000": {
+   "joint": 1
+  },
+  "near_s40500": {
+   "opposed": 1,
+   "pattern": 3
+  },
+  "near_s41000": {
+   "across": 1,
+   "opposed": 1,
+   "overlaid": 1,
+   "pattern": 20
+  },
+  "near_s41500": {
+   "pattern": 8
+  },
+  "near_s42000": {
+   "pattern": 4
+  }
+ }
+}

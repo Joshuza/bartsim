@@ -1,0 +1,22 @@
+/* The controls at a glance (the ? key). Loaded by style.css. */
+
+.legend-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend-list li {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.legend-list .keys {
+  display: flex;
+  gap: var(--space-1);
+  color: var(--ink-2);
+}

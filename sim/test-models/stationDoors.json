@@ -1,0 +1,107 @@
+{"what": "Doors, lifts and emergency exits on the platforms, from the station builders: [s, l, way out along s, way out along l, name], s and l as in assets/people/seats.json.", "stations": {
+ "Millbrae": [
+  [-18474.8, -10.4, 1, 0, "lift_island"],
+  [-18474.8, 7.6, 1, 0, "lift_shared"]],
+ "San Francisco International Airport": [
+  [-15566.0, -4.5, -1, 0, "lift_1_left"],
+  [-15566.0, 4.4, -1, 0, "lift_1_right"],
+  [-15466.0, -4.5, -1, 0, "lift_0_left"],
+  [-15466.0, 4.4, -1, 0, "lift_0_right"]],
+ "San Bruno": [
+  [-12085.1, 5.91, 1.0, -0.01, "room_in_door"],
+  [-11967.6, 5.76, -1, 0, "lift"],
+  [-11928.46, 5.91, -1.0, -0.01, "block_door_door"],
+  [-11874.64, 5.91, -1.0, 0.01, "room_out_door"]],
+ "South San Francisco": [
+  [-8179.21, 3.86, 1.0, 0.0, "room_in_door"],
+  [-8086.1, 5.63, -1, 0, "lift"],
+  [-7968.79, 3.86, -1.0, -0.01, "room_out_door"]],
+ "Colma": [
+  [-5034.3, 5.33, 1, 0, "lift_island"],
+  [-5034.3, 18.2, 1, 0, "lift_side"]],
+ "Daly City": [
+  [-2508.2, 6.55, -0.01, 1.0, "booth_0_door"],
+  [-2477.05, 20.0, 0, -1, "lift_side"],
+  [-2434.2, 6.55, -0.01, 1.0, "booth_1_door"]],
+ "Balboa Park": [
+  [299.25, 5.0, 1.0, -0.0, "south_door"],
+  [349.3, 4.6, -1, 0, "lift"],
+  [501.5, 4.65, -1.0, 0.01, "booth_door"]],
+ "Glen Park": [
+  [2364.18, 3.71, -1.0, -0.0, "end_door_0"],
+  [2364.18, 7.66, -1.01, -0.0, "end_door_1"]],
+ "24th Street / Mission": [
+  [4848.2, 4.95, -1.0, 0.0, "steel_room_door"],
+  [4866.6, 4.95, -1.0, -0.01, "exit_s_door"],
+  [4973.6, 4.95, -1, 0, "lift"],
+  [4983.6, 4.95, -1.0, -0.01, "exit_n_door"]],
+ "16th Street / Mission": [
+  [6291.3, 4.95, -1.0, 0.02, "exit_s_door"],
+  [6398.3, 4.95, -1, 0, "lift"],
+  [6408.3, 4.95, -1.0, 0.01, "exit_n_door"]],
+ "Civic Center / UN Plaza": [
+  [8236.2, 7.0, -1, 0, "lift"]],
+ "Powell Street": [
+  [9055.6, 3.95, -1.0, 0.01, "end_room_door"]],
+ "Montgomery Street": [
+  [9766.6, 4.1, -1.0, -0.0, "montgomery_end_room_door"]],
+ "Embarcadero": [
+  [10116.55, 2.75, -0.01, -1.0, "red_room_door"],
+  [10232.5, 5.65, -1.0, 0.0, "lift_door"],
+  [10307.8, 5.65, 1.0, 0.0, "room_d_door"]],
+ "12th Street / Oakland City Center": [
+  [22115.67, 6.08, -1.0, 0.01, "bank_A_doors"],
+  [22138.57, 6.08, -1.0, -0.0, "bank_B_doors"],
+  [22207.93, 6.08, 1.0, 0.0, "bank_C_doors"],
+  [22232.07, 6.88, -1.0, -0.0, "bank_D_doors"],
+  [22278.63, 6.08, 1.0, -0.01, "bank_E_doors"],
+  [22302.23, 6.08, 1.0, 0.01, "bank_F_doors"],
+  [22325.85, 6.38, -1.0, -0.01, "end_door"]],
+ "19th Street Oakland": [
+  [22698.57, 5.88, -1.0, 0.0, "bank_A_doors"],
+  [22720.67, 5.88, -1.0, 0.0, "bank_B_doors"],
+  [22766.43, 6.68, 1.0, 0.0, "bank_C_doors"],
+  [22789.77, 5.88, -1.0, -0.01, "bank_D_doors"],
+  [22862.23, 5.88, 1.0, -0.0, "bank_E_doors"],
+  [22885.23, 5.88, 1.0, 0.0, "bank_F_doors"],
+  [22907.97, 8.98, -1.0, 0.0, "end_door"]],
+ "MacArthur": [
+  [25201.05, 4.65, 0.02, -1.0, "i0_block_0_door_0"],
+  [25201.05, 7.65, 0.01, 1.0, "i0_block_0_door_1"],
+  [25201.05, 21.18, -0.01, -1.0, "i1_block_0_door_0"],
+  [25201.05, 24.18, -0.02, 1.0, "i1_block_0_door_1"],
+  [25246.76, 6.15, 1, 0, "lift_island_0"],
+  [25246.76, 22.7, 1, 0, "lift_island_1"],
+  [25288.75, 4.65, 0.0, -1.0, "i0_block_1_door_0"],
+  [25288.75, 7.65, 0.02, 1.0, "i0_block_1_door_1"],
+  [25288.75, 21.18, 0.0, -1.0, "i1_block_1_door_0"],
+  [25288.75, 24.18, -0.0, 1.0, "i1_block_1_door_1"],
+  [25316.1, 6.5, -1.0, 0.0, "i0_house_door"],
+  [25316.1, 23.03, -1.0, 0.01, "i1_house_door"]],
+ "Ashby": [
+  [27892.1, 4.81, 1.0, 0.01, "room_in_door"],
+  [28121.59, 4.81, -1.0, -0.01, "room_out_door"]],
+ "Downtown Berkeley": [
+  [29887.08, 4.96, 0.01, -1.0, "climb_0_door_0"],
+  [29887.08, 6.86, -0.0, 1.0, "climb_0_door_1"],
+  [29942.29, 4.96, 0.0, -1.0, "climb_3_door_0"],
+  [29942.29, 6.86, 0.01, 1.0, "climb_3_door_1"],
+  [29966.73, 6.86, 0.01, 1.0, "climb_4_door_1"],
+  [29966.74, 4.96, 0.01, -1.0, "climb_4_door_0"],
+  [30021.67, 4.96, 0.01, -1.0, "climb_7_door_0"],
+  [30021.67, 6.86, -0.01, 1.0, "climb_7_door_1"],
+  [30048.67, 5.91, -1, 0, "lift"]],
+ "North Berkeley": [
+  [31535.87, 4.81, 1.0, 0.0, "room_in_door"],
+  [31555.5, 4.58, 0, -1, "lift"],
+  [31750.76, 4.81, -1.01, 0.01, "room_out_door"]],
+ "El Cerrito Plaza": [
+  [35203.6, -11.53, -0.01, 1.0, "sb_elevator_door"],
+  [35203.6, 6.83, 0.0, -1.0, "nb_elevator_door"]],
+ "El Cerrito Del Norte": [
+  [38113.3, -11.53, 0.01, 1.0, "sb_elevator_door"],
+  [38113.3, 6.83, 0.0, -1.0, "nb_elevator_door"]],
+ "Richmond": [
+  [41797.0, 7.85, -1.0, -0.0, "south_room_door"],
+  [41929.5, 7.8, 1.0, -0.0, "lift_door"]]
+}}

@@ -1,0 +1,57 @@
+{
+ "16th_mission": {
+  "posters": "5bbfdf790b50a39cab722156e308480cf05de92961bb23cdcd9ac67163984872"
+ },
+ "24th_mission": {
+  "posters": "77f4f472d2e03e060956a42a428e0b978cddc54fe98d5b60c26994dbf0a29781"
+ },
+ "balboa_park": {
+  "ads": "515387768e5cac137e90735a7b61c8162459034ef1d93d5c04e7fd42b220f346",
+  "wall_posters": "a3c038709ddc404e6dbd9d6114a7f603a2d3872d0d4d7cfcd95c415787539c43"
+ },
+ "civic_center": {
+  "ads": "c1b3c730bfc4b9b445a2ea50d1793ed208e1c841dff9b569402dfffaf67f5edc"
+ },
+ "embarcadero": {
+  "ads": "b858806f97a47a2add8cf7c75df5f5d5488d5357fc25c295d18ed5f69f53aab3"
+ },
+ "glen_park": {
+  "ads": "c2aacee70775dae56b40d84713aeaeb8a8bbb39c5c183eaa324d2990228eecee"
+ },
+ "montgomery": {
+  "ads": "667c19674dc28ccbf0f46c3694d815dc944d2e8d4fd7ee61018e30043a7b4b4b"
+ },
+ "powell": {
+  "ads": "d3cf6d053ff6e5498e77bf6b435390158c0d60c0619603632005577220450c97"
+ },
+ "red_12th_street_oakland_city_center": {
+  "ads": "52acb60c79ca6250f46b5ca022cf6aca2218fa3fef62c3356df80ca7f5c43119"
+ },
+ "red_19th_street_oakland": {
+  "ads": "52acb60c79ca6250f46b5ca022cf6aca2218fa3fef62c3356df80ca7f5c43119"
+ },
+ "red_colma": {
+  "boards": "869df0207ebcf1a4db56fd8af54a6d0fd1edb34b682d5ed087b90769154c3491"
+ },
+ "red_daly_city": {
+  "boards": "869df0207ebcf1a4db56fd8af54a6d0fd1edb34b682d5ed087b90769154c3491"
+ },
+ "red_downtown_berkeley": {
+  "posters": "79fe7696ec8111c2e03bae01af84d9a65785c21326a4971c768134c74498df00"
+ },
+ "red_macarthur": {
+  "posters": "122ef9c60fc8a01648377cb9c4e21cd4752487160edef56878242d6566f3c145"
+ },
+ "red_north_berkeley": {
+  "ads": "c3dafac884d78dedab674e0b6045b07cae4f7f944e1b746d6742b162728da0f4"
+ },
+ "red_richmond": {
+  "advert": "e7c8cebef318ddf8f5e3bcd814d3f4b56c029d6607d627b85b1324ee32ef0c8a"
+ },
+ "red_san_francisco_international_airport": {
+  "sfo_poster": "db5ec139129a2f456fabc58a70b724d234ca3fe97f7f61e0736218b96747d8a8"
+ },
+ "west_oakland": {
+  "posters": "ef18e0361b50e47dfe42de7f997fe10f8618f2018d0c9cdabfbbc0072f9fce98"
+ }
+}

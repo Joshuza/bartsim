@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About BART Simulator, a free browser train simulator</title>
+    <!-- A page people and search engines can read without the game. scripts/site-pages.mjs ships it. Its facts are the
+         game's: change them here when they change there. test-models/sitePages.test.js checks the ones a test can. -->
+    <meta name="description" content="What BART Simulator is, how to drive it, the 24 Red Line stations and two trains in it, and how it was made. Free, in your browser. Not made by BART." />
+    <link rel="canonical" href="%SITE%about/" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../ui/icon.png" />
+    <meta name="theme-color" content="#07080a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="%SITE%about/" />
+    <meta property="og:site_name" content="BART Simulator" />
+    <meta property="og:title" content="About BART Simulator, a free browser train simulator" />
+    <meta property="og:description" content="What BART Simulator is, how to drive it, the 24 Red Line stations and two trains in it, and how it was made. Free, in your browser. Not made by BART." />
+    <meta property="og:image" content="%SITE%ui/share-train.jpg" />
+    <meta property="og:image:alt" content="A train in the game at sunset, on elevated track beside trees and buildings" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../pages.css" />
+  </head>
+  <body>
+    <main>
+      <h1>BART Simulator</h1>
+      <p class="lead">BART Simulator, bartsim for short, is a free train simulator that runs in your browser. You drive a BART train on the Red Line, between Richmond in the East Bay and Millbrae on the Peninsula.</p>
+      <p><a class="play" href="../">Play the game</a></p>
+      <p class="statement">An independent, non-commercial fan project. Not affiliated with, endorsed by, or connected to BART. All BART trademarks remain the property of San Francisco Bay Area Rapid Transit District.</p>
+
+      <figure>
+        <img src="../ui/about/cab.webp" width="1280" height="720" alt="The driver's cab of the newer train at speed, with the speed dial on a screen and two tracks ahead between trees" />
+        <figcaption>The cab of the Fleet of the Future train, on the viaduct south of El Cerrito Plaza.</figcaption>
+      </figure>
+
+      <h2>Why I made this</h2>
+      <p>I'm an Astrophysics + CS major at UC Berkeley originally from a Boston suburb, and since I came to the Bay Area for the first time, I've fallen in love with the transit!</p>
+      <p>Over the past month or so, I've been working on a free 3D BART simulator with the goal of making it as realistic as possible yet efficient enough to run in a web browser. I used publicly available reference pictures + recordings, as well as many of my own, to create a Three.js game where you can drive the new Fleet of the Future as well as the legacy fleet for the nostalgia.</p>
+      <p>Unfortunately RAM usage is too high for it to work on phones but it runs just fine on my desktop from 2017 so it should run on your computer too. It's 100% noncommercial.</p>
+      <p>Only the Red Line has been done so far, but I plan on getting the rest of the system finished in the new year.</p>
+      <p>Also obligatory disclaimer: 3D modeling (done in Blender using Python scripts) and most of the code were done w/Claude Opus 5.5/5.6, and the menu music and a few sound effects were made w/ElevenLabs. And obviously not affiliated with BART in any way hence the parody logo!</p>
+
+      <h2>What you can do</h2>
+      <p>Pick any station on the map and a direction, and the trip starts at that platform with the doors open. It runs to the end of the line, or until you quit. The whole Red Line takes about an hour and a quarter.</p>
+      <p>You can set the time of day, the weather and the length of the train, from 3 to 10 cars. The weather can also follow the National Weather Service's current reports for San Francisco and Oakland airports. Other trains run on BART's weekday timetable.</p>
+      <p>There are four views: the cab, the outside of the train, a passenger's seat and the side of the track.</p>
+
+      <figure>
+        <img src="../ui/about/embarcadero.webp" width="1280" height="720" loading="lazy" alt="People waiting and boarding at the open doors of a train at Embarcadero station" />
+        <figcaption>Embarcadero at 5:20 in the evening.</figcaption>
+      </figure>
+
+      <h2>The two trains</h2>
+      <p>The Fleet of the Future train has been in service since January 2018 and has three doors on each side of a car. The legacy train was in regular service from the 1970s to September 2023 and has two. Each has its own cab.</p>
+
+      <figure>
+        <img src="../ui/trains/legacy.jpg" width="960" height="489" loading="lazy" alt="A legacy BART train with its sloped white front, on a curve beside houses" />
+        <figcaption>The legacy train.</figcaption>
+      </figure>
+
+      <h2>The 24 stations</h2>
+      <p>From north to south, with the names the game uses:</p>
+      <ol class="stations">
+        <li>Richmond</li>
+        <li>El Cerrito del Norte</li>
+        <li>El Cerrito Plaza</li>
+        <li>North Berkeley</li>
+        <li>Downtown Berkeley</li>
+        <li>Ashby</li>
+        <li>MacArthur</li>
+        <li>19th St/Oakland</li>
+        <li>12th St/Oakland City Center</li>
+        <li>West Oakland</li>
+        <li>Embarcadero</li>
+        <li>Montgomery St</li>
+        <li>Powell St</li>
+        <li>Civic Center/UN Plaza</li>
+        <li>16th St Mission</li>
+        <li>24th St Mission</li>
+        <li>Glen Park</li>
+        <li>Balboa Park</li>
+        <li>Daly City</li>
+        <li>Colma</li>
+        <li>South San Francisco</li>
+        <li>San Bruno</li>
+        <li>SFO Airport</li>
+        <li>Millbrae</li>
+      </ol>
+      <p>The train changes direction at SFO Airport, as real Red Line trains do, so the view moves to the cab at the other end.</p>
+
+      <figure>
+        <img src="../ui/about/oakland.webp" width="1280" height="720" loading="lazy" alt="Two trains passing on an elevated track, with the towers of downtown Oakland behind" />
+        <figcaption>Two trains passing near West Oakland.</figcaption>
+      </figure>
+
+      <h2>How to drive</h2>
+      <p>The game starts in Semi, which is how BART trains normally run: the train drives itself between stations, and you close the doors. Power or brake lets you drive until the next stop, which the train makes by itself. In Manual you do the driving and the doors. In Auto you can sit back. You can switch at any time.</p>
+      <table>
+        <thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>X</kbd></td><td>Close the doors</td></tr>
+          <tr><td><kbd>O</kbd></td><td>Open the doors, once stopped at the mark</td></tr>
+          <tr><td><kbd>W</kbd> and <kbd>S</kbd></td><td>Move the handle toward power or toward the brake</td></tr>
+          <tr><td><kbd>T</kbd></td><td>Change between Manual, Semi and Auto</td></tr>
+          <tr><td><kbd>Q</kbd></td><td>Sound the horn</td></tr>
+          <tr><td><kbd>V</kbd></td><td>Go to the next view</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>Emergency brake</td></tr>
+        </tbody>
+      </table>
+      <p>A gamepad works too. The full list is under Controls in the game.</p>
+
+      <figure>
+        <img src="../ui/about/portal.webp" width="1280" height="720" loading="lazy" alt="A train coming out of a concrete tunnel mouth between houses and trees" />
+        <figcaption>The mouth of the Berkeley tunnel, north of North Berkeley station.</figcaption>
+      </figure>
+
+      <h2>How it was made</h2>
+      <p>The track follows OpenStreetMap, with heights from the U.S. Geological Survey. The stations, tunnels and trains were modeled in Blender from dimensions, laser scans of the ground, photos and cab videos. The films and photos were used as reference only, and none were copied directly into the game. It is drawn in the browser with three.js.</p>
+      <p>The timetable is the one BART publishes. Nearly all the announcements on board the newer train are BART's own recordings. The sources are listed under Credits in the game, and in the <a href="../licences.txt">licenses and notices</a>.</p>
+
+      <figure>
+        <img src="../ui/about/sfo.webp" width="1280" height="720" loading="lazy" alt="San Francisco International Airport from the air, with the BART tracks curving toward it over a freeway" />
+        <figcaption>The line into SFO Airport.</figcaption>
+      </figure>
+
+      <h2>Questions and answers</h2>
+      <h3>Is it free?</h3>
+      <p>Yes. There is nothing to buy or install, and you do not need an account.</p>
+      <h3>What do I need to play?</h3>
+      <p>A laptop or desktop with a current version of Chrome, Edge, Firefox or Safari, and a keyboard or a gamepad. If it runs slowly, choose a lower graphics quality in Settings.</p>
+      <h3>Does it work on a phone?</h3>
+      <p>No. Phones and tablets show a page that asks you to open the game on a computer.</p>
+      <h3>Can I drive the other BART lines?</h3>
+      <p>Only the Red Line can be driven.</p>
+      <h3>Did BART make this?</h3>
+      <p>No. It is a fan project by one person and has no connection with BART. For real schedules and fares, go to <a href="https://www.bart.gov/">bart.gov</a>.</p>
+      <p data-analytics hidden>Visits are counted with Google Analytics. The <a href="../privacy/">privacy page</a> says what is counted and how to switch it off.</p>
+
+      <footer>
+        <p>An <a href="https://eddyzow.net">@eddyzow</a> project. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+        <p>© 2026 eddyzow. This covers the original work in the game only. The works in the credits, the map data and BART's names and designs belong to their owners.</p>
+      </footer>
+    </main>
+    <script type="module">
+      import { countVisit } from '%BASE%src/analytics.js';
+      countVisit();
+    </script>
+  </body>
+</html>

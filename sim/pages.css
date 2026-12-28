@@ -1,0 +1,29 @@
+/* The pages about the game (about/, privacy/): dark as the game is and in its typeface, Open Sans (src/ui/base.css). */
+@font-face { font-family: 'Open Sans'; src: url('src/ui/fonts/open-sans-latin.woff2') format('woff2'); font-weight: 300 800; font-stretch: 75% 100%; font-display: swap; }
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #07080a; color: #d5dae0; font: 17px/1.6 'Open Sans', system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+h1, h2, h3 { color: #f2f3f5; line-height: 1.2; text-wrap: balance; }
+h1 { margin: 0 0 16px; font-size: clamp(36px, 7vw, 56px); font-weight: 800; letter-spacing: -0.02em; }
+h2 { margin: 48px 0 12px; font-size: 26px; }
+h3 { margin: 24px 0 4px; font-size: 18px; }
+p, ul, table { margin: 0 0 16px; }
+.lead { font-size: 20px; }
+a { color: #6cc7f0; }
+a:focus-visible, input:focus-visible { outline: 3px solid #f2f3f5; outline-offset: 3px; }
+.play { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; background: #0079ad; color: #fff; font-size: 19px; font-weight: 700; text-decoration: none; }
+.play:hover { background: #006793; }
+.statement { padding: 16px 20px; border-left: 4px solid #0099cc; background: #15181c; }
+figure { margin: 28px 0; }
+img { display: block; width: 100%; height: auto; background: #15181c; }
+figcaption { margin-top: 8px; color: #aab1ba; font-size: 15px; }
+.stations { columns: 2; column-gap: 32px; padding-left: 28px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 12px 8px 0; border-bottom: 1px solid #2a2f36; text-align: left; vertical-align: top; }
+kbd { padding: 1px 7px; border: 1px solid #59616b; font: 600 15px/1.4 'Open Sans', system-ui, sans-serif; white-space: nowrap; }
+label { display: flex; align-items: center; gap: 12px; min-height: 44px; color: #f2f3f5; font-weight: 600; }
+td:first-child { white-space: nowrap; }
+input[type="checkbox"] { width: 22px; height: 22px; accent-color: #0099cc; }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid #2a2f36; color: #aab1ba; font-size: 15px; }
+@media (max-width: 480px) { .stations { columns: 1; } }
