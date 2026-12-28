@@ -31,7 +31,7 @@ import { HALL_BOX, isPane, keepMarks, lightAs, PLACE } from './placeLight.js';
 import { hallInUse } from './lowerHalls.js';
 import { FLOOR_LAMPS } from './saloonFloor.js';
 import { doorways } from './saloonWalls.js';
-import { inHall } from './sfoHall.js';
+import { inClosedHall } from './sfoHall.js';
 
 // Parts that move or hide on their own: their meshes merge among themselves, not with the body.
 const MOVING_PARTS = ['saloon', 'coupler_front', 'coupler_rear', 'door_halo_left', 'door_halo_right', 'cab_from_outside'];
@@ -408,7 +408,7 @@ const OPEN_AIR_DAYLIGHT = 0.99;
 
 /**
  * Which light the trains take: the station's picture, the sky, or the dark one.
- * @param {{inStation: boolean, daylight: number, sky: boolean, roofed?: boolean}} place in a station's box; the daylight at the camera; the sky loaded; in the airport's closed hall, which stands in the open air (its trains mirrored the night sky and were black beside a bright platform)
+ * @param {{inStation: boolean, daylight: number, sky: boolean, roofed?: boolean}} place in a station's box; the daylight at the camera; the sky loaded; in a closed hall, SFO's or San Bruno's, that counts as open air (its trains mirrored the night sky and were black beside a bright platform)
  * @returns {'station' | 'sky' | 'dark'}
  */
 export function trainLightFrom({ inStation, daylight, sky, roofed = false }) {
@@ -469,7 +469,7 @@ export function trainLight(renderer, scene, track = null) {
         st.box ??= box.setFromObject(st.root).clone().expandByScalar(STATION_MARGIN_M);
         return st.box.containsPoint(at);
       });
-      const from = trainLightFrom({ inStation: Boolean(station), daylight, sky: Boolean(sky), roofed: inHall(at) });
+      const from = trainLightFrom({ inStation: Boolean(station), daylight, sky: Boolean(sky), roofed: inClosedHall(at) });
       const inside = from === 'station' ? station : null;
       const hall = inside ? hallInUse(inside.root, at.y) : null;
       const env = hall ? hall.probe.texture : from === 'sky' ? sky : dark;

@@ -12,6 +12,7 @@ const FOLLOW_S = 0.03; // under two frames. OrbitControls' damping takes 0.33 s 
 const GLIDE_S = 0.13; // let go, a drag at 400 pixels a second goes on for about 40
 const REST_PX = 0.05; // the rest goes in one step
 const HOLDS_S = 2; // the view is still the player's this long after it last moved
+const MOVING_S = 0.2; // and still moving
 const BUTTONS = { 0: 1, 2: 2 }; // the left and the right button: event.button -> event.buttons
 const NOWHERE = () => ({ y: 0 });
 
@@ -70,6 +71,10 @@ export function createHand(canvas, { calm, turn }) {
     /** The player is moving the view, or has only just stopped. */
     get holds() {
       return grip !== null || restedS < HOLDS_S;
+    },
+    /** The player is moving the view right now. */
+    get moves() {
+      return grip !== null || restedS < MOVING_S;
     },
     /** Turn as a drag of this many pixels would: a finger, the arrow keys, the stick. */
     push(dx, dy) {

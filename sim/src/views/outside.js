@@ -8,9 +8,10 @@
 // That holds as long as any car is under the open sky. With the car it watches inside a tunnel, the camera
 // stays at the mouth. With the whole train underground it stands past an
 // end of the train in a tunnel (underground.js), and on the platform at a stop while the train comes in, stands and leaves.
-// Through a short tunnel or underpass it goes along inside, past the end of the train it watches, and is back outside as soon as
-// that end is: at the mouth it stood still for 6 s, with the front long out on the other side. From FAR_M off, where cars
-// show before and behind the cover, it goes on over it.
+// It stays at the mouth until the last car is SEEN_IN_M in, and changes then, also soon after a drag.
+// Through a tunnel or underpass that the train does not fit in it goes along inside, past the end of the train it watches, and is back outside as soon as
+// that end is: at the mouth it stood still for 6 s, with the front long out on the other side. From FAR_M off it goes
+// on over a cover, as long as cars show before or behind it: a short train that all goes in is followed inside.
 // A zoom never makes it go dark or to another place: it comes to rest where the place it is at ends.
 // It is never beside the train in a tunnel or over its roofs. It goes there and back in the dark. There a drag looks
 // round from where it stands, and the player's angle in the open waits for the next open air.
@@ -63,6 +64,7 @@ const PAN_BACK_M = 40; // and back along the train, where the world ends MODELS.
 export const OUT_M = 30;
 const SOONER_M = 6; // the rear end's camera comes to the next tunnel first, and it is dark before it meets the wall over the mouth
 const KEPT_SPARE_M = 10; // more than the camera needs, so it is never taken for lost there
+const SEEN_IN_M = 6; // it stays at the mouth of a tunnel until the last car is this far in, whatever the length of the train
 const FAR_M = 60; // from this far off it goes over a short tunnel
 const GAP_M = 100; // the rear end is not watched from outside in a shorter gap between two tunnels: at Balboa Park it showed for 1.7 s
 const SIDE = 0.1; // in a tunnel it stands at the other end once the angle in the open is this far past square to the track
@@ -111,8 +113,9 @@ export function createOutsideView(track, points, spaces, places, ground) {
   let shift = 0; // how far what it looks at still is from where it will be, after a zoom past FAR_M
   const isOwn = () => Array.isArray(where);
   /** The stretches of open air that a train with its front at s has a car in. */
-  const openBeside = (s, air) => air.filter(([a, b]) => a < s && b > s - TRAIN.lengthM);
+  const openBeside = (s, air, seenInM = 0) => air.filter(([a, b]) => a < s && b > s - TRAIN.lengthM - seenInM);
   const stops = places.stands.filter(({ mark }) => !openBeside(mark, spaces.sky).length);
+  const seenIn = (far) => (far < FAR_M ? SEEN_IN_M : 0); // from farther off the picture shows past the mouth, and the world behind the train is soon gone
   const airFrom = (far) => (far < FAR_M ? spaces.sky : spaces.over);
   /** The place on the track it looks at, if no tunnel is in the way: in the end car, and from high up the middle of the train. */
   function watched() {
@@ -124,10 +127,15 @@ export function createOutsideView(track, points, spaces, places, ground) {
   const cameraAlong = (far) => (end * orbit.point()[0] * far) / orbit.far;
   /** Whether the end it watches, or the camera, is in a short tunnel, or not yet far enough out of it to be seen from outside. */
   function inShortTunnel(far) {
-    const endOut = end > 0 ? front - OUT_M : front - TRAIN.lengthM;
+    const endOut = end > 0 || far >= FAR_M ? front - OUT_M : front - TRAIN.lengthM;
     const outAt = far < FAR_M ? Math.min(endOut, watched() + cameraAlong(far)) : endOut; // and its camera: else it showed the open air behind the cover for a moment
     const first = watched() + (end > 0 ? Math.max(cameraAlong(far), 0) : cameraAlong(far) + SOONER_M);
-    return airFrom(far).some(([b], i, air) => i > 0 && b - air[i - 1][1] <= SHORT_TUNNEL_M && first > air[i - 1][1] && outAt < b);
+    const allIn = front - TRAIN.lengthM - seenIn(far); // a train that fits in it goes all the way in first, seen from the mouth
+    return airFrom(far).some(([b], i, air) => {
+      if (!i || b - air[i - 1][1] > SHORT_TUNNEL_M) return false;
+      const fits = (end > 0 || far >= FAR_M) && b - air[i - 1][1] > TRAIN.lengthM + SEEN_IN_M;
+      return (fits ? allIn : first) > air[i - 1][1] && outAt < b;
+    });
   }
   /**
    * Whether the camera would stand in this stretch of open air too, and not over the tunnel past its mouth. Over the rear end it
@@ -146,7 +154,7 @@ export function createOutsideView(track, points, spaces, places, ground) {
   function wanted(far = placeFar) {
     if (checking) return ANYWHERE;
     if (inShortTunnel(far)) return end > 0 ? 'ahead' : 'behind';
-    const open = openBeside(front, airFrom(far)).filter((air) => (end < 0 || front > air[0] + OUT_M) && hasCamera(air, far)); // the rear end is watched from outside the mouth
+    const open = openBeside(front, airFrom(far), seenIn(far)).filter((air) => (end < 0 || front > air[0] + OUT_M) && hasCamera(air, far)); // the rear end is watched from outside the mouth
     if (open.length) return open.find((air) => has(air, watched())) ?? open.find((air) => isSame(air, where)) ?? open.at(end > 0 ? -1 : 0);
     return stops.find(({ mark }) => front > mark - AT_STOP.beforeM && front < mark + AT_STOP.afterM) ?? (ahead ? 'ahead' : 'behind');
   }
@@ -222,6 +230,10 @@ export function createOutsideView(track, points, spaces, places, ground) {
     },
     get zoom() {
       return this.underground ? look.zoom : 1;
+    },
+    /** The whole train has gone into a tunnel, and it still stands at the mouth. */
+    get leftBehind() {
+      return isOwn() && !checking && !openBeside(front, airFrom(placeFar), seenIn(placeFar)).length;
     },
     /** How far up and over it is: 0 as far as CITY.from, 1 at the farthest. */
     get rise() {

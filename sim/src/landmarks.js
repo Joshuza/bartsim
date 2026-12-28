@@ -7,7 +7,7 @@
 import { BufferAttribute, Vector3 } from 'three';
 import { fetchAsset } from './fetchAsset.js';
 import { addContainerSteel } from './containerSteel.js';
-import { addLandmarkGlass } from './landmarkGlass.js';
+import { addFloodlight, addLandmarkGlass, GLASS } from './landmarkGlass.js';
 import { addWallWear } from './wallWear.js';
 import { createRest } from './nextFrame.js';
 import { lightAs } from './placeLight.js';
@@ -174,23 +174,25 @@ const RETRY_FIRST_MS = 2_000; // before a landmark that did not load is asked fo
  * @param {(root: import('three').Object3D) => Promise<void>} [prepare] gets a model ready to draw (scene.js)
  */
 export function createLandmarks(scene, landmarks, load, prepare) {
-  const materials = new Map(); // one of each for all the landmarks
+  const materials = new Map(); // one of each for all the landmarks, but for the glass, which every building has its own of
   const places = landmarks.map((entry) => ({ entry, x: entry.at[0], y: entry.at[2], z: -entry.at[1], near: null, far: null, failures: 0 }));
   const waiting = new Set(); // the loads under way
 
-  function dress(root) {
+  function dress(root, entry) {
     root.traverse((o) => {
       if (!o.isMesh) return;
       const { name } = o.material;
-      if (!materials.has(name)) {
+      const kind = GLASS.test(name) ? `${name} ${entry.id}` : name;
+      if (!materials.has(kind)) {
         lightAs([o.material], 'OUTDOORS');
         o.material.defines.HAZE_SHARE = HAZE_SHARE;
         addContainerSteel([o.material]); // the containers' ribs and weather
         addWallWear([o.material]);
-        addLandmarkGlass([o.material]); // darker glass with panes and sky in the upper floors
-        materials.set(name, o.material);
+        addLandmarkGlass([o.material], entry); // darker glass with panes and sky in the upper floors
+        addFloodlight([o.material]);
+        materials.set(kind, o.material);
       }
-      o.material = materials.get(name);
+      o.material = materials.get(kind);
       // Lines on paving: the paving is drawn as if nearer (models.js gainPaint) and hid them, so they are a decal on it.
       if (name === 'lm_street_paint') drawAsDecal(o);
     });
@@ -201,7 +203,7 @@ export function createLandmarks(scene, landmarks, load, prepare) {
     place[level] = slot;
     const loading = load(`/${place.entry[level]}`)
       .then(async (root) => {
-        dress(root);
+        dress(root, place.entry);
         if (level === 'near') root.traverse((o) => o.isMesh && !SUN_SHADOW.tooLow.test(o.material.name) && castsShadow(o));
         root.position.set(place.x, place.y, place.z);
         root.visible = false;

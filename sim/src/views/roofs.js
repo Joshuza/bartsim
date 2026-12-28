@@ -14,7 +14,9 @@ const HALF = -0.4; // the edge of a canopy that covers half the car: from anywhe
 const WEST_OAKLAND = [{ from: -134, to: -44, side: -1, edge: 1, top: 4.65 }, { from: -154, to: -24, side: 1, edge: 5.3, top: 4.65 }];
 const RICHMOND = [{ from: -132, to: -38, side: 1, edge: 1, top: 5.17 }];
 const EL_CERRITO = [{ from: -140, to: -36, top: 5.1 }]; // both stops there: open over one half of the train, but for the beams across
-const SFO = [{ from: -214, to: 60, top: 5.5 }]; // the track ends under it, and the train goes back out the way it came
+// The track ends under it, and the train goes back out the way it came. There is no wall or roof before it, and the train runs in
+// and out on a bend at 15 m/s: over EASE_M the picture swung 14 degrees one way and back within 3 s.
+const SFO = [{ from: -214, to: 60, top: 5.5, ease: 120 }];
 const ROOFS = {
   north: {
     'West Oakland': WEST_OAKLAND,
@@ -43,7 +45,7 @@ const ROOFS = {
 // platforms from about 3 to 6 m out, and up to here there is next to nothing at eye height from one end to the other.
 const LANES = { 'San Francisco International Airport': 2.6, Colma: 2.4, 'Daly City': 3, MacArthur: 3.2, Millbrae: 3.8, 'El Cerrito Plaza': 3.2, 'El Cerrito Del Norte': 3.2 };
 const CLOSE_BESIDE = ['Millbrae']; // and as close beside the car it watches: from IN_M out a block of stairs is between them at the stop
-const LANE_ENDS_M = 100; // past the ends of the roof it still holds for a camera on its way out
+const LANE_ENDS_M = 60; // past where the roof stops mattering it still holds for a camera on its way out
 const UNDER_M = 4.55; // over the rail: lower than this the camera is under the roof, and sees the train from there
 export const EYE_M = 3.2; // over the rail: a person's eye on the platform (about 1.1 m up), well under the eaves
 export const IN_M = 7; // from the middle of the track: in past West Oakland's parapet (11 m out), on the far platform
@@ -75,7 +77,7 @@ export function createRoofs(track) {
     return [here, { ...here, from: back(here.to), to: back(here.from) }];
   }));
 
-  const near = (watched) => roofs.find(({ from, to }) => watched > from - LANE_ENDS_M && watched < to + LANE_ENDS_M) ?? {};
+  const near = (watched) => roofs.find(({ from, to, ease = EASE_M }) => watched > from - ease - LANE_ENDS_M && watched < to + ease + LANE_ENDS_M) ?? {};
 
   return {
     /** The only side of the train with room for the camera under the roof here (1 the left), or 0 with room on both. */
@@ -92,20 +94,20 @@ export function createRoofs(track) {
     },
     /**
      * How fully a roof stands between the camera and the train, 0..1: 1 where the line from it to the train
-     * meets a roof, easing to 0 over EASE_M past its ends and over NEAR_M off the track.
+     * meets a roof, easing to 0 over EASE_M (or its own ease) past its ends and over NEAR_M off the track.
      * @param {{s: number, l: number, h: number}} eye the camera: along the track, to its left, over the rail
      * @param {number} watched the arclength of what it looks at
      */
     hides({ s, l, h }, watched) {
       if (h < UNDER_M) return 0;
       let hidden = 0;
-      for (const { from, to, side, edge, out = Infinity, top } of roofs) {
+      for (const { from, to, side, edge, out = Infinity, top, ease = EASE_M } of roofs) {
         const aim = edge > CAR_SIDE.l ? CAR_SIDE : CAR_ROOF;
         const share = Math.min((top - aim.h) / (h - aim.h), 1); // of the way from the train to the camera: where the line is as high as the roof
         const across = aim.l + share * (l * side - aim.l); // and how far from the middle of the track it is there
         if (side && (across < edge || across > out)) continue; // short of the roof or past it, in the open
         const at = watched + (s - watched) * share;
-        const near = (m) => smoothstep(from - EASE_M, from, m) * (1 - smoothstep(to, to + EASE_M, m));
+        const near = (m) => smoothstep(from - ease, from, m) * (1 - smoothstep(to, to + ease, m));
         const beside = Math.max(near(at), near(s)); // until the camera itself is past the end too, or it comes up through the roof
         hidden = Math.max(hidden, beside);
       }

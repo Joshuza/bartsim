@@ -73,17 +73,18 @@ def sfo_international(m):
 
 
 def _front(m, w: Wall) -> None:
-    """Doors under a canopy, then green glass in the middle, white louvres either side of it, and dark glass up to the roof."""
+    """Doors under a canopy, then green glass in the middle, white louvres either side of it, and dark glass up to the roof.
+    The louvres are aluminium with thin bands of glass between them (SOM), floodlit at night (Commons "SFO_international_terminal.jpg")."""
     at = lambda u: END - u  # noqa: E731  the wall runs from the north end
     top = 31.0
     _below_the_road(m, w)
     w.patch(0, w.length, ROAD, SHOULDER, DARK, "glass")
     for u0, u1 in ((GREEN, WHITE_TO), (-WHITE_TO, -GREEN)):
         a, b = at(u1), at(u0)
-        w.patch(a, b, SHOULDER, top, LOUVRE)
+        w.patch(a, b, SHOULDER, top, LOUVRE, "floodlit")
         if m.near:
-            for z in np.arange(SHOULDER + 0.9, top - 0.3, 1.25):  # the gap under each blade
-                w.patch(a, b, z, z + 0.3, mix(LOUVRE, DARK, 0.55), out=0.03)
+            for z in np.arange(SHOULDER + 0.9, top - 0.3, 1.25):  # the glass under each blade
+                w.patch(a, b, z, z + 0.3, mix(LOUVRE, DARK, 0.55), "glass", out=0.03)
             for u in np.linspace(a, b, 8)[1:-1]:
                 w.patch(u - 0.12, u + 0.12, SHOULDER, top, mix(LOUVRE, DARK, 0.25), out=0.06)
     for u0, u1 in ((-GREEN, GREEN), (WHITE_TO, END), (-END, -WHITE_TO)):

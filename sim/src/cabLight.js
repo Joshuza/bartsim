@@ -15,6 +15,7 @@
 // camera over EASE_S. Light levels only: no geometry is made here.
 import { CAR, DAYLIGHT, LOOK } from './config.js';
 import { lightAs } from './placeLight.js';
+import { inClosedHall } from './sfoHall.js';
 import { platformEnd } from './track.js';
 
 const EASE_S = 0.7; // time constant of the change between places: 95% of the way in about two seconds
@@ -23,17 +24,24 @@ const PLATFORM_AHEAD_M = 25; // the platform's light reaches the cab this far be
 // past (track.js stopPoint, STOP.toleranceM), where the cab went as dark as in the tunnel
 const PLATFORM_PAST_M = 10;
 
+/** Whether the front is under cover: in a tunnel, or in a closed hall that the line counts as open air. */
+function underCover(track, s) {
+  if (track.kindAt(s) === 'tunnel') return true;
+  const [x, y, z] = track.at?.(s) ?? [];
+  return inClosedHall({ x, y, z });
+}
+
 /** The level the cab's light should settle at with the train's front at s, the day outside being this light (dayTime.js). */
 export function cabLightTarget(track, s, day = 1) {
   const { tunnel, platform, open, night, nightPlatform } = CAR.cabLight;
   const beside = track.stations.some((st) => s >= st.s_platform_start - PLATFORM_AHEAD_M && s <= platformEnd(st) + PLATFORM_PAST_M);
-  if (track.kindAt(s) === 'tunnel') return beside ? platform * CAR.cabAtPlatform : tunnel;
+  if (underCover(track, s)) return beside ? platform * CAR.cabAtPlatform : tunnel;
   const dark = beside ? nightPlatform : night;
   return dark + ((beside ? platform : open) - dark) * day;
 }
 
 /** How far the cab's own lamp is on: the operator puts it out in the open after dark, to see out. What is left is the screens' glow. */
-export const cabLampTarget = (track, s, day = 1) => (track.kindAt(s) === 'tunnel' ? 1 : CAR.cabLight.nightLamp + (1 - CAR.cabLight.nightLamp) * day);
+export const cabLampTarget = (track, s, day = 1) => (underCover(track, s) ? 1 : CAR.cabLight.nightLamp + (1 - CAR.cabLight.nightLamp) * day);
 
 /** A value eased toward its target with time constant EASE_S, or set to it after a jump (dt Infinity). */
 function easeToward(value, target, dt) {

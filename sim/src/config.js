@@ -714,6 +714,9 @@ export const DAYLIGHT = {
   // The sky at night, linear: the dark above and the cities' glow along the horizon. The photo of West Oakland station at
   // 21:41 (https://commons.wikimedia.org/wiki/File:West_Oakland_station_at_night,_October_2011.jpg) has a brown black.
   night: { above: [0.023, 0.02, 0.018], glow: [0.017, 0.0135, 0.0125] },
+  // The cities' light that comes back from the sky after dark, on everything out of doors, linear RGB: without it whatever
+  // stood away from a street lamp was black, at the airport above all. By eye: bare concrete a little lighter than the sky.
+  nightGlow: [1, 0.91, 0.81],
   saloonAtNight: 2.8, // a lit train seen from the dark is this much brighter again, by eye
   skyLightCap: 2, // the photo's sun reaches 160,000; the sky round it stays under 2
   skyLightColour: 0.5, // of the sky's blue, how much reaches the light: at 1, concrete in shade turned as blue as paint

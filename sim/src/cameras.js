@@ -159,7 +159,7 @@ export function createCameras(canvas, track, sections, centerline, options = {})
       if (moves.waiting) return;
       byItself = views[current].due?.() ?? restart;
       moves.fade(byItself);
-    } else if (hand.holds) moves.drop(byItself); // the player has hold of the view
+    } else if (views[current].leftBehind ? hand.moves : hand.holds) moves.drop(byItself); // the player has hold of the view
     else if (!moves.waiting) {
       byItself = views[current].due?.() ?? null;
       if (byItself) moves.fade(byItself);

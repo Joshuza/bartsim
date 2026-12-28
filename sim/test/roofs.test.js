@@ -185,7 +185,7 @@ test('a roof is where that direction has it, and holds on the way back out of a 
   assert.equal(low(-12, 8), 1, 'and from over it not');
   const reverse = { fold_s: 1010 };
   assert.equal(from('San Francisco International Airport', 1, 200, 8, reverse), 1, 'on the way out, under the same roof');
-  assert.equal(from('San Francisco International Airport', 1, 290, 8, reverse), 0, 'and past its end');
+  assert.equal(from('San Francisco International Airport', 1, 370, 8, reverse), 0, 'and past its end');
 });
 
 test('under a roof the camera stays beside the train, and goes over it in one smooth move once the player has gone round', () => {
@@ -346,4 +346,23 @@ test('turned fast past the end of a long wall, the camera goes back out without 
   assert.ok(held[0] > 20, `${held[0].toFixed(1)} m closer in beside the houses`);
   assert.ok(held.at(-1) < 0.05, 'and all the way back out');
   assert.ok(fastest < 4, `${fastest.toFixed(1)} m in a frame, where the drag itself moves it up to 3 m`);
+});
+
+test('at the airport the player\'s own angle goes under the hall roof and back out slowly, at the speed the train runs there', () => {
+  const HZ = 60;
+  const SPEED = 15; // m/s, as on the bend before the hall
+  const set = stage(open(4000), [{ ...WEST_OAKLAND, name: 'San Francisco International Airport' }]);
+  const { cameras } = set;
+  cameras.show('outside');
+  set.frames(2, 1000);
+  cameras.look(-230, 0);
+  set.frames(HZ, 1000);
+  const heights = [];
+  for (let s = 1000; s < 2200; s += SPEED / HZ) {
+    set.frames(1, s);
+    heights.push(set.at().y); // over the rail
+  }
+  const inASecond = heights.slice(HZ).map((y, i) => Math.abs(y - heights[i]));
+  assert.ok(Math.max(...heights) - Math.min(...heights) > 2, `it does go in under the roof: ${Math.max(...heights).toFixed(1)} to ${Math.min(...heights).toFixed(1)} m`);
+  assert.ok(Math.max(...inASecond) < 0.9, `${Math.max(...inASecond).toFixed(1)} m up or down in a second`);
 });

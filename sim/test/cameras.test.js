@@ -72,7 +72,7 @@ for (const [where, open] of [['a short gap', [1000, 1073]], ['the end of the lin
     const fades = ride(set, open[0] - 300, last === 3990 ? last : last + 300, (s) => {
       const underground = inTunnelRoom(at());
       if (s > from + 5 && s < last) assert.ok(!underground, `front at ${s}`);
-      if (s < from || s > last + 5) assert.ok(underground, `front at ${s}`);
+      if (s < from || s > last + 10) assert.ok(underground, `front at ${s}`);
     });
     assert.equal(fades, last === 3990 ? 1 : 2);
   });

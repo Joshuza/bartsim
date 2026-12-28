@@ -3,6 +3,7 @@
 //
 // Places are metres along the track, metres left of its centre and metres above the top of rail. This
 // file has no three.js in it, so node can test it (test/outsideView.test.js).
+import { TRAIN } from './config.js';
 import { platformEnd } from './track.js';
 
 const SEARCH_SAMPLES = 60; // nearestTrackS: coarse samples, then two finer passes
@@ -87,6 +88,7 @@ const BLEND_M = 60; // a portal is this much track from fully open to fully encl
 const SHORT_COVER_M = 120;
 /** The front of a train is out of a cover this short while its last cars still go in, or soon after. Outside goes through with it. */
 export const SHORT_TUNNEL_M = 260;
+export const HIDDEN_M = 20; // from far off too, a tunnel this much longer than the train hides all of it for more than a moment
 
 const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
 export const smoothstep = (e0, e1, x) => {
@@ -106,9 +108,9 @@ export function createSpaces(sections, openStretches, stations = [], ends = [-In
   const pastEnds = ([a, b]) => [a - ends[0] < 1 ? a - BLEND_M : a, ends[1] - b < 1 ? b + BLEND_M : b];
   const open = openAir(openStretches, SHORT_COVER_M).map(pastEnds);
   // For Outside, which short roofs hide the train from (the Colma boxes, the tunnels north of MacArthur, the I-80 underpass):
-  // the open air itself, and from far off, where it goes over short tunnels, with those bridged.
+  // the open air itself, and from far off, where it goes over short tunnels, with those bridged that some of the train shows past.
   const sky = openAir(openStretches, 0).map(pastEnds);
-  const over = openAir(openStretches, SHORT_TUNNEL_M).map(pastEnds);
+  const over = openAir(openStretches, Math.min(SHORT_TUNNEL_M, TRAIN.lengthM + HIDDEN_M)).map(pastEnds);
 
   /** Whether s lies under a cover that counts as open air for its light: a lid, an underpass, a short tunnel. */
   const underCover = (s) => Boolean(stretchAt(s)) && !openStretches.some(([a, b]) => s >= a && s <= b);

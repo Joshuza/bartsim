@@ -369,7 +369,7 @@ export function createEnvironment(scene, ambient, sections, centerline, directio
       PLACE.wallLevels[1] = seated ? seatWindows : -1;
       if (track) placeMouths(mouthsNear(mouths, s, toOpen > 0), track.at);
       // The outside view gets more fill so the train can be inspected in a tunnel; in daylight the sky lights it.
-      ambient.intensity = THREE.MathUtils.lerp(outside ? LOOK.ambientOutside : LOOK.ambient, DAYLIGHT.ambient * day.sky * flash, daylight);
+      ambient.intensity = THREE.MathUtils.lerp(outside ? LOOK.ambientOutside : LOOK.ambient, DAYLIGHT.ambient * day.sky * flash + DAYLIGHT.nightGlow[1] * now.lamps, daylight);
       // From a seat the car's inside keeps most of a tunnel's fill by day: its lamps do not dim when it leaves one.
       // After dark a car at a platform is as bright inside to an eye outside it as from a seat.
       const asFromSeat = THREE.MathUtils.lerp(LOOK.ambientOutside, DAYLIGHT.carFill, daylight) / ambient.intensity;

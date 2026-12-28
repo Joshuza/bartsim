@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { KEEPS_ALPHA, PLACE } from './placeLight.js';
 import { COVER } from './coverMap.js';
-import { HALL_GLSL } from './sfoHall.js';
+import { HALL_GLSL, SAN_BRUNO } from './sfoHall.js';
 
 const STREAKS = 6000; // in the heaviest rain; lighter rain draws a share of them
 const BOX_M = 14; // the nearest streaks' box round the eye, this long each way
@@ -23,10 +23,6 @@ const WIDE_M = 0.005; // a streak up close, which the eye never has sharp; see B
 const BLUR = 0.0019; // the least width, for each metre away: the haze and the eye soften the far ones
 const NEAR_M = { cab: 0.4, other: 2.5 }; // none nearer than this: in the cab none inside the car's body, elsewhere none inside the car round a seat
 const BODY = { halfWidthM: 1.65, floorM: -0.6, roofM: 3.9 }; // round a car's body in its own frame (BART cars are 3.2 m wide)
-// San Bruno's hall is closed, but the line counts as open air at its end and in its middle, so the eye has daylight in there.
-// Between its walls and under its roof (8 m over the rails): a point on the main track at one end of the platform, the way along it, and
-// [least, most] of the metres along, to the left and up. From assets/sf/centerline_red.json and the station's model.
-const SAN_BRUNO = { at: [1732.62, 2.779, 11126.002], along: [-0.417257, -0.908789], least: [0, -4, -1.5], most: [215.9, 16, 7.8] };
 const vec = (list) => `vec${list.length}(${list.map((v) => v.toFixed(4)).join(', ')})`;
 const MAX_CARRY_MPS = 45; // the eye moves no faster than this: a bigger jump is a change of view
 const CARRY_SETTLE_S = 0.15; // how quickly the streaks follow a change of the eye's speed

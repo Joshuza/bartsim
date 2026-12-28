@@ -156,6 +156,7 @@ uniform vec4 weather;
 uniform vec4 hour;`;
 
 ShaderChunk.lights_pars_begin = `
+#define NIGHT_GLOW vec3( ${DAYLIGHT.nightGlow.map((v) => v.toFixed(3)).join(', ')} )
 uniform vec4 mouthA, mouthB;
 uniform vec3 beyondA, beyondB;
 ${DAY_GLSL}
@@ -393,6 +394,7 @@ patch('lights_fragment_begin', FILL, `#ifdef OUTDOORS
 				irradiance += coverBounce( geometryNormal );
 			#endif
 			irradiance += SKY_SEEN * dayLevels.y * hour.x * ${DAYLIGHT.ambient.toFixed(3)} * mix( ${linear(new Color().setRGB(...DAYLIGHT.groundBounce))}, ${linear(new Color(DAYLIGHT.fillColour))}, 0.5 * dot( geometryNormal, hemisphereLights[ i ].direction ) + 0.5 );
+			irradiance += SKY_SEEN * dayLevels.y * hour.y * NIGHT_GLOW * ( 0.75 + 0.25 * dot( geometryNormal, hemisphereLights[ i ].direction ) );
 			#ifdef ROOFED // by day the hall's lamps light what is outdoors in it
 				if ( underRoof ) irradiance = ( 1.0 - hour.y ) * HALL_LAMPS;
 			#endif

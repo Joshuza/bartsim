@@ -1,10 +1,13 @@
 // The cab's baked light by place (src/cabLight.js): dim in a tunnel, brighter at a platform.
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { cabLampTarget, cabLightTarget, createCabLight } from '../src/cabLight.js';
-import { CAR, DAYLIGHT, STOP, setTrain } from '../src/config.js';
+import { CAR, CAR_COUNTS, consistLength, DAYLIGHT, STOP, setTrain } from '../src/config.js';
+import { createTrack } from '../src/track.js';
 
+const haveAssets = existsSync(new URL('../../assets/sf/models.json', import.meta.url));
 const track = {
   stations: [{ s_platform_start: 1000, s_platform_end: 1200 }],
   kindAt: (s) => (s < 3000 ? 'tunnel' : 'at_grade'),
@@ -83,4 +86,21 @@ test('after dark the cab light is off in the open, and underground it stays as i
     assert.equal(cabLampTarget(under, 500, day), 1);
   }
   assert.equal(cabLampTarget(open, 4000, 1), 1);
+});
+
+// The line counts as open air in parts of San Bruno's hall and all of SFO's, so a short train's cab went as dark there as in the open.
+test('after dark the cab is lit in a closed station, whatever the length of the train', { skip: !haveAssets && 'no models' }, () => {
+  const read = (name) => createTrack(JSON.parse(readFileSync(new URL(`../../assets/sf/${name}.json`, import.meta.url))));
+  for (const [name, halls] of [['centerline_red', ['San Bruno', 'San Francisco International Airport']], ['centerline_red_toward_millbrae', ['San Bruno', 'San Francisco International Airport']]]) {
+    const line = read(name);
+    for (const station of line.stations.filter((st) => halls.includes(st.name))) {
+      for (let cars = CAR_COUNTS.min; cars <= CAR_COUNTS.max; cars++) {
+        const s = line.stopPoint(station, consistLength(cars));
+        assert.equal(cabLightTarget(line, s, 0), CAR.cabLight.platform, `${name}, ${station.name}, ${cars} cars`);
+        assert.equal(cabLampTarget(line, s, 0), 1, `${name}, ${station.name}, ${cars} cars: the lamp`);
+      }
+    }
+    const open = line.stations.find((st) => st.name === 'Daly City');
+    assert.equal(cabLightTarget(line, line.stopPoint(open), 0), CAR.cabLight.nightPlatform, 'an open platform as before');
+  }
 });

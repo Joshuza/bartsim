@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { createCameras } from './cameraStage.js';
 import { AUDIO, TRAIN } from '../src/config.js';
 import { openStretches } from '../src/environment.js';
-import { SHORT_TUNNEL_M } from '../src/outsideView.js';
+import { HIDDEN_M, SHORT_TUNNEL_M } from '../src/outsideView.js';
 import { createTrack, loadChained, platformEnd, sectionsAlong } from '../src/track.js';
 import { OUT_M } from '../src/views/outside.js';
 import { LINES } from '../src/ui/routes.js';
@@ -18,6 +18,7 @@ const SLOW_MPS = 4;
 const GAP_M = 60; // two covers with less open air than this between them are one (outsideView.js)
 const BEFORE_M = 30; // the ride begins this far before the cover, past Balboa Park's platform, and ends as far after the view is outside again
 const STILL_S = 0.5; // it may stand still this long: the picture is going dark
+const ROOM_M = 6; // a cover this much longer than the train takes all of it, and is watched from its mouth until then (tunnelMouth.test.js)
 const SHOWN_S = 2; // and what comes between two dark moments shows for this long at the least, at the speed limit
 
 async function lineOf({ centerlineUrl }) {
@@ -48,6 +49,7 @@ function rideThrough({ data, track, sections }, [a, b], end, mps, zoom) {
   if (zoom) cameras.zoom(zoom);
   if (end < 0) cameras.nextSpot();
   for (let i = 0; i < 2 * HZ; i++) frame(from);
+  const watchedInM = end > 0 && b - a > TRAIN.lengthM + ROOM_M ? TRAIN.lengthM + ROOM_M + STILL_S * mps : 0;
   const last = cameras.camera.position.clone();
   let [still, longest, dark, farthest] = [0, 0, false, 0];
   const darkAt = [];
@@ -56,10 +58,10 @@ function rideThrough({ data, track, sections }, [a, b], end, mps, zoom) {
     const isDark = Number(canvas.style.opacity || 1) < 0.02;
     if (isDark && !dark) darkAt.push(t);
     dark = isDark;
-    still = cameras.camera.position.distanceTo(last) < (0.2 * mps) / HZ ? still + 1 / HZ : 0;
+    still = s - a > watchedInM && cameras.camera.position.distanceTo(last) < (0.2 * mps) / HZ ? still + 1 / HZ : 0;
     longest = Math.max(longest, still);
     last.copy(cameras.camera.position);
-    if (s - behind > a && s - behind < b) farthest = Math.max(farthest, Math.abs(cameras.s - (s - behind))); // other tunnels may be close before and after it
+    if (s - behind > a + watchedInM && s - behind < b) farthest = Math.max(farthest, Math.abs(cameras.s - (s - behind))); // other tunnels may be close before and after it
   }
   return { longest, darkAt, farthest };
 }
@@ -92,7 +94,9 @@ for (const direction of LINES.find((line) => line.id === 'red').directions) {
 
   test(`from 100 m off it goes on over them without a cut, on ${direction.centerlineUrl.split('/').pop()}`, { skip: !haveAssets && 'no models' }, async () => {
     const line = await lineOf(direction);
-    for (const cover of line.covers) {
+    const bridged = line.covers.filter(([a, b]) => b - a <= TRAIN.lengthM + HIDDEN_M); // a longer one hides the whole train (tunnelMouth.test.js)
+    assert.ok(bridged.length >= 3, `${bridged.length} covers`);
+    for (const cover of bridged) {
       const { longest, darkAt } = rideThrough(line, cover, 1, line.track.limitAt(cover[0]), 5);
       assert.deepEqual([longest <= STILL_S, darkAt.length], [true, 0], `s ${cover.map(Math.round).join(' to ')}`);
     }

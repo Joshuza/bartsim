@@ -38,7 +38,11 @@ OUT = ROOT / "assets" / "sf" / "lamps.bin"
 FAR_M = 2200.0
 SPACING_M = {"residential": 48.0, "unclassified": 48.0, "living_street": 48.0, "tertiary": 42.0, "secondary": 38.0, "primary": 38.0, "trunk": 40.0}
 SIDE_M = {"residential": 5.6, "unclassified": 5.6, "living_street": 4.5, "tertiary": 6.8, "secondary": 8.5, "primary": 9.5, "trunk": 10.0}
-SIDE_STREETS = ("residential", "unclassified", "living_street")
+SIDE_STREETS = ("residential", "unclassified", "living_street", "service")
+# The roads round the airport's terminals and its freeway interchange are lit all along, unlike the service roads and freeways
+# elsewhere: the stretch of the line beside them, how far from it, and the lamps' spacing and distance from the middle (ASSUMED).
+AIRPORT_S, AIRPORT_M = (-17_000.0, -13_900.0), 900.0
+AIRPORT_SPACING_M, AIRPORT_SIDE_M = {"service": 55.0, "motorway": 60.0}, {"service": 5.0, "motorway": 9.0}
 MAPPED_NEAR_M = 45.0  # no assumed lamp this near one the map has
 APART_M = 14.0  # nor two assumed ones this near each other, where streets meet
 HEAD_M = np.array([8.5, 10.5, 18.0])  # the light over the ground, by kind
@@ -132,9 +136,10 @@ def along(street: shapely.LineString, metres: np.ndarray) -> np.ndarray:
 def assumed_lamps(streets: list[tuple[str, shapely.LineString]]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """(x, y, kind, metres out) of a lamp every SPACING_M along the streets SIDE_M out on alternating sides, the places on their
     middle lines they stand by, and the way out to them from there (unit vectors)."""
+    spacing, side = SPACING_M | AIRPORT_SPACING_M, SIDE_M | AIRPORT_SIDE_M
     lamps, middles, outs = [], [], []
     for kind, street in streets:
-        at = np.arange(SPACING_M[kind] / 2, street.length, SPACING_M[kind])
+        at = np.arange(spacing[kind] / 2, street.length, spacing[kind])
         at = at if len(at) else np.array([street.length / 2])
         way = along(street, at + 1) - along(street, at - 1)
         way /= np.maximum(np.hypot(*way.T), 1e-6)[:, None]
@@ -142,7 +147,7 @@ def assumed_lamps(streets: list[tuple[str, shapely.LineString]]) -> tuple[np.nda
         middle = along(street, at)
         middles.append(middle)
         outs.append(out)
-        lamps.append(np.column_stack([middle + SIDE_M[kind] * out, np.full(len(at), float(kind not in SIDE_STREETS)), np.full(len(at), SIDE_M[kind])]))
+        lamps.append(np.column_stack([middle + side[kind] * out, np.full(len(at), float(kind not in SIDE_STREETS)), np.full(len(at), side[kind])]))
     return np.concatenate(lamps), np.concatenate(middles), np.concatenate(outs)
 
 
@@ -242,11 +247,15 @@ def street_lamps(line: rg.Line, near_open: cKDTree, ground: ds.Footprints, withi
 
     things = pq.read_table(ROOT / "data/far_world/map/infrastructure.parquet", columns=["class", "wkb"]).to_pylist()
     mapped = shapely.get_coordinates(shapely.centroid(local(np.array([t["wkb"] for t in things if t["class"] == "street_lamp"], object))))
+    s = line.measure(line.xy)[0]
+    airport = shapely.LineString(line.xy[(s > AIRPORT_S[0]) & (s < AIRPORT_S[1])][::20]).buffer(AIRPORT_M)
     streets = []
     for row in pq.read_table(ROOT / "data/far_world/map/roads.parquet").to_pylist():
-        if row["subtype"] != "road" or row["class"] not in SPACING_M or any(v in str(row["road_flags"]) for v in ("is_bridge", "is_tunnel")):
+        if row["subtype"] != "road" or row["class"] not in SPACING_M | AIRPORT_SPACING_M or any(v in str(row["road_flags"]) for v in ("is_bridge", "is_tunnel")):
             continue
         street = local(row["wkb"])
+        if row["class"] not in SPACING_M and not airport.intersects(street):
+            continue
         if street.length >= 15 and near_open.query([street.centroid.x, street.centroid.y])[0] <= FAR_M + 400 and (within is None or within.intersects(street)):
             streets.append((row["class"], street))
     assumed, middles, outs = assumed_lamps(streets)

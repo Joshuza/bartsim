@@ -25,6 +25,18 @@ export function inHall({ x, y, z }) {
   return within(HALL_BOX.s, HALL.s0 + dx * ax + dz * az) && within(HALL_BOX.l, dx * az - dz * ax) && within(HALL_BOX.up, up);
 }
 
+// San Bruno's hall is closed, but the line counts as open air at its end and in its middle, so the eye has daylight in there.
+// Between its walls and under its roof (8 m over the rails): a point on the main track at one end of the platform, the way along it, and
+// [least, most] of the metres along, to the left and up. From assets/sf/centerline_red.json and the station's model.
+export const SAN_BRUNO = { at: [1732.62, 2.779, 11126.002], along: [-0.417257, -0.908789], least: [0, -4, -1.5], most: [215.9, 16, 7.8] };
+
+/** Whether a place is in a closed, lit hall where the line counts as open air: SFO's or San Bruno's. After dark it is as bright as an underground station. */
+export function inClosedHall(at) {
+  const { along: [ax, az], least, most } = SAN_BRUNO;
+  const [dx, up, dz] = [at.x - SAN_BRUNO.at[0], at.y - SAN_BRUNO.at[1], at.z - SAN_BRUNO.at[2]];
+  return inHall(at) || [dx * ax + dz * az, dx * az - dz * ax, up].every((v, i) => v > least[i] && v < most[i]);
+}
+
 const number = (v) => v.toFixed(4);
 const vec3 = (list) => `vec3( ${list.map(number).join(', ')} )`;
 const ends = (i) => vec3([HALL_BOX.s[i] - HALL.s0, HALL_BOX.l[i], HALL_BOX.up[i]]);

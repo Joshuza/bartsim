@@ -69,6 +69,7 @@ SINK_M = 3.0  # walls carry on this far below the ground, so none floats on a sl
 
 # name: (roughness, metal, glow). Colour comes from the faces.
 MATERIALS = {"matte": (0.85, 0.0, 0.0), "concrete": (0.85, 0.0, 0.0), "metal": (0.42, 0.7, 0.0), "glass": (0.12, 0.45, 0.0), "lit": (0.6, 0.0, 0.9),
+             "floodlit": (0.85, 0.0, 0.0),  # a wall with lamps on it after dark (sim/src/landmarkGlass.js)
              "street_paint": (0.85, 0.0, 0.0),  # lines on paving, which the sim draws as if a little nearer (landmarks.js)
              "container": (0.6, 0.0, 0.0),  # painted box steel; the sim shades its ribs and weather (containerSteel.js)
           "yard_paving": (0.9, 0.0, 0.0)}  # a terminal's asphalt, which the sim draws a little nearer, as it does street_paint

@@ -10,7 +10,7 @@ import { smoothstep } from '../outsideView.js';
 const WALLS = {
   north: [
     { by: 'Daly City', from: -1235, to: -947, side: -1, clear: 4, up: 12, top: 14 }, // the cut's side south of Daly City
-    { by: 'San Francisco International Airport', from: 1066, to: 1398, side: 1, clear: 3.8, top: 8 }, // the other tracks' viaduct
+    { by: 'San Francisco International Airport', from: 1066, to: 1398, side: 1, clear: 3.8, top: 8, ease: 220 }, // the other tracks' viaduct, passed at full speed on a bend
     { by: 'Daly City', from: 369, to: 553, side: -1, clear: 11.2, top: 6 },
     { by: 'Balboa Park', from: -852, to: -564, side: 1, clear: 6, top: 8 },
     { by: 'Balboa Park', from: 276, to: 464, side: 1, clear: 7.8, top: 6 },
@@ -46,10 +46,10 @@ export function createLongWalls(track) {
      * @param {{s: number, l: number, h: number}} eye the camera: along the track, to its left, over the rail
      */
     at({ s, l, h }) {
-      const wall = walls.find(({ from, to, side }) => side * l > 0 && s > from - EASE_M && s < to + EASE_M);
+      const wall = walls.find(({ from, to, side, ease = EASE_M }) => side * l > 0 && s > from - ease && s < to + ease);
       if (!wall) return { clear: Infinity, up: 0, share: 0 };
-      const { from, to, clear, up = 0, top } = wall;
-      const along = smoothstep(from - EASE_M, from, s) * (1 - smoothstep(to, to + EASE_M, s));
+      const { from, to, clear, up = 0, top, ease = EASE_M } = wall;
+      const along = smoothstep(from - ease, from, s) * (1 - smoothstep(to, to + ease, s));
       return { clear, up, share: along * (1 - smoothstep(top, top + OVER_M, h)) * (1 - smoothstep(...FAR_M, Math.hypot(l, h))) };
     },
   };
