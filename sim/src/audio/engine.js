@@ -29,7 +29,7 @@
 import { AUDIO, CAR, STOP } from '../config.js';
 import { firstClick, holdSound, quietOnLeaving } from './firstClick.js';
 import { addCeiling, activeRmsDb, clipGainDb, createClipBank, createGlide, createSleepingLink, dbToGain, glide, glideTailS, impulseResponse, fadeOutOnce, loudestMomentS, pastFastestLoop, playOnce, seamlessLoop, startLoop, within } from './layers.js';
-import { AIR_HORN_RELEASE_S, createHorn } from './horn.js';
+import { AIR_HORN_RELEASE_S, createHorn, createHornEcho } from './horn.js';
 import { createBusker } from './busker.js';
 import { stretchDb, stretchToneDb } from './cues.js';
 import { createEscalatorSound } from './escalator.js';
@@ -299,6 +299,9 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
   otherTrackIn.connect(trainIn);
   const hornOut = context.createGain();
   hornOut.connect(trainBus);
+  if (manifest.clips.some(({ role }) => role === 'horn_held' || role === 'air_horn')) {
+    hornOut.connect(createHornEcho(context)).connect(trainBus);
+  }
   const cabBus = context.createGain(); // the doors and the announcer, each at its own level
   trainBus.connect(master);
   cabBus.connect(master);

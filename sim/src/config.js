@@ -490,10 +490,8 @@ export const AUDIO = {
     // The voices, measured against the ride in the running sim (scripts/speech-mix.mjs): the train's announcer about 10 dB over the ride at 45 mph in a bored
     // tunnel with the ride ducked (speechDuckDb), where at 15 dB it was too loud to listen to; the platform's 12 dB over a standing train with
     // its doors open.
-    horn: 4, horn_held: 4, // heard over the train at full speed, as loud in every view (engine.js: past both balances)
-    // The air horn, 2.3 dB over the electronic horn: the median blast of each in bartchives' 9MYlwZFR7Xg, one
-    // camera in one cab, the operator's "louder" horn.
-    air_horn: 6.3,
+    horn: 7, horn_held: 7, // +3 dB for the electronic horn
+    air_horn: 12.3, // +6 dB for the louder air horn on A
     train_voice: 3, platform_voice: 8, escalator: -18,
     // The platform crowd with crowdRefCount people waiting; it follows the rider sim's count, 3 dB a doubling.
     // Set against an arriving train as in weekday evening-commute videos on the Montgomery Street platform, about 35 dB

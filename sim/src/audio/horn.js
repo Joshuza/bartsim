@@ -17,6 +17,18 @@ const LATE_S = 0.5; // the longest a frame is expected to be held (layers.js)
 export const SEAM_S = 0.02;
 const seamed = new WeakSet(); // the recordings whose loop is already joined
 
+/** A wet-only echo for both horns, with a finite tail after the horn is released. */
+export function createHornEcho(context) {
+  const taps = [[0.19, 0.27], [0.37, 0.13], [0.59, 0.06]];
+  const response = context.createBuffer(1, Math.ceil(context.sampleRate * 0.60), context.sampleRate);
+  const samples = response.getChannelData(0);
+  for (const [seconds, gain] of taps) samples[Math.round(context.sampleRate * seconds)] = gain;
+  const echo = context.createConvolver();
+  echo.normalize = false;
+  echo.buffer = response;
+  return echo;
+}
+
 /**
  * Join a recording's loop once, in place: the decoded buffer is the browser's own, at its own rate.
  * @returns {[number, number]} where to loop, in seconds: on whole samples, as Chrome and Safari play one sample too many

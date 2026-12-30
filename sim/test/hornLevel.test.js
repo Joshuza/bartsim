@@ -109,6 +109,17 @@ test('the air horn plays on its own key at its own level, louder than the electr
   assert.ok(AUDIO.mixDb.air_horn > AUDIO.mixDb.horn_held, 'louder than the electronic horn');
   audio.horn(true);
   assert.equal(context.sources.length, 2, 'the electronic horn sounds beside it');
+  for (const source of context.sources) {
+    const [level] = source.to;
+    const [hornBus] = level.to;
+    const echo = [...hornBus.to].find((node) => node.type === 'reverb');
+    assert.ok(echo, 'both horns feed the echo');
+    assert.equal(echo.normalize, false, 'echo taps keep their relative gain');
+    const response = echo.buffer.getChannelData(0);
+    const taps = [0.19, 0.37, 0.59].map((s) => response[Math.round(s * RATE)]);
+    assert.ok(taps[0] > taps[1] && taps[1] > taps[2] && taps[2] > 0, 'three fading repeats');
+    assert.ok(waysOut([...echo.to][0], context.destination).length, 'the repeats reach the master mix');
+  }
   audio.horn(false);
   audio.airHorn(false);
 });
