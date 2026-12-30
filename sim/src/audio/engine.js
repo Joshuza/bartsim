@@ -81,6 +81,7 @@ const PLATFORM_LATERAL_M = 4; // the platform edge is about this far to the side
 const PLATFORM_PAN = 0.8;
 const OFF_THE_TRACK_M = 30; // a listener this far from the track is in the open air, whatever the train is in
 const ANNOUNCER_GLIDE_S = 0.5; // the announcer's level follows the train's speed over about this long
+const TUNNEL_HORN_BOOST = dbToGain(3); // the horns carry more in a tunnel
 const LISTENER_GLIDE_S = 0.12; // from one view's levels to another's
 const STRETCH_FADE_S = 2; // a louder or quieter stretch (AUDIO.stretches) comes in over about this long, leaving a station
 const C_CAR_FADE_S = 0.4; // one car's motors give way to the next car's over about this long
@@ -594,7 +595,7 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
 
   function updateLayers(levels, ear) {
     inside = ear.inside;
-    [ownTrain, ownCar, hornOut].forEach((node) => glide(context, node.gain, ear.train, LISTENER_GLIDE_S));
+    [ownTrain, ownCar].forEach((node) => glide(context, node.gain, ear.train, LISTENER_GLIDE_S));
     [air, carAir].forEach((filter) => glide(context, filter.frequency, ear.trainHz, LISTENER_GLIDE_S));
     glide(context, stretch.gain, dbToGain(stretchDb(AUDIO.stretches, levels.between)), STRETCH_FADE_S);
     glide(context, stretchTone.gain, stretchToneDb(AUDIO.stretches, levels.between), STRETCH_FADE_S);
@@ -612,6 +613,8 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
     // Lower at a stand only on board, where that was measured: on a platform "The doors are closing" was lost.
     glide(context, announcerBus.gain, ear.inside ? dbToGain(alongDb(AUDIO.announcerDb, speedMph)) : 1, ANNOUNCER_GLIDE_S);
     const open = ROLLING_OPEN_SPACES.has(levels.space);
+    const hornBoost = levels.space === 'tunnel' || levels.space === 'box' ? TUNNEL_HORN_BOOST : 1;
+    glide(context, hornOut.gain, ear.train * hornBoost, LISTENER_GLIDE_S);
     for (const gate of hornEchoGates) glide(context, gate, open ? 0 : 1, LISTENER_GLIDE_S);
     // In the Transbay Tube its own roar takes over from the tunnel's wheels, over AUDIO.tubeFadeS.
     const now = context.currentTime;

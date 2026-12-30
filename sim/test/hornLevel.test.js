@@ -118,13 +118,14 @@ test('the air horn plays on its own key at its own level, louder than the electr
     assert.ok(send, 'both horns feed the echo');
     const [echo] = send.to;
     const [wet] = echo.to;
-    for (const [space, heardSpace, expected] of [
-      ['open', 'open', 0], ['tunnel', 'open', 1], ['box', 'box', 1],
-      ['station', 'station', 1], ['cut', 'tunnel', 0], ['open', 'open', 0],
+    for (const [space, heardSpace, expected, boostDb] of [
+      ['open', 'open', 0, 0], ['tunnel', 'open', 1, 3], ['box', 'box', 1, 3],
+      ['station', 'station', 1, 0], ['cut', 'tunnel', 0, 0], ['open', 'open', 0, 0],
     ]) {
       at(space, heardSpace);
       assert.equal(send.gain.value, expected, `echo input in ${space}`);
       assert.equal(wet.gain.value, expected, `echo output in ${space}`);
+      assert.ok(Math.abs(toDb(hornBus.gain.value) - boostDb) < 0.01, `horn boost in ${space}`);
     }
     assert.equal(echo.normalize, false, 'echo taps keep their relative gain');
     const response = echo.buffer.getChannelData(0);
