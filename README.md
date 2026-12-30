@@ -44,6 +44,8 @@ The finished 3D models aren't here because they're too large for a git repositor
 
 Install the LTS version of [Node.js](https://nodejs.org) (22.12 or later).
 
+**One-click download on Windows:** Save [Download and Play BART Simulator.cmd](https://raw.githubusercontent.com/Joshuza/bartsim/main/Download%20and%20Play%20BART%20Simulator.cmd) once. When you double-click it, it downloads the latest ZIP from GitHub, extracts it into a fresh folder under `%LOCALAPPDATA%\BART Simulator\Builds`, and calls the game launcher. You still need Node.js installed. To replay that version without downloading it again, use **Play BART Simulator.cmd** in the game folder printed by the downloader.
+
 **On Windows**, extract the ZIP and double-click **Play BART Simulator.cmd** in the extracted folder. It installs dependencies when needed, picks an available local port, and opens the game in your default browser. Keep the launcher window open while playing.
 
 **From Windows Command Prompt**, open the extracted folder containing `Play BART Simulator.cmd` in File Explorer. Press **Alt+D**, type `cmd`, and press **Enter**. In the new window, run:
