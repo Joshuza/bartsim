@@ -46,7 +46,15 @@ Install the LTS version of [Node.js](https://nodejs.org) (22.12 or later).
 
 **On Windows**, extract the ZIP and double-click **Play BART Simulator.cmd** in the extracted folder. It installs dependencies when needed, picks an available local port, and opens the game in your default browser. Keep the launcher window open while playing.
 
-**From a terminal**, go to the extracted repository and run:
+**From Windows Command Prompt**, open the extracted folder containing `Play BART Simulator.cmd` in File Explorer. Press **Alt+D**, type `cmd`, and press **Enter**. In the new window, run:
+
+```bat
+".\Play BART Simulator.cmd"
+```
+
+In PowerShell, use `& ".\Play BART Simulator.cmd"` from the same folder.
+
+**To start Vite manually**, go to the extracted repository and run:
 
 ```sh
 cd sim
