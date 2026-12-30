@@ -3,6 +3,7 @@
 // stand-in for Web Audio; levels are the gain from a recording to the speakers, without the reverb.
 // Run with: npm test
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { announcementFor } from '../src/audio/announcements.js';
 import { ARRIVALS_DIP_DB, chimeLevel, createListener } from '../src/audio/listener.js';
@@ -69,7 +70,7 @@ Object.assign(globalThis, {
   fetch: async (url) => new Response(new ArrayBuffer(String(url).includes('crowd') ? CROWD_S : String(url).includes('arrives') ? ARRIVES_S : String(url).includes('chime') ? CHIME_S : String(url).includes('leaves') ? DOOR_S : LINE_S)),
 });
 test.after(() => Object.assign(globalThis, before));
-const { createAudio } = await import('../src/audio/engine.js');
+const { createAudio, loadAudioManifest } = await import('../src/audio/engine.js');
 const audio = await createAudio({ clips: [{ role: 'door_chime', url: 'chime' }, { role: 'door_close', url: 'leaves' }, { role: 'crowd', url: 'crowd', loop: true }, { role: 'announcement', voice: arrives.voice, words: arrives.text, url: 'arrives' }, ...Object.entries(LINES).map(([url, { voice, words }]) => ({ role: 'announcement', voice, words, url }))] }, undefined, undefined, [station('Powell Street', 100)]);
 await audio.start();
 await audio.loadLater();
@@ -228,15 +229,25 @@ test('on the platform the old cars\' chime is 7 dB lower, so a platform call sta
 
 
 test('the A-car announcement replaces the chime, while the C car keeps its chime', async (t) => {
-  t.after(() => setTrain('fotf'));
+  const fetchRecording = globalThis.fetch;
+  t.after(() => {
+    setTrain('fotf');
+    globalThis.fetch = fetchRecording;
+  });
+  const shipped = JSON.parse(await readFile(new URL('../../assets/audio/manifest.json', import.meta.url), 'utf8'));
+  const warning = shipped.clips.find((clip) => clip.role === 'legacy_a_closing_announcement');
+  assert.ok(warning, 'the recording is listed in the actual manifest');
   const clips = [
     { role: 'door_chime', url: 'chime' },
     { role: 'door_close', url: 'leaves' },
-    { role: 'legacy_a_closing_announcement', ...LINES.closing, url: 'legacy-a-warning' },
+    warning,
   ];
+  globalThis.fetch = (url, options) => String(url).endsWith('/manifest.json')
+    ? Promise.resolve(Response.json({ clips }))
+    : fetchRecording(url, options);
   for (const kind of ['legacy', 'legacy_c']) {
     setTrain(kind);
-    const engine = await createAudio({ clips });
+    const engine = await createAudio(await loadAudioManifest());
     await engine.start();
     const update = standAt('cab', {}, engine);
     const earlier = new Set(context.sources);

@@ -44,7 +44,7 @@ import { createTractionPlayer } from './traction.js';
 import { createWeatherSound, isHeardIn } from './weatherSound.js';
 import { fetchAsset } from '../fetchAsset.js';
 import { createRest, frameRoom, spend } from '../nextFrame.js';
-import { TRAINS, familyOf, isCCar, isSilenced } from '../trains.js';
+import { TRAINS, familyOf, isCCar, isLegacyAClosing, isSilenced } from '../trains.js';
 import { BUSKER_SOUND } from '../peopleStaff.js';
 
 const SPACES = ['tunnel', 'box', 'station', 'cut', 'open'];
@@ -105,7 +105,6 @@ const WAKE_HOLD_MS = 1000; // a station sound held while the sound wakes after a
 const MEASURE_MS = 1; // of a frame's spread-out work: one recording a frame
 const PLATFORM_SEED = 99; // the noise the platform's reverb is made from
 
-const isLegacyAClosing = (clip) => clip.role === 'legacy_a_closing_announcement';
 const isAnnouncement = (clip) => clip.role === 'announcement' || isLegacyAClosing(clip);
 // Not heard until the train is under way: the loading screen does not wait for them (loadLater).
 const LATER_ROLES = new Set(['other_door_open', 'other_door_chime', 'other_rolling', 'opposite_arrival', 'opposite_departure', 'passing', 'escalator', 'freeway', 'squeal', 'flange', 'horn', 'horn_held', 'air_horn', 'rain', 'wiper', 'thunder']);

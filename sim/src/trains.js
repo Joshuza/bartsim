@@ -395,5 +395,9 @@ export function trainOfTrip(tripId, players) {
 /** The id of the train asked for, or the Fleet of the Future's when there is none such. */
 export const trainId = (id) => (Object.hasOwn(TRAINS, id ?? '') ? id : 'fotf');
 
-/** Whether a recording is a voice on board a train where nobody speaks (sound.onBoardVoice): its own train's, or the one given. */
-export const isSilenced = (clip, train = clip.train) => clip.voice === 'train' && TRAINS[train]?.sound?.onBoardVoice === false;
+/** The A-car warning is allowed through even where the other onboard voices are muted. */
+export const isLegacyAClosing = (clip) => clip.role === 'legacy_a_closing_announcement';
+
+/** Whether a train mutes this onboard voice recording. */
+export const isSilenced = (clip, train = clip.train) =>
+  clip.voice === 'train' && !isLegacyAClosing(clip) && TRAINS[train]?.sound?.onBoardVoice === false;
