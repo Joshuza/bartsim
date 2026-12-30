@@ -79,13 +79,13 @@ test('in a passenger car the body layer is left out, the subway recordings carry
 
   ride(false, 3);
   assert.ok(heard(TAG.body) > 0 && heard(TAG.tunnel) > 0, 'in the cab the wheels and the body are heard');
-  const running = [heard(TAG.body), heard(TAG.tunnel)];
+  const bodyBefore = heard(TAG.body);
+  const wheelsBefore = heard(TAG.tunnel);
   levels.stationEntry = 1;
   ride(false, 0.1, 0);
-  for (const [i, tag] of [TAG.body, TAG.tunnel].entries()) {
-    const dropDb = 20 * Math.log10(heard(tag) / running[i]);
-    assert.ok(Math.abs(dropDb + 6) < 0.5, `ride layer ${tag} changed by ${dropDb.toFixed(2)} dB`);
-  }
+  const wheelDropDb = 20 * Math.log10(heard(TAG.tunnel) / wheelsBefore);
+  assert.ok(Math.abs(wheelDropDb + 6) < 0.5, `wheels changed by ${wheelDropDb.toFixed(2)} dB`);
+  assert.ok(Math.abs(20 * Math.log10(heard(TAG.body) / bodyBefore)) < 0.5, 'the body drone keeps its level');
   levels.stationEntry = 0;
   ride(true, 3);
   assert.ok(heard(TAG.tunnel) > 0, 'in a passenger car the wheels are heard');
