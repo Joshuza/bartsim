@@ -35,6 +35,7 @@ export function createCues() {
       electricBrake: 0, // 0..1 braking above the friction hand-over speed (motor whine while braking)
       frictionBrake: 0, // 0..1 friction brake at low speed
       squeal: 0, // 0..1 wheel squeal on tight curves
+      stationEntry: 0, // 0..1 from the approach into the next platform
       space: 'tunnel', // the space the train is in
       tube: false, // whether that space is the Transbay Tube, which has its own roar (engine.js rollingTube)
       heardSpace: 'tunnel', // and the listener (listener.js), for the reverb
@@ -157,6 +158,9 @@ export function updateCues(cues, run, track, route, heardS = run.train.s) {
   const { squeal } = AUDIO;
   const levels = cues.levels;
   levels.speedMph = mph;
+  levels.stationEntry = run.phase === 'running' && next && train.s <= platformEnd(next)
+    ? ramp(train.s - next.s_platform_start, -90, 30)
+    : 0;
   levels.accelMphPerS = train.a / MPH;
   levels.power = Math.max(train.effort, 0);
   // How the train shares its braking (train.js): the electric brake at speed, the

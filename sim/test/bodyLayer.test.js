@@ -69,16 +69,24 @@ test('in a passenger car the body layer is left out, the subway recordings carry
   await audio.start();
   const levels = { speedMph: 46, frictionBrake: 0, electricBrake: 0, squeal: 0, tube: false, space: 'tunnel', heardSpace: 'tunnel', platformOffsetM: null, platformSide: 'left', platformStation: null, otherTrack: { shared: true, side: 'left' } };
   const heard = (tag) => context.sources.filter((s) => s.buffer?.tag === tag && !s.stopped).reduce((sum, s) => sum + gainOut(s, context.destination), 0);
-  const ride = (passenger, seconds) => {
+  const ride = (passenger, seconds, stepS = 0.1) => {
     const ear = { inside: true, passenger, train: 1, trainHz: 18000, cab: 1, platform: 1, sealed: true, s: 0, distance: () => 0, side: () => 0 };
     for (let i = 0; i < seconds * 10; i++) {
-      context.currentTime += 0.1;
+      context.currentTime += stepS;
       audio.update({ levels, events: [] }, ear, []);
     }
   };
 
   ride(false, 3);
   assert.ok(heard(TAG.body) > 0 && heard(TAG.tunnel) > 0, 'in the cab the wheels and the body are heard');
+  const running = [heard(TAG.body), heard(TAG.tunnel)];
+  levels.stationEntry = 1;
+  ride(false, 0.1, 0);
+  for (const [i, tag] of [TAG.body, TAG.tunnel].entries()) {
+    const dropDb = 20 * Math.log10(heard(tag) / running[i]);
+    assert.ok(Math.abs(dropDb + 6) < 0.5, `ride layer ${tag} changed by ${dropDb.toFixed(2)} dB`);
+  }
+  levels.stationEntry = 0;
   ride(true, 3);
   assert.ok(heard(TAG.tunnel) > 0, 'in a passenger car the wheels are heard');
   assert.equal(heard(TAG.body), 0, 'and not the body');

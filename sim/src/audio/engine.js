@@ -49,6 +49,8 @@ import { BUSKER_SOUND } from '../peopleStaff.js';
 
 const SPACES = ['tunnel', 'box', 'station', 'cut', 'open'];
 const ROLLING_OPEN_SPACES = new Set(['cut', 'open']); // spaces where open-air wheel recordings fit better
+const STATION_ENTRY_CUT_DB = { legacy: 4, fotf: 6 };
+const STATION_ENTRY_GLIDE_S = 0.5;
 const MOTOR_BED_MPH = 20;
 // The motor layer under loops recorded under power: as good as silent (-60 dB), without a log of zero.
 const MOTOR_GIVE_FLOOR = 0.001;
@@ -290,9 +292,13 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
   stretch.connect(stretchTone).connect(trainIn);
   const [ownTrain, air] = farOff(context, stretch);
   const [ownCar, carAir] = farOff(context, carIn);
+  // Reduce the moving train as it enters a station without lowering its PA, air
+  // release, door sounds or horns.
+  const rideIn = context.createGain();
+  rideIn.connect(ownTrain);
   // Its wheels and the bore's drone. In the Transbay Tube the wheels are the Tube's own recordings (rollingTube).
   const wheelsIn = context.createGain();
-  wheelsIn.connect(ownTrain);
+  wheelsIn.connect(rideIn);
   // The other track's trains. Their levels were set as heard through a car with its doors shut, as they are between
   // stations, and stand as they were from outside the cars. Inside a car they are OTHER_TRAIN_SHUT of that with its doors
   // shut, and come in by as much as the platform does when the doors stand open (THROUGH_THE_CAR).
@@ -420,7 +426,7 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
   }
 
   /** The measured inverter and motor tones (traction.js). */
-  const traction = (states = toneMap?.states) => (states ? createTractionPlayer(context, { ...toneMap, states }, AUDIO.mixDb.traction, ownTrain) : null);
+  const traction = (states = toneMap?.states) => (states ? createTractionPlayer(context, { ...toneMap, states }, AUDIO.mixDb.traction, rideIn) : null);
 
   /**
    * The loops of a role, all playing at once. `add` starts more of them, for recordings that come in later.
@@ -469,8 +475,8 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
     const players = [
       ['escalator', 'escalators', (list) => createEscalatorSound(context, list, [platformDry, platformWet])],
       ['passing', 'passing', (list) => createPassingPlayer(context, list, otherTrackIn)],
-      ['flange', 'flange', (list) => createPlacedBursts(context, list, ownTrain)], // where recorded
-      ['squeal', 'squeal', (list) => createSquealBursts(context, list, ownTrain)], // now and then, in bursts
+      ['flange', 'flange', (list) => createPlacedBursts(context, list, rideIn)], // where recorded
+      ['squeal', 'squeal', (list) => createSquealBursts(context, list, rideIn)], // now and then, in bursts
     ];
     return {
       // A station's own sound, such as the freeway beside MacArthur: each loop is heard only at the stations it names.
@@ -542,7 +548,7 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
   const SINGLE_BANKS = {
     // The motors' and gears' broadband rumble under the traction tones, measured against the
     // rides powering at 10 to 35 mph, so it counts as recorded at MOTOR_BED_MPH.
-    motorBed: () => bank('motor_bed', byRole('motor_bed').map((clip) => ({ ...clip, speed_mph: MOTOR_BED_MPH })), ownTrain),
+    motorBed: () => bank('motor_bed', byRole('motor_bed').map((clip) => ({ ...clip, speed_mph: MOTOR_BED_MPH })), rideIn),
     // The bore's drone under the wheels: rises with speed, silent at a stand
     // and in the open air.
     body: () => bank('body', byRole('body'), bandPass(context, BODY_BAND_HZ, wheelsIn)),
@@ -597,6 +603,7 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
     inside = ear.inside;
     [ownTrain, ownCar].forEach((node) => glide(context, node.gain, ear.train, LISTENER_GLIDE_S));
     [air, carAir].forEach((filter) => glide(context, filter.frequency, ear.trainHz, LISTENER_GLIDE_S));
+    glide(context, rideIn.gain, dbToGain(-STATION_ENTRY_CUT_DB[CAR.train] * (levels.stationEntry ?? 0)), STATION_ENTRY_GLIDE_S);
     glide(context, stretch.gain, dbToGain(stretchDb(AUDIO.stretches, levels.between)), STRETCH_FADE_S);
     glide(context, stretchTone.gain, stretchToneDb(AUDIO.stretches, levels.between), STRETCH_FADE_S);
     glide(context, doorsBus.gain, ear.cab, LISTENER_GLIDE_S);

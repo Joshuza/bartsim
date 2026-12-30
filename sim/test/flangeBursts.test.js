@@ -67,4 +67,12 @@ test('the cues say which stations the listener is between and how far past the f
   run.train.s = 1500;
   assert.deepEqual(updateCues(createCues(), run, track, route, 1500).levels.between, { from: 'B', toward: 'C', m: 300, gapM: 1500 });
   assert.equal(updateCues(createCues(), run, track, route, 100).levels.between, null, 'before the first station');
+  run.target = 2;
+  const entryAt = (s) => {
+    run.train.s = s;
+    return updateCues(createCues(), run, track, route, 100).levels.stationEntry;
+  };
+  assert.deepEqual([2510, 2570, 2630, 2801].map(entryAt), [0, 0.5, 1, 0], 'the mix follows the train into its next platform');
+  run.phase = 'dwell';
+  assert.equal(entryAt(2690), 0, 'the approach mix clears when the train is berthed');
 });
