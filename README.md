@@ -54,6 +54,12 @@ Install the LTS version of [Node.js](https://nodejs.org) (22.12 or later).
 
 In PowerShell, use `& ".\Play BART Simulator.cmd"` from the same folder.
 
+**On macOS**, extract the ZIP and double-click **Play BART Simulator.command** in Finder. It installs dependencies when needed and opens the game in your default browser. Keep Terminal open while playing. To run it from Terminal in the extracted folder, use:
+
+```sh
+bash "./Play BART Simulator.command"
+```
+
 **To start Vite manually**, go to the extracted repository and run:
 
 ```sh
