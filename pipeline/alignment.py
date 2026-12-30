@@ -17,14 +17,24 @@ HEIGHT_RIPPLE_M = 60.0  # the same for the heights: it rounds a break in the slo
 PLATFORM_PAST_M = 20.0  # a platform's track stays put this far past its ends
 
 
-def even(points: np.ndarray, ripple_m: float = RIPPLE_M, spacing_m: float = 2.0, weight: np.ndarray | None = None) -> np.ndarray:
+def even(points: np.ndarray, ripple_m: float = RIPPLE_M, spacing_m: float = 2.0, fixed: np.ndarray | None = None) -> np.ndarray:
     """The smooth line through points spacing_m apart. Ripples shorter than ripple_m go, longer bends stay.
-    weight (1 for an ordinary point) holds the line onto the points where it is large, as at a joint."""
+    Fixed samples are kept exactly, and the bend penalty includes both sides of their boundaries."""
     n = len(points)
-    w = diags(np.ones(n) if weight is None else weight)
     d3 = diags([-1.0, 3.0, -3.0, 1.0], [0, 1, 2, 3], shape=(n - 3, n))
     stiff = (ripple_m / (2 * np.pi * spacing_m)) ** 6
-    return splu((w + stiff * d3.T @ d3).tocsc()).solve(w @ points)
+    system = (diags(np.ones(n)) + stiff * d3.T @ d3).tocsc()
+    if fixed is None or not fixed.any():
+        return splu(system).solve(points)
+    free = ~fixed
+    if not free.any():
+        return points.copy()
+    # Solve for just the movable points. The old fit snapped the platform points
+    # back after smoothing, which could reintroduce a kink at a held boundary.
+    fitted = points.copy()
+    rhs = points[free] - system[free][:, fixed] @ points[fixed]
+    fitted[free] = splu(system[free][:, free].tocsc()).solve(rhs)
+    return fitted
 
 
 def even_track(s: np.ndarray, en: np.ndarray, stations: list[dict], held: list[tuple[float, float]],
@@ -34,7 +44,7 @@ def even_track(s: np.ndarray, en: np.ndarray, stations: list[dict], held: list[t
     stay = np.zeros(len(s), bool)
     for a, b in [(st["s_platform_start"] - PLATFORM_PAST_M, st["s_platform_end"] + PLATFORM_PAST_M) for st in stations] + held:
         stay |= (s >= a) & (s <= b)
-    return np.where(stay[:, None], en, even(en, ripple_m, weight=np.where(stay, 1e6, 1.0)))
+    return even(en, ripple_m, fixed=stay)
 
 
 def even_heights(s: np.ndarray, u: np.ndarray, stations: list[dict], held: list[tuple[float, float]]) -> np.ndarray:
@@ -62,8 +72,18 @@ def check() -> None:
     assert jerk(raw) > 0.01 and jerk(line) < 0.0005, "the corners are gone"
     assert np.hypot(*(line - true)[inside].T).max() < 0.75, "and the line is still where the track is (a 24 m chord stands 0.48 m inside this curve)"
     assert abs(np.abs(bend(line, s)).max() - 1 / 150) < 0.0008, "with the same radius"
-    held = even(raw, weight=np.where(s < 40, 1e6, 1.0))
-    assert np.hypot(*(held - raw)[:20].T).max() < 0.01, "a held stretch stays put"
+    fixed = s < 40
+    held = even(raw, fixed=fixed)
+    assert np.array_equal(held[fixed], raw[fixed]), "a held stretch stays put"
+    # A straight platform and its buffers remain pinned while an off-line
+    # survey point on the approach is smoothed out.
+    platform = {"s_platform_start": 200, "s_platform_end": 400}
+    en = np.column_stack((s, np.zeros(len(s))))
+    en[s == 164, 1] = 0.5
+    fitted = even_track(s, en, [platform], [])
+    assert np.array_equal(fitted[(s >= 180) & (s <= 420)], en[(s >= 180) & (s <= 420)])
+    assert abs(fitted[s == 164, 1].item()) < 0.1
+    assert np.max(np.abs(bend(fitted, s))) < 0.002
 
 
 if __name__ == "__main__":

@@ -29,6 +29,13 @@ const OPEN_SPACES = new Set(Object.values(OPEN_SEGMENT_SPACE));
 // Where sections.json says nothing: the centerline's own coarse segment kinds.
 const SPACE_BY_SEGMENT = { tunnel: 'tunnel', ...OPEN_SEGMENT_SPACE };
 
+/** Estimated reflection strengths for the profiles identified in the Tunnel Vision section survey. */
+export function tunnelReflectionScale(space, section) {
+  if (space === 'tunnel' && section === 'bored_smooth') return 0.8;
+  if (space === 'box' && section === 'crossover') return 1.15;
+  return 1;
+}
+
 // The radius is the arc length over the change in heading across this span.
 // Shorter spans pick up survey noise in the OSM-derived points; 20 m matches a car length.
 const CURVE_SPAN_M = 20;

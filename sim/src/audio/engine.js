@@ -657,8 +657,9 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
     layers.flange?.update(levels.between, speedMph);
 
     const here = !inside && ear.distance(ear.s) > OFF_THE_TRACK_M ? 'open' : levels.heardSpace;
+    const reflection = here === 'tunnel' || here === 'box' ? (levels.tunnelReflection ?? 1) : 1;
     for (const space of SPACES) {
-      sendTo[space](space === here ? AUDIO.reverb[space].wet * reverbShare : 0);
+      sendTo[space](space === here ? AUDIO.reverb[space].wet * reverbShare * reflection : 0);
       reverbs[space].update(space === here, context.currentTime);
     }
     updatePlatform(levels, here, ear);

@@ -117,7 +117,8 @@ const round = (r) => Math.round(r / AUTO.stepRatio) * AUTO.stepRatio;
 /**
  * @returns {{
  *   configure(quality: string, screenRatio: number, renderScale: number, frameRate?: string): number,
- *   frame(frameMs: number): number | null,
+ *   frame(frameMs: number, canTrimScenery?: boolean): number | null,
+ *   readonly sceneryScale: number,
  *   readonly ratio: number,
  *   readonly canvasRatio: number,
  *   readonly effects: 'best' | 'high' | 'balanced' | 'performance',
@@ -131,6 +132,7 @@ export function createRenderQuality() {
   let rate = null; // the Frame rate setting the refresh below was learned at
   let ratio = 1;
   let effects = AUTO.startEffects;
+  let sceneryStep = 0; // background reach is reduced before lowering the resolution
   let floor = 1;
   let start = 1; // the ratio Auto starts at
   let ceiling = 1;
@@ -177,6 +179,7 @@ export function createRenderQuality() {
         settledRatio = Infinity;
         settledLevel = EFFECT_LEVELS.length - 1;
         mirror = heldMirror = settledMirror = MIRRORS.length - 1;
+        sceneryStep = 0;
         ratio = heldRatio = start;
         effects = heldEffects = AUTO.startEffects;
         windowMs = frames = missed = windowFrames.length = 0;
@@ -188,7 +191,7 @@ export function createRenderQuality() {
       return ratio;
     },
 
-    frame(frameMs) {
+    frame(frameMs, canTrimScenery = false) {
       if (quality !== 'auto') return null;
       // A gap this long is a hidden tab or a stopped page, not a slow GPU: judge afresh from here.
       if (frameMs >= AUTO.windowS * 1000) {
@@ -214,6 +217,12 @@ export function createRenderQuality() {
       const level = EFFECT_LEVELS.indexOf(effects);
       const windows = AUTO.strain.find(([over]) => share > over)?.[1];
       strain = windows ? strain + 1 / windows : 0;
+      if (canTrimScenery && strain >= 1 && sceneryStep < 2) {
+        sceneryStep += 1;
+        strain = sinceChangeS = 0;
+        holdS = Math.max(holdS, AUTO.afterDropS);
+        return null; // only the background changed, so keep the existing render targets
+      }
       if (strain >= 1) {
         // A raise that did not hold: go back to what did, and wait longer before the next try.
         const undone = lastWasRaise && sinceChangeS < holdS + AUTO.windowS * 2;
@@ -261,6 +270,11 @@ export function createRenderQuality() {
       sinceChangeS = 0;
       strain = 0;
       return ratio;
+    },
+
+    /** The scale of distant trees, traffic and neighborhoods. */
+    get sceneryScale() {
+      return quality === 'auto' ? [1, 0.75, 0.55][sceneryStep] : 1;
     },
 
     get ratio() {

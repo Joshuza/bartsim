@@ -13,6 +13,7 @@
 import { AUDIO, MPH, STOP } from '../config.js';
 import { platformSideAt } from '../doors.js';
 import { platformEnd } from '../track.js';
+import { tunnelReflectionScale } from './route.js';
 
 /** @typedef {{type: string, station?: object, shutInS?: number, lateS?: number}} SoundEvent */
 
@@ -39,6 +40,7 @@ export function createCues() {
       space: 'tunnel', // the space the train is in
       tube: false, // whether that space is the Transbay Tube, which has its own roar (engine.js rollingTube)
       heardSpace: 'tunnel', // and the listener (listener.js), for the reverb
+      tunnelReflection: 1,
       platformOffsetM: null, // metres from the listener to the nearer end of the nearest platform (+ ahead, 0 alongside it), null when none is in earshot
       platformStation: null, // the name of that platform's station, null when none
       platformOutdoors: false, // whether that platform is in the open air (route.spaceAt), which has no hall for the crowd
@@ -173,6 +175,7 @@ export function updateCues(cues, run, track, route, heardS = run.train.s) {
   levels.space = route.spaceAt(train.s);
   levels.tube = route.sectionAt(train.s) === 'transbay_tube';
   levels.heardSpace = route.spaceAt(heardS);
+  levels.tunnelReflection = tunnelReflectionScale(levels.heardSpace, route.sectionAt(heardS));
   levels.otherTrack = route.otherTrackAt(heardS);
   const platform = nearestPlatform(track, heardS);
   levels.platformOffsetM = platform?.offset ?? null;

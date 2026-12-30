@@ -365,3 +365,17 @@ test('on a fixed level the mirrors are that level\'s', () => {
     assert.equal(q.mirrorScale, scale, level);
   }
 });
+
+
+test('Auto reduces the outdoor background before lowering resolution on missed frames', () => {
+  const q = createRenderQuality();
+  const initial = q.configure('auto', 2, 1);
+  for (let i = 0; i < 31; i++) q.frame(34, true);
+  assert.equal(q.sceneryScale, 0.75);
+  assert.equal(q.ratio, initial);
+  for (let i = 0; i < 30; i++) q.frame(34, true);
+  assert.equal(q.sceneryScale, 0.55);
+  assert.equal(q.ratio, initial);
+  q.configure('balanced', 2, 1);
+  assert.equal(q.sceneryScale, 1);
+});

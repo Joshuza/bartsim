@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createCues, updateCues } from '../src/audio/cues.js';
 import { createListener, levelAt } from '../src/audio/listener.js';
-import { createRoute } from '../src/audio/route.js';
+import { createRoute, tunnelReflectionScale } from '../src/audio/route.js';
 import { CAR, TRAIN } from '../src/config.js';
 import { createRun } from '../src/run.js';
 import { createTrack } from '../src/track.js';
@@ -75,4 +75,12 @@ test('a camera at the next station hears that platform while the train is still 
   const heard = updateCues(createCues(), run, track, route, 1850).levels;
   assert.equal(heard.platformStation, 'B');
   assert.equal(heard.platformOffsetM, 0);
+});
+
+
+test('surveyed tunnel profiles influence reflections only in their own acoustic space', () => {
+  assert.ok(tunnelReflectionScale('tunnel', 'bored_smooth') < tunnelReflectionScale('tunnel', 'bored_ring'));
+  assert.ok(tunnelReflectionScale('box', 'crossover') > tunnelReflectionScale('box', 'box'));
+  assert.equal(tunnelReflectionScale('station', 'bored_smooth'), 1);
+  assert.equal(tunnelReflectionScale('open', 'crossover'), 1);
 });

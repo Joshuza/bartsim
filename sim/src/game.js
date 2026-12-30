@@ -13,7 +13,7 @@ import { showCaption } from './ui/captions.js';
 import { createFpsMeter } from './ui/fpsMeter.js';
 import { createProgramKeeper } from './keepPrograms.js';
 import { createFramePace, createRenderQuality } from './renderQuality.js';
-import { DETAIL } from './qualityLevels.js';
+import { DETAIL, setAutoSceneryScale } from './qualityLevels.js';
 import { applyQuality, gradeStrengthFromUrl } from './ui/settings.js';
 import { shortName } from './ui/mapGeometry.js';
 import { tripDistanceM, withTripStations } from './ui/trip.js';
@@ -700,7 +700,9 @@ export async function startGame(route, { params, menus, loading, loadingShown, a
     if (loadingDone) frameTook(timer.getDelta() * 1000);
     menus.frame(frameS);
     if (menus.driving()) {
-      const ratio = quality.frame(timer.getDelta() * 1000);
+      const canTrimScenery = opensInView(environment.stretches, cameras.s);
+      const ratio = quality.frame(timer.getDelta() * 1000, canTrimScenery);
+      if (menus.settings.renderQuality === 'auto') setAutoSceneryScale(quality.sceneryScale);
       if (ratio !== null) {
         grade.pixelRatio = ratio;
         grade.setEffectsLevel(quality.effects);

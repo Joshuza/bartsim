@@ -90,3 +90,11 @@ export function setDetail(quality, driving = false) {
 
 /** The settings that come with picking this level, or none for Auto. */
 export const settingsOf = (quality) => (LEVELS[quality]?.settings ?? (quality === 'auto' ? LEVELS.high.settings : {}));
+
+/** Reduce the distant scenery costs without changing the track or the textures already loaded. */
+export function setAutoSceneryScale(scale) {
+  DETAIL.treeRange = AUTO_SCENERY.treeRange * scale;
+  DETAIL.trees = AUTO_SCENERY.trees * scale;
+  DETAIL.traffic = AUTO_SCENERY.traffic * scale;
+  DETAIL.nearTown = AUTO_SCENERY.nearTown * scale;
+}
