@@ -42,35 +42,72 @@ The finished 3D models aren't here because they're too large for a git repositor
 
 ## Run it
 
-Install the LTS version of [Node.js](https://nodejs.org) (22.12 or later).
+Install the LTS version of [Node.js](https://nodejs.org) (22.12 or later). If you just installed it, open a new terminal so it can find Node and npm.
 
-**One-click download on Windows:** Save [Download and Play BART Simulator.cmd](https://raw.githubusercontent.com/Joshuza/bartsim/main/Download%20and%20Play%20BART%20Simulator.cmd) once. When you double-click it, it downloads the latest ZIP from GitHub, extracts it into a fresh folder under `%LOCALAPPDATA%\BART Simulator\Builds`, and calls the game launcher. You still need Node.js installed. To replay that version without downloading it again, use **Play BART Simulator.cmd** in the game folder printed by the downloader.
+### Windows (download and play)
 
-**On Windows**, extract the ZIP and double-click **Play BART Simulator.cmd** in the extracted folder. It installs dependencies when needed, picks an available local port, and opens the game in your default browser. Keep the launcher window open while playing.
+1. Save [Download and Play BART Simulator.cmd](https://raw.githubusercontent.com/Joshuza/bartsim/main/Download%20and%20Play%20BART%20Simulator.cmd) to **Downloads**. If the link opens as text, right-click the link and choose **Save link as**. Make sure the saved filename ends in `.cmd`.
+2. Double-click **Download and Play BART Simulator.cmd** in File Explorer. It downloads the latest ZIP, extracts it into a fresh folder under `%LOCALAPPDATA%\BART Simulator\Builds`, and starts the game.
+3. Wait for Vite to print a **Local** URL. The launcher opens it in your default browser. If you prefer another browser, copy the **Local** URL into it. Keep the launcher window open while you play.
 
-**From Windows Command Prompt**, open the extracted folder containing `Play BART Simulator.cmd` in File Explorer. Press **Alt+D**, type `cmd`, and press **Enter**. In the new window, run:
+You can also start the saved downloader from any PowerShell folder:
+
+```powershell
+& "$env:USERPROFILE\Downloads\Download and Play BART Simulator.cmd"
+```
+
+To replay the same version, open the game folder printed by the downloader and double-click **Play BART Simulator.cmd** there.
+
+### Use the ZIP on Windows or Mac
+
+1. [Download the latest ZIP](https://github.com/Joshuza/bartsim/archive/refs/heads/main.zip). On Windows, right-click the ZIP and choose **Extract All**. On Mac, double-click the ZIP to extract it.
+2. Open the extracted folder containing `README.md` and the `sim` folder. On Windows, double-click **Play BART Simulator.cmd**. On Mac, double-click **Play BART Simulator.command**.
+3. Leave the launcher window open. It installs dependencies when needed, picks an available port, and opens the game. Use the **Local** URL it prints if the browser stays closed.
+
+On Windows, to keep any error visible, open the extracted folder in File Explorer, press **Alt+D**, type `cmd`, and press **Enter**. Run this in the new window:
 
 ```bat
 ".\Play BART Simulator.cmd"
 ```
 
-In PowerShell, use `& ".\Play BART Simulator.cmd"` from the same folder.
+From PowerShell in the extracted folder, run:
 
-**On macOS**, extract the ZIP and double-click **Play BART Simulator.command** in Finder. It installs dependencies when needed and opens the game in your default browser. Keep Terminal open while playing. To run it from Terminal in the extracted folder, use:
+```powershell
+& ".\Play BART Simulator.cmd"
+```
+
+From Mac Terminal in the extracted folder, run:
 
 ```sh
 bash "./Play BART Simulator.command"
 ```
 
-**To start Vite manually**, go to the extracted repository and run:
+### Start manually in Zed or another terminal
 
-```sh
-cd sim
-npm ci
-npm run dev
-```
+1. Open the **`sim` folder** in Zed using **File → Open Folder**. Confirm the file list includes `package.json` and `index.html`.
+2. Open a **new terminal** in that folder. On Windows PowerShell, run:
 
-Open http://localhost:5173. The development server downloads 3D models from bartsimulator.com as needed and keeps them in `assets/`. The first load is slower because of that.
+   ```powershell
+   Test-Path .\package.json
+   npm.cmd ci
+   npm.cmd run dev -- --host 127.0.0.1 --no-strictPort --open
+   ```
+
+   Continue past the first command once it prints **True**. On Mac or Linux, run:
+
+   ```sh
+   ls package.json
+   npm ci
+   npm run dev -- --host 127.0.0.1 --no-strictPort --open
+   ```
+
+3. Open the **Local** URL Vite prints. Port 5173 is the default. If another app is using it, Vite will print a different port.
+
+### If it won't start
+
+- **npm can't read `package.json`:** Open a new terminal inside `sim`, where `package.json` is visible.
+- **The launcher says “Press any key to continue”:** Read the error above that line. To keep the output visible, run the launcher from an existing Command Prompt or PowerShell window.
+- **The browser opens but the first trip loads slowly:** The game downloads 3D models from bartsimulator.com on demand and saves them in `assets/`. The first trip needs an internet connection.
 
 `W` and `S` move the handle, `O` opens the doors, `X` closes them, `Space` is the emergency brake and `Esc` pauses. [sim/README.md](sim/README.md) has the rest of the controls and explains how the game works inside.
 
