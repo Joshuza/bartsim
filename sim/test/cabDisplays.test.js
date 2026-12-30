@@ -152,7 +152,7 @@ test('at the last stop the screens show that station, its open doors and the ber
 /** The words on the cab's screens, drawn on a canvas that only writes down its text. */
 function wordsOnScreens(run, track) {
   const words = [];
-  const pen = new Proxy({}, { get: (_, name) => (name === 'measureText' ? () => ({ width: 10 }) : name === 'fillText' ? (text) => words.push(String(text)) : () => {}), set: () => true });
+  const pen = new Proxy({ createLinearGradient: () => ({ addColorStop() {} }) }, { get: (target, name) => (target[name] ?? (name === 'measureText' ? () => ({ width: 10 }) : name === 'fillText' ? (text) => words.push(String(text)) : () => {})), set: () => true });
   const cab = new THREE.Group();
   for (const name of ['cab_display_main', 'cab_display_side']) cab.add(Object.assign(new THREE.Mesh(), { name }));
   globalThis.document = { createElement: () => ({ getContext: () => pen }) };
@@ -187,7 +187,7 @@ test('the VATC screen redraws its moving numbers at most 10 times a second, and 
   run.phase = 'running';
   run.train.v = 20;
   let draws = 0;
-  const pen = new Proxy({}, { get: (_, name) => (name === 'measureText' ? () => ({ width: 10 }) : name === 'fillRect' ? () => (draws += 1) : () => {}), set: () => true });
+  const pen = new Proxy({ createLinearGradient: () => ({ addColorStop() {} }) }, { get: (target, name) => (target[name] ?? (name === 'measureText' ? () => ({ width: 10 }) : name === 'fillRect' ? () => (draws += 1) : () => {})), set: () => true });
   const cab = new THREE.Group();
   cab.add(Object.assign(new THREE.Mesh(), { name: 'cab_display_main' }));
   globalThis.document = { createElement: () => ({ getContext: () => pen }) };

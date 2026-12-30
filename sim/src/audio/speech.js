@@ -236,7 +236,7 @@ export function createSpeech(context, { clips, closingAnnouncement, service, bus
       // Fetched from now on, so a slow one ahead in the queue does not make this one late as well.
       const doorsClosing = type === 'train_doors_closing';
       const bus = doorsClosing ? buses.closing : type === 'opposite_arrives_in' ? buses.arrivals : buses[line.where];
-      const asked = { clip, where: line.where, bus, file: inTime(download(clip)), notBefore: context.currentTime + delayS, endBy: context.currentTime + endWithinS + (afterCab && !hasAnnouncer ? AUDIO.doorsClosingLeadS : 0), afterCab, doorsClosing, closingsBefore: closings };
+      const asked = { clip, where: line.where, bus, file: inTime(download(clip)), notBefore: context.currentTime + delayS, endBy: context.currentTime + endWithinS + (afterCab && !hasAnnouncer && !closingAnnouncement ? AUDIO.doorsClosingLeadS : 0), afterCab, doorsClosing, closingsBefore: closings };
       const failed = (error) => console.error(`The announcement ${type} could not be said`, error);
       if (!doorsClosing) {
         queue = queue.then(() => speak(asked)).catch(failed);

@@ -251,9 +251,8 @@ test('the train stays while the doors are open or closing, and leaves once they 
   assert.equal(run.phase, 'running');
 });
 
-// Nothing is said before the doors close on the Legacy Fleet, so there is no delay after X.
-test('on the older train the doors close as soon as they are asked to, and the newer one says so first', () => {
-  const chimeAfterS = (train) => {
+test('the A car and Fleet of the Future give their warnings before the closing phase', () => {
+  const closingAfterS = (train) => {
     setTrain(train);
     const track = straightTrack([0, 1200, 2700]);
     const run = createRun(track, { operation: 'semi' });
@@ -261,8 +260,9 @@ test('on the older train the doors close as soon as they are asked to, and the n
     return secondsUntil(run, track, (r) => r.phase === 'doors_closing');
   };
   try {
-    assert.ok(chimeAfterS('legacy') < 0.1);
-    assert.ok(Math.abs(chimeAfterS('fotf') - 4.4) < 0.1);
+    assert.ok(closingAfterS('legacy_c') < 0.1);
+    assert.ok(Math.abs(closingAfterS('legacy') - 4.7) < 0.1);
+    assert.ok(Math.abs(closingAfterS('fotf') - 4.4) < 0.1);
   } finally {
     setTrain('fotf');
   }

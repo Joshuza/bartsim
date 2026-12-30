@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { announcementFor } from '../src/audio/announcements.js';
 import { ARRIVALS_DIP_DB, chimeLevel, createListener } from '../src/audio/listener.js';
-import { TRAIN } from '../src/config.js';
+import { setTrain, TRAIN } from '../src/config.js';
 import { createTrack } from '../src/track.js';
 import { FakeContext, recording } from './fakeAudio.js';
 
@@ -77,7 +77,7 @@ await audio.loadLater();
 const crowdDb = () => 20 * Math.log10([...context.sources].filter(({ buffer }) => buffer.duration === CROWD_S).reduce((sum, source) => sum + context.gainFrom(source), 0));
 
 /** The listener at a place, and a function that runs one frame there. */
-function standAt(place, { speedMph = 0, doors = 'open' } = {}) {
+function standAt(place, { speedMph = 0, doors = 'open' } = {}, engine = audio) {
   const { view, at, platformOffsetM = 0 } = PLACES[place];
   const ear = createListener(track);
   const matrixWorld = { elements: [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, ...at, 1] };
@@ -85,7 +85,7 @@ function standAt(place, { speedMph = 0, doors = 'open' } = {}) {
   const levels = { speedMph, frictionBrake: 0, squeal: 0, tube: false, space: 'station', heardSpace: 'station', platformOffsetM, platformSide: 'left', platformStation: platformOffsetM === null ? null : 'A', otherTrack: { shared: false, side: 'left' } };
   return (events = [], nextTrain = undefined) => {
     context.advance(FRAME_S);
-    audio.update({ levels, events }, ear, [], nextTrain);
+    engine.update({ levels, events }, ear, [], nextTrain);
   };
 }
 
@@ -224,4 +224,29 @@ test('on the platform the old cars\' chime is 7 dB lower, so a platform call sta
   const lower = (ear) => 20 * Math.log10(chimeLevel(ear, true) / chimeLevel(ear, false));
   assert.ok(Math.abs(lower({ inside: false, train: 1 }) + 7) < 0.01);
   assert.equal(lower({ inside: true, train: 1 }), 0);
+});
+
+
+test('the A-car announcement replaces the chime, while the C car keeps its chime', async (t) => {
+  t.after(() => setTrain('fotf'));
+  const clips = [
+    { role: 'door_chime', url: 'chime' },
+    { role: 'door_close', url: 'leaves' },
+    { role: 'legacy_a_closing_announcement', ...LINES.closing, url: 'legacy-a-warning' },
+  ];
+  for (const kind of ['legacy', 'legacy_c']) {
+    setTrain(kind);
+    const engine = await createAudio({ clips });
+    await engine.start();
+    const update = standAt('cab', {}, engine);
+    const earlier = new Set(context.sources);
+    const played = (duration) => [...context.sources].some((source) => !earlier.has(source) && source.buffer.duration === duration);
+    update([{ type: 'train_doors_closing' }]);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(played(LINE_S), kind === 'legacy', kind);
+    assert.equal(played(DOOR_S), false, 'door motors wait through the warning');
+    update([{ type: 'door_chime' }, { type: 'doors_close', shutInS: 3.2 }]);
+    assert.equal(played(CHIME_S), kind === 'legacy_c', kind);
+    assert.ok(played(DOOR_S), 'door motors still play on both cars');
+  }
 });

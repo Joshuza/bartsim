@@ -368,9 +368,10 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
     return clip ? { buffer: clip.buffer, gain: levelOf('busker', clip) * dbToGain(BUSKER_SOUND.gainDb) } : null;
   });
 
+  const closingAnnouncement = CAR.kind === 'legacy' ? manifest.clips.find(isLegacyAClosing) : undefined;
   const speech = createSpeech(context, {
     clips: manifest.clips.filter((clip) => clip.role === 'announcement'),
-    closingAnnouncement: CAR.kind === 'legacy' ? manifest.clips.find(isLegacyAClosing) : undefined,
+    closingAnnouncement,
     service,
     buses: { cab: announcerBus, closing: closingBus, platform: platformVoice, arrivals: arrivalTimes },
     duck: trainIn,
@@ -694,7 +695,10 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
     // After a held frame the leaves may meet sooner than the thud is into its recording: it then starts that far in.
     else if (event.type === 'doors_close') closingDoor = playRole('door_close', doorsBus, (clip) => now + Math.max(0, event.shutInS - thudS(clip.buffer)), (clip) => Math.max(0, thudS(clip.buffer) - event.shutInS));
     else if (event.type === 'train_now_boarding') speech.say(event.type, event.station, { delayS: AUDIO.boardingAfterStopS - STOP.doorWaitS }); // the doors open that long after the stop
-    else if (event.type === 'door_chime') playRole('door_chime', chimeBus, now, event.lateS ?? 0);
+    else if (event.type === 'door_chime') {
+      // The A-car recording is the warning. The door motors still play as the leaves move.
+      if (!closingAnnouncement) playRole('door_chime', chimeBus, now, event.lateS ?? 0);
+    }
     else if (event.type === 'brakes_stopped') airVent = { source: playRole('air_release', ownTrain, now + AIR_RELEASE_DELAY_S), at: now + AIR_RELEASE_DELAY_S };
     else {
       // At a stop the platform waits for the train to finish speaking: both used to talk at once
