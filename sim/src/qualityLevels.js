@@ -1,8 +1,8 @@
 // The graphics quality levels: everything a level sets, in one table.
 //
 // The player picks one on the first visit (ui/qualityScreen.js) or later in Settings, and a picked level stays
-// as it is. Only Auto, the setting of players from before the levels, moves by itself (renderQuality.js); in
-// everything else here it goes by High.
+// as it is. Auto adjusts its render quality (renderQuality.js), keeps High's textures, and starts
+// with Balanced's background reach.
 //
 // Nothing here needs three.js, as the menu loads it. The numbers of each effect are beside the effect, by the
 // level's id: ambientOcclusion.js OCCLUSION.levels, sunShadows.js SUN_SHADOW.levels, doors.js SALOON_SHOW_M.
@@ -17,6 +17,7 @@
  *                  (leastRatio goes past it: an ordinary screen then gets a finer picture scaled down)
  *   settings       what picking the level puts in the player's own settings, which can be changed after
  *   scenery        how far the open-air scenery and its trees are drawn, against config.js MODELS
+ *   treeRange      how far the open-air tree tiles are drawn, independently of track and scenery
  *   trees          how far off a tree keeps its fuller models, against treeLevels.js LEVELS
  *   treeLens       the most a long lens moves that out (treeLevels.js lensOf). At Trackside in full it drew up to 35 % more
  *                  triangles on Light and 56 % on Balanced, with the trees' shadows; so capped, about 15 % at most
@@ -37,37 +38,40 @@
  *   mirrorScale    from a seat, each wall's windows mirror the saloon drawn again every frame at this share of the
  *                  screen's width and height; 0 keeps a picture retaken a side at a time (saloonGlass.js)
  *   windowRain     drops on the cars' side windows when it rains (carRain.js)
- *   nearTown       the share of FAR_WORLD_M's reach the streets, houses and trees within 2 km are fetched for (models.js)
+ *   nearTown       how much of the inner town's along-track range is streamed and drawn (models.js)
  */
 export const LEVELS = {
   phone: {
     name: 'Phone', about: 'A test version for phones. A shorter view, fewer people and cars, and no shadows.', startMB: 33, lineMB: 170,
     leastRatio: 0, mostRatio: 1, settings: { renderScale: 1, drawDistanceM: 250, bloom: false },
-    scenery: 0.6, trees: 0.25, treeLens: 2.5, wear: false, traffic: 0.25, people: 0.1, peopleMost: 30, farTown: false, film: false, saloonLook: false, halfFromPx: 512, trainHalfFromPx: 1024, mostPx: 2048, paintShare: 0.5, sharpness: 2, reflectionPx: 64, mirrorScale: 0, windowRain: false, nearTown: 0.2,
+    scenery: 0.6, treeRange: 1, trees: 0.25, treeLens: 2.5, wear: false, traffic: 0.25, people: 0.1, peopleMost: 30, farTown: false, film: false, saloonLook: false, halfFromPx: 512, trainHalfFromPx: 1024, mostPx: 2048, paintShare: 0.5, sharpness: 2, reflectionPx: 64, mirrorScale: 0, windowRain: false, nearTown: 0.2,
   },
   performance: {
-    name: 'Light', about: 'For older laptops. Draws fewer pixels and no sun shadows.', startMB: 33, lineMB: 170,
+    name: 'Light', about: 'For older laptops. Keeps the track sharp and draws less background scenery.', startMB: 33, lineMB: 170,
     leastRatio: 0, mostRatio: 1, settings: { renderScale: 0.85, drawDistanceM: 400, bloom: false },
-    scenery: 1, trees: 0.5, treeLens: 2.5, wear: false, traffic: 0.5, people: 0.25, peopleMost: 80, farTown: false, film: false, saloonLook: false, halfFromPx: 1024, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 4, reflectionPx: 128, mirrorScale: 0, windowRain: false, nearTown: 1,
+    scenery: 1, treeRange: 0.55, trees: 0.45, treeLens: 2.5, wear: false, traffic: 0.5, people: 0.25, peopleMost: 80, farTown: false, film: false, saloonLook: false, halfFromPx: 2048, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 8, reflectionPx: 128, mirrorScale: 0, windowRain: false, nearTown: 0.35,
   },
   balanced: {
-    name: 'Balanced', about: 'For most laptops. Draws sun shadows near the train.', startMB: 47, lineMB: 180,
+    name: 'Balanced', about: 'Keeps nearby detail and shadows, with lighter scenery in the distance.', startMB: 47, lineMB: 180,
     leastRatio: 0, mostRatio: 1.5, settings: { renderScale: 1, drawDistanceM: 500, bloom: true },
-    scenery: 1, trees: 0.75, treeLens: 1.75, wear: true, traffic: 0.75, people: 1, peopleMost: 160, farTown: true, film: true, saloonLook: false, halfFromPx: 2048, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 8, reflectionPx: 256, mirrorScale: 0.35, windowRain: true, nearTown: 1,
+    scenery: 1, treeRange: 0.70, trees: 0.6, treeLens: 1.75, wear: true, traffic: 0.6, people: 1, peopleMost: 160, farTown: false, film: true, saloonLook: false, halfFromPx: 2048, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 8, reflectionPx: 256, mirrorScale: 0.35, windowRain: true, nearTown: 0.5,
   },
   high: {
     name: 'High', about: 'For newer computers. Draws every pixel of a sharp screen.', startMB: 47, lineMB: 180,
     leastRatio: 0, mostRatio: 2, settings: { renderScale: 1, drawDistanceM: 600, bloom: true },
-    scenery: 1, trees: 1, treeLens: Infinity, wear: true, traffic: 1, people: 1, peopleMost: 160, farTown: true, film: true, saloonLook: true, halfFromPx: Infinity, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 16, reflectionPx: 256, mirrorScale: 0.5, windowRain: true, nearTown: 1,
+    scenery: 1, treeRange: 1, trees: 1, treeLens: Infinity, wear: true, traffic: 1, people: 1, peopleMost: 160, farTown: true, film: true, saloonLook: true, halfFromPx: Infinity, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 16, reflectionPx: 256, mirrorScale: 0.5, windowRain: true, nearTown: 1,
   },
   best: {
     name: 'Best', about: 'For strong graphics cards. Draws finer shadows and fuller trees far away.', startMB: 47, lineMB: 180,
     leastRatio: 2, mostRatio: 2, settings: { renderScale: 1, drawDistanceM: 600, bloom: true },
-    scenery: 1.5, trees: 2.5, treeLens: Infinity, wear: true, traffic: 1.5, people: 1, peopleMost: 160, farTown: true, film: true, saloonLook: true, halfFromPx: Infinity, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 16, reflectionPx: 512, mirrorScale: 0.5, windowRain: true, nearTown: 1,
+    scenery: 1.5, treeRange: 1, trees: 2.5, treeLens: Infinity, wear: true, traffic: 1.5, people: 1, peopleMost: 160, farTown: true, film: true, saloonLook: true, halfFromPx: Infinity, trainHalfFromPx: Infinity, mostPx: Infinity, paintShare: 1, sharpness: 16, reflectionPx: 512, mirrorScale: 0.5, windowRain: true, nearTown: 1,
   },
 };
 
-/** The level in force, read each frame by what draws the world. Auto's is High's. */
+const AUTO_SCENERY = { treeRange: LEVELS.balanced.treeRange, trees: LEVELS.balanced.trees,
+  treeLens: LEVELS.balanced.treeLens, nearTown: LEVELS.balanced.nearTown, farTown: false, traffic: LEVELS.balanced.traffic };
+
+/** The level in force, read each frame by what draws the world. */
 export const DETAIL = { ...LEVELS.high };
 
 const PICTURE_KEYS = ['halfFromPx', 'trainHalfFromPx', 'mostPx', 'paintShare', 'sharpness', 'reflectionPx'];
@@ -79,7 +83,7 @@ const PICTURE_KEYS = ['halfFromPx', 'trainHalfFromPx', 'mostPx', 'paintShare', '
  *   until the next trip (read in two ways, a shared picture would take its memory twice)
  */
 export function setDetail(quality, driving = false) {
-  const { ...level } = LEVELS[quality] ?? LEVELS.high;
+  const level = quality === 'auto' ? { ...LEVELS.high, ...AUTO_SCENERY } : { ...(LEVELS[quality] ?? LEVELS.high) };
   if (driving) for (const key of PICTURE_KEYS) delete level[key];
   Object.assign(DETAIL, level);
 }

@@ -696,6 +696,7 @@ export function createModels(scene, entries, onError, track, prepare, load, dres
       const within = (s0, s1, ahead, behind) => reaches(s0, s1, s, dir, ahead, behind) || (other !== s && reaches(s0, s1, other, dir, ahead, behind));
       const byEye = (s0, s1) => eyeS > s0 - BY_EYE_M && eyeS < s1 + BY_EYE_M;
       const share = (MODELS.showAheadM / FULL_SHOW_AHEAD_M) * DETAIL.scenery; // the Draw distance setting, and the graphics quality
+      const treeShare = share * DETAIL.treeRange;
       const loadMore = MODELS.loadAheadM - FULL_SHOW_AHEAD_M;
       const keepMore = MODELS.unloadBehindM - MODELS.showBehindM;
       const now = Date.now();
@@ -718,17 +719,19 @@ export function createModels(scene, entries, onError, track, prepare, load, dres
             continue;
           }
           const reach = FAR_WORLD_M[part];
-          const near = part === 'inner' ? DETAIL.nearTown : 1; // the Phone level fetches the streets and houses of a shorter stretch
-          file.passed = !firstView && !within(s0, s1, reach.ahead * near + FAR_WORLD_KEEP_M, reach.behind * near + FAR_WORLD_KEEP_M);
+          const near = part === 'inner' ? DETAIL.nearTown : 1;
+          const ahead = reach.ahead * near;
+          const behind = reach.behind * near;
+          file.passed = !firstView && !within(s0, s1, ahead + FAR_WORLD_KEEP_M, behind + FAR_WORLD_KEEP_M);
           if (file.root) {
-            file.root.visible = openInView && file.ready;
+            file.root.visible = openInView && file.ready && (near === 1 || within(s0, s1, ahead, behind) || byEye(s0, s1));
             if (file.passed) unload(file);
           } else if (file.requested) {
             arriving += 1;
           } else if (openSoon && now >= file.retryAt && !restored) {
             if (firstView && reach.first && within(s0, s1, reach.first.ahead, reach.first.behind)) request(file, true);
             const awayM = Math.max(0, Math.min(Math.max(s0 - s, s - s1), Math.max(s0 - other, other - s1)));
-            if (!firstView && awayM < nearest && within(s0, s1, reach.ahead * near, reach.behind * near)) [next, nearest] = [file, awayM];
+            if (!firstView && awayM < nearest && within(s0, s1, ahead, behind)) [next, nearest] = [file, awayM];
           }
           continue;
         }
@@ -756,7 +759,7 @@ export function createModels(scene, entries, onError, track, prepare, load, dres
         if (file.root) file.root.visible = file.early ? within(s0, s1, ahead, behind) : !OUTDOOR_KINDS.has(kind) || (openInView && (file.ready || !scenery));
         for (const { object, trees } of file.pieces) {
           const { s0: from, s1: to, nearM, farM } = object.userData;
-          object.visible = trees ? within(from, to, MODELS.treesM.ahead * share, MODELS.treesM.behind * share) : within(from, to, ahead, behind)
+          object.visible = trees ? within(from, to, MODELS.treesM.ahead * treeShare, MODELS.treesM.behind * treeShare) : within(from, to, ahead, behind)
             || (!scenery && other !== s && reaches(from, to, other, -dir, ahead, behind)); // the other leg runs the other way, so ahead lies behind the mirrored place too
           // Small things that come in two weights: the full one from nearM ahead of the train to behind it, a plain one farther off.
           // Near the camera it is the full one too.
@@ -765,11 +768,11 @@ export function createModels(scene, entries, onError, track, prepare, load, dres
         }
         if (file.root && file.joined) showJoined(file.joined);
       }
-      if (next && arriving < FAR_WORLD_AT_ONCE) request(next, false);
       if (!restored) {
         const away = (file) => awayFrom(file, s, other) * (hasRange(file.entry) && (dir > 0 ? file.entry.s1 < s : file.entry.s0 > s) ? BEHIND_AS_FAR : 1);
         if (coming < DRIVE_AT_ONCE) waiting.sort((a, b) => away(a) - away(b) || restoreRank(a) - restoreRank(b));
         for (let i = 0; i < waiting.length && coming < DRIVE_AT_ONCE; i++, coming++) request(waiting[i], false);
+        if (next && arriving < FAR_WORLD_AT_ONCE && (!coming || next.entry.part === 'ground')) request(next, false);
         if (!coming && !firstView) readyEarly(s, dir, now); // nothing nearer is on its way
         return;
       }

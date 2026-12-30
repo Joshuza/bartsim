@@ -150,9 +150,10 @@ test('Best draws more pixels than an ordinary screen has, and the others never d
   for (const id of ['performance', 'balanced', 'high']) assert.equal(ratioOn(id, 1), 1);
 });
 
-test('Auto goes by High, and under way the pictures keep the size they loaded at', () => {
+test('Auto keeps High textures with Balanced background reach, and textures stay the same during a trip', () => {
   setDetail('auto');
-  assert.deepEqual(DETAIL, LEVELS.high);
+  for (const key of ['halfFromPx', 'trainHalfFromPx', 'sharpness', 'scenery']) assert.equal(DETAIL[key], LEVELS.high[key], key);
+  for (const key of ['nearTown', 'farTown', 'treeRange', 'traffic']) assert.equal(DETAIL[key], LEVELS.balanced[key], key);
   setDetail('performance', true);
   assert.equal(DETAIL.trees, LEVELS.performance.trees);
   assert.equal(DETAIL.halfFromPx, LEVELS.high.halfFromPx);

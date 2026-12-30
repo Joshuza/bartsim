@@ -834,3 +834,32 @@ test('a thing in two weights is drawn in full near the train and plain farther o
     assert.equal(full.visible ? (plain.visible ? 'both' : 'full') : plain.visible ? 'plain' : 'neither', wanted, `camera at ${eye}`);
   }
 });
+
+
+test('Balanced keeps the track and distant ground, while skipping far neighborhoods', async (t) => {
+  setDetail('balanced');
+  t.after(() => setDetail('high'));
+  const entries = [
+    { url: 'track.glb', kind: 'track', s0: 450, s1: 550 },
+    { url: 'ground.glb', kind: 'terrain', part: 'ground', s0: 4500, s1: 7500 },
+    { url: 'near-town.glb', kind: 'terrain', part: 'inner', s0: 0, s1: 3000 },
+    { url: 'far-town.glb', kind: 'terrain', part: 'inner', s0: 4500, s1: 7500 },
+    { url: 'outskirts.glb', kind: 'terrain', part: 'outer', s0: 0, s1: 3000 },
+  ];
+  const loaded = new Map();
+  const models = createModels(new THREE.Scene(), entries, assert.fail, undefined, undefined, async (url) => {
+    const root = fakeRoot();
+    loaded.set(url, root);
+    return root;
+  });
+  for (let i = 0; i < 8; i++) {
+    models.update(0);
+    await flush();
+  }
+  assert.deepEqual([...loaded.keys()].sort(), ['/ground.glb', '/near-town.glb', '/track.glb']);
+  for (const root of loaded.values()) assert.ok(root.visible);
+  models.update(3700, null, 1, false, true, false);
+  assert.equal(loaded.get('/near-town.glb').visible, true, 'a neighborhood within the render reach remains visible');
+  models.update(5900, null, 1, false, true, false);
+  assert.equal(loaded.get('/near-town.glb').visible, false, 'a cached bin outside the render reach is hidden');
+});

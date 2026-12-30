@@ -17,7 +17,7 @@ test('the Phone level is the lightest, with no shadows, a shorter view and pictu
   assert.ok(phone.halfFromPx <= 512);
   assert.equal(phone.mirrorScale, 0);
   assert.ok(phone.peopleMost < light.peopleMost && phone.traffic < light.traffic);
-  assert.ok(phone.nearTown < 1 && Object.values(LEVELS).every((level) => level === phone || level.nearTown === 1), 'only Phone fetches a shorter stretch of the near town');
+  assert.ok(Object.values(LEVELS).every((level) => level === phone || level.nearTown > phone.nearTown), 'Phone fetches the shortest stretch of the near town');
 });
 
 test('no computer is recommended the Phone level, however weak', () => {
