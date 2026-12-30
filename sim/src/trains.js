@@ -242,10 +242,10 @@ export const LEGACY = {
     cabLightAt: [-0.55, 2.95, -1.35], // a guess: no photo shows the cab's ceiling
   },
   sound: {
-    // Nobody speaks on board. The operators' recordings stay in assets/audio, and true brings them back.
+    // The A car has a door warning. The legacy operators' other recordings stay muted.
     onBoardVoice: false,
     levels: {
-      doorsClosingLeadS: 0, // so nothing is said before the doors close: the chime sounds at once
+      doorsClosingLeadS: 4.7, // the warning recording runs for 4.58 s
       mixDb: { train_voice: 4 }, // the operator: a little over the new trains' announcer, as the old cars are louder
       speechDuckDb: 9, // their ride dips further under the operator, who was 1 to 7 dB over it at 47 mph with 6 dB
       // Louder and quieter stretches than the speed alone gives. CPUC staff timed how long the old cars were over 85 dB
@@ -268,12 +268,13 @@ export const LEGACY = {
 
 /**
  * The legacy train with a C car at each end, cabs out, and B cars between: C cars led trains as the A cars did.
- * It is the legacy train of about one trip in four (trainOfRun), not a train to pick.
+ * Players can pick this lead car on the Legacy card, and it also appears in timetable traffic.
  */
 export const LEGACY_C = {
   ...LEGACY,
   of: 'legacy',
   ready: false,
+  sound: { ...LEGACY.sound, levels: { ...LEGACY.sound.levels, doorsClosingLeadS: 0 } },
   car: {
     ...LEGACY.car,
     url: '/train/legacy_c_car.glb',

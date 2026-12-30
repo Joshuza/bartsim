@@ -760,6 +760,30 @@ button.trip-take:active:not(:disabled) {
   animation: none;
 }
 
+.trip-legacy-car {
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.trip-legacy-car legend {
+  margin-bottom: 4px;
+}
+
+.trip-legacy-car label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.trip-legacy-car label:has(input:checked) {
+  color: var(--line, #4d9fe0);
+}
+
 /* The train's length and the weather: rows of direct picks under the time strip, each value a column with
    its word under a band (menus.js addPicksToPlay). For the cars the bands fill from 3 up to the chosen length in the
    line's colour, so the row reads as the train's length (menus.js showCars). For the weather each column's band is a

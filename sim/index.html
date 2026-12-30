@@ -495,6 +495,11 @@
         <!-- The trains to drive: a click selects one, Continue goes on with it (ui/menus.js addTrainsToPlay). -->
         <div class="trip-step" data-step="train" role="group" aria-labelledby="trip-question" inert>
           <div id="trip-trains" class="trip-trains" role="radiogroup" aria-labelledby="trip-question"></div>
+          <fieldset id="trip-legacy-car" class="trip-legacy-car" hidden>
+            <legend>Legacy lead car</legend>
+            <label><input type="radio" name="legacy-car" data-setting="legacyCar" value="legacy"> A car</label>
+            <label><input type="radio" name="legacy-car" data-setting="legacyCar" value="legacy_c"> C car</label>
+          </fieldset>
           <div class="trip-grow"></div>
           <button id="trip-train-next" class="drive" type="button">Continue<kbd class="for-keys" aria-hidden="true">Enter</kbd><kbd class="for-pad" aria-hidden="true">A</kbd></button>
         </div>

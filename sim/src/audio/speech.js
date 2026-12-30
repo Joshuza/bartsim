@@ -27,6 +27,7 @@ const VOICE_MIX = { cab: 'train_voice', platform: 'platform_voice' };
  * @param {AudioContext} context
  * @param {object} options
  * @param {object[]} options.clips the manifest's announcement clips
+ * @param {object} [options.closingAnnouncement] a train-specific recording of the door warning
  * @param {import('./announcements.js').Service} options.service the player's train
  * @param {{cab: AudioNode, closing: AudioNode, platform: AudioNode, arrivals: AudioNode}} options.buses where each speaker is
  *   heard, with "The doors are closing" and the platform's arrival times by themselves
@@ -35,7 +36,7 @@ const VOICE_MIX = { cab: 'train_voice', platform: 'platform_voice' };
  * @param {{name: string}[]} options.stations the trip's stations, in the order the train calls at them
  * @param {(clip: object) => Promise<ArrayBuffer>} options.fetchBytes downloads one clip
  */
-export function createSpeech(context, { clips, service, buses, duck, ducks = () => true, stations, fetchBytes }) {
+export function createSpeech(context, { clips, closingAnnouncement, service, buses, duck, ducks = () => true, stations, fetchBytes }) {
   // Each line's recordings. A legacy train's operator speaks live: one of the operators recorded has the whole
   // trip, and a line said at every station has more than one wording, taken in turn.
   const operators = [...new Set(clips.map((clip) => clip.operator).filter(Boolean))];
@@ -46,6 +47,10 @@ export function createSpeech(context, { clips, service, buses, duck, ducks = () 
     if (clip.operator && clip.operator !== operator) continue;
     const key = renderKey({ voice: clip.voice, text: clip.words });
     recordings.set(key, [...(recordings.get(key) ?? []), clip]);
+  }
+  if (closingAnnouncement) {
+    const line = announcementFor('train_doors_closing', null, service);
+    recordings.set(renderKey(line), [closingAnnouncement]);
   }
   const takesOf = (line) => (line && recordings.get(renderKey(line))) || [];
   const timesSaid = new Map(); // a line's recordings -> how often it has been said

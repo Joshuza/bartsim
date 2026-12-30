@@ -264,6 +264,7 @@ export function createMenus({ skipTitle, playOpening = !skipTitle, urlTrip = nul
   };
   function renderSettings() {
     const shown = inUse();
+    $('trip-legacy-car').hidden = shown.train !== 'legacy';
     for (const field of fields) {
       const value = shown[field.dataset.setting];
       if (field.type === 'checkbox') field.checked = value;

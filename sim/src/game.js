@@ -26,7 +26,6 @@ import { createEnvironment, openStretches } from './environment.js';
 import { createStationProbes } from './stationProbe.js';
 import { trainLight } from './carBatch.js';
 import { createSound } from './audio/sound.js';
-import { trainOfRun } from './trains.js';
 import { AUDIO, CAR, MODELS, OTHER_TRAINS, setCars, setTrain, SPEED_PROFILE_URL, TRAIN } from './config.js';
 import { createHud } from './hud.js';
 import { ownStart, ownTrainCars, parseTimeOfDay } from './otherTrainsSchedule.js';
@@ -138,9 +137,10 @@ const intoCache = (url) => fetch(assetUrl(url)).then((response) => response.arra
 export async function startGame(route, { params, menus, loading, loadingShown, actions, networkMap }) {
   onSharedImages(followImages(loading, THREE.DefaultLoadingManager).expect); // the models' shared textures, which report no bytes of their own
   // The train's length, chosen on Play, or ?cars=4 for one visit: set before anything of the trip is made.
-  // Which train; ?train=legacy on the address sets it (main.js). The trip decides which cars lead a legacy one.
-  const trip = [route.trip?.line ?? route.id, route.direction, route.trip?.from ?? route.data.stations[0]?.name, params.get('time') ?? menus.settings.serviceTime].join('|');
-  setTrain(trainOfRun(menus.settings.train, trip, skipsTitle(params) ? params.get('train') : null));
+  const { train, legacyCar } = menus.settings;
+  const askedTrain = skipsTitle(params) ? params.get('train') : null;
+  const leadCar = askedTrain === 'legacy' || askedTrain === 'legacy_c' ? askedTrain : legacyCar;
+  setTrain(train === 'legacy' ? leadCar : train);
   setCars(params.get('cars') ?? menus.settings.cars);
   // The weather chosen on Play, or ?weather=rain for one visit. Live asks the National Weather Service now, while the
   // rest loads; if it cannot be reached, or has not answered in LIVE_WAIT_MS, the trip is Clear, and says so. A report Play

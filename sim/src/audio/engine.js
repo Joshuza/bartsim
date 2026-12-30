@@ -105,7 +105,8 @@ const WAKE_HOLD_MS = 1000; // a station sound held while the sound wakes after a
 const MEASURE_MS = 1; // of a frame's spread-out work: one recording a frame
 const PLATFORM_SEED = 99; // the noise the platform's reverb is made from
 
-const isAnnouncement = (clip) => clip.role === 'announcement';
+const isLegacyAClosing = (clip) => clip.role === 'legacy_a_closing_announcement';
+const isAnnouncement = (clip) => clip.role === 'announcement' || isLegacyAClosing(clip);
 // Not heard until the train is under way: the loading screen does not wait for them (loadLater).
 const LATER_ROLES = new Set(['other_door_open', 'other_door_chime', 'other_rolling', 'opposite_arrival', 'opposite_departure', 'passing', 'escalator', 'freeway', 'squeal', 'flange', 'horn', 'horn_held', 'air_horn', 'rain', 'wiper', 'thunder']);
 const WEATHER_ROLES = new Set(['rain', 'wiper', 'thunder']);
@@ -368,7 +369,8 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
   });
 
   const speech = createSpeech(context, {
-    clips: manifest.clips.filter(isAnnouncement),
+    clips: manifest.clips.filter((clip) => clip.role === 'announcement'),
+    closingAnnouncement: CAR.kind === 'legacy' ? manifest.clips.find(isLegacyAClosing) : undefined,
     service,
     buses: { cab: announcerBus, closing: closingBus, platform: platformVoice, arrivals: arrivalTimes },
     duck: trainIn,

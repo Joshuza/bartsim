@@ -24548,6 +24548,18 @@
     "url": "https://freesound.org/people/shimsewn/sounds/38732/",
     "processing": "the whole recording, 1.5 s fade out; single clicks turned down to 4 dB over the 0.2 s around them"
    }
+  },
+  {
+   "role": "legacy_a_closing_announcement",
+   "train": "legacy",
+   "url": "audio/legacy_a_doors_closing.mp3",
+   "voice": "train",
+   "words": "The doors are closing. Please stand clear of the doors.",
+   "credit": {
+    "title": "BART Announcement Doors are Closing",
+    "author": "BART",
+    "url": ""
+   }
   }
  ],
  "traction_tones_legacy": "audio/traction_tones_legacy.json"

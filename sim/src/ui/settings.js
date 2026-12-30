@@ -63,6 +63,7 @@ export const SETTINGS = {
     default: String(CAR_COUNTS.default),
     options: Array.from({ length: CAR_COUNTS.max - CAR_COUNTS.min + 1 }, (_, i) => String(CAR_COUNTS.min + i)),
   },
+  legacyCar: { default: 'legacy', options: ['legacy', 'legacy_c'] },
   train: { default: 'fotf', options: Object.keys(TRAINS).filter((id) => !TRAINS[id].of) }, // the train the player drives, picked on Play (trains.js)
   weather: { default: 'clear', options: WEATHER_KINDS }, // the trip's weather, picked on Play (weather.js)
   answeredFirst: { default: false }, // Start was pressed on the first ride's questions (ui/qualityScreen.js)

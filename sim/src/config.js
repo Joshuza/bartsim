@@ -222,7 +222,7 @@ export const STOP = {
 // The player's train: the Fleet of the Future's cars (trains.js) until setTrain puts others in their place.
 export const CAR = {
   train: 'fotf', // the train picked, an id in trains.js
-  kind: 'fotf', // and which kind of it this trip runs with: a legacy train may have C cars at its ends (trains.js trainOfRun)
+  kind: 'fotf', // and which kind of it this trip runs with: a legacy train may have C cars at its ends
   ...FOTF.car,
   count: CAR_COUNTS.default,
   // The cab points along this much track, half of it behind the nose: about the 15.24 m between a car's
