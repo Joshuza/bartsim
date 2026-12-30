@@ -5,7 +5,8 @@ data/train/tex/cab_labels.png and checks the layout:  python3 blender/fotf_d_cab
 Frame: x falls to the operator's right, y grows toward the operator, metres (fotf_d_cab_console.py).
 
 [PHOTO] flickr_30323745672 (Nick Doty, CC BY 2.0, measured only) gives the right half of the desk: the plane through its known
-buttons puts every other one to about 3 mm. The left half is from a front-on photo of 2018 that is not in the repository.
+buttons puts every other one to about 3 mm. Our display housing turns further toward the seat than the real one, so what stands
+beside it is moved up to 3 cm toward the operator, all by one rule. The left half is from a front-on photo of 2018 that is not in the repository.
 """
 from __future__ import annotations
 
@@ -26,7 +27,7 @@ GAP = 0.0008  # metres of bare plate that must stay between a label and anything
 # The desk's front edge: narrow at the left, then a curve out to the wide part at the operator's right hand. [PHOTO] flickr
 DESK_FRONT = [(-0.50, 0.60), (-0.62, 0.62), (-0.93, 0.62), (-0.975, 0.665), (-1.01, 0.735), (-1.09, 0.785), (-1.42, 0.80)]
 PLATE_IN = 0.030  # the pale plate ends this far behind the desk's edge
-HOUSING_SPLIT_X, HOUSING_FOOT_Y = -1.04, 0.50
+HOUSING_SPLIT_X, HOUSING_FOOT_Y, SIDE_TURN = -1.04, 0.50, math.radians(15)
 
 PX = 0.00035
 
@@ -162,11 +163,16 @@ def front_curve(points: list, dy: float = 0.0) -> list[tuple[float, float]]:
     return [p for k, p in enumerate(out) if k == 0 or math.dist(p, out[k - 1]) > 1e-4]
 
 
+def side_foot(along: float) -> tuple[float, float]:
+    """A point on the foot of the turned part of the housing, `along` metres past the split."""
+    return HOUSING_SPLIT_X - along * math.cos(SIDE_TURN), HOUSING_FOOT_Y + along * math.sin(SIDE_TURN)
+
+
 def plate() -> list[tuple[float, float]]:
     """The outline of the pale plate all of it stands on."""
+    ex, ey = side_foot(0.29)
     inner = [(-0.53, DESK_FRONT[0][1])] + DESK_FRONT[1:-1] + [(-1.39, DESK_FRONT[-1][1])]
-    back = HOUSING_FOOT_Y + 0.008
-    return front_curve(inner, -PLATE_IN) + [(-1.39, back), (-0.53, back)]
+    return front_curve(inner, -PLATE_IN) + [(-1.39, ey + 0.01), (ex, ey + 0.01), (HOUSING_SPLIT_X, HOUSING_FOOT_Y + 0.008), (-0.53, HOUSING_FOOT_Y + 0.008)]
 
 
 def places() -> dict:

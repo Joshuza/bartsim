@@ -1,6 +1,5 @@
 // Tests for what the cab screens show (src/cabDisplays.js), without a browser.
 // Run with: npm test
-import { fitFotfDisplayPair, flattenFotfDisplayMount } from '../src/fotfDisplayMount.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -153,7 +152,7 @@ test('at the last stop the screens show that station, its open doors and the ber
 /** The words on the cab's screens, drawn on a canvas that only writes down its text. */
 function wordsOnScreens(run, track) {
   const words = [];
-  const pen = new Proxy({ createLinearGradient: () => ({ addColorStop() {} }) }, { get: (target, name) => (target[name] ?? (name === 'measureText' ? () => ({ width: 10 }) : name === 'fillText' ? (text) => words.push(String(text)) : () => {})), set: () => true });
+  const pen = new Proxy({}, { get: (_, name) => (name === 'measureText' ? () => ({ width: 10 }) : name === 'fillText' ? (text) => words.push(String(text)) : () => {}), set: () => true });
   const cab = new THREE.Group();
   for (const name of ['cab_display_main', 'cab_display_side']) cab.add(Object.assign(new THREE.Mesh(), { name }));
   globalThis.document = { createElement: () => ({ getContext: () => pen }) };
@@ -188,7 +187,7 @@ test('the VATC screen redraws its moving numbers at most 10 times a second, and 
   run.phase = 'running';
   run.train.v = 20;
   let draws = 0;
-  const pen = new Proxy({ createLinearGradient: () => ({ addColorStop() {} }) }, { get: (target, name) => (target[name] ?? (name === 'measureText' ? () => ({ width: 10 }) : name === 'fillRect' ? () => (draws += 1) : () => {})), set: () => true });
+  const pen = new Proxy({}, { get: (_, name) => (name === 'measureText' ? () => ({ width: 10 }) : name === 'fillRect' ? () => (draws += 1) : () => {}), set: () => true });
   const cab = new THREE.Group();
   cab.add(Object.assign(new THREE.Mesh(), { name: 'cab_display_main' }));
   globalThis.document = { createElement: () => ({ getContext: () => pen }) };
@@ -210,45 +209,4 @@ test('the VATC screen redraws its moving numbers at most 10 times a second, and 
   } finally {
     delete globalThis.document;
   }
-});
-
-
-test('the older D-car export puts both screens and the right bezel on the same dash plane', () => {
-  const cab = new THREE.Group();
-  cab.position.set(10, 1, 20);
-  const pivot = new THREE.Vector3(-1.04, 0, -0.5);
-  const turn = new THREE.Matrix4().makeRotationY(-Math.PI / 12);
-  const mount = new THREE.Matrix4().makeTranslation(...pivot).multiply(turn).multiply(new THREE.Matrix4().makeTranslation(...pivot.clone().negate()));
-  const screen = (name, x) => {
-    const geometry = new THREE.PlaneGeometry(0.24, 0.18).rotateX(0.4).translate(x, 1.9, -0.38);
-    return Object.assign(new THREE.Mesh(geometry), { name });
-  };
-  const main = screen('cab_display_main', -0.84);
-  const side = screen('cab_display_side', -1.205);
-  const bezel = screen('cab_body', -1.205);
-  const expected = side.geometry.attributes.position.clone();
-  for (const part of [side, bezel]) part.geometry.applyMatrix4(mount);
-  cab.add(main, side, bezel);
-
-  flattenFotfDisplayMount(cab);
-  const { position, normal } = side.geometry.attributes;
-  for (let i = 0; i < position.count; i++) {
-    const xyz = (attribute) => new THREE.Vector3().fromBufferAttribute(attribute, i);
-    assert.ok(xyz(position).distanceTo(xyz(expected)) < 1e-6);
-    assert.ok(xyz(position).distanceTo(xyz(bezel.geometry.attributes.position)) < 1e-6);
-    assert.ok(xyz(normal).dot(xyz(main.geometry.attributes.normal)) > 0.99999);
-  }
-  flattenFotfDisplayMount(cab);
-  assert.equal(side.geometry.attributes.position, position, 'a flat mount is left alone on subsequent calls');
-
-  fitFotfDisplayPair(cab);
-  const first = main.geometry.boundingBox;
-  const second = side.geometry.boundingBox;
-  const size = (box) => box.getSize(new THREE.Vector3());
-  assert.ok(Math.abs(size(first).x - 0.345) < 1e-6, 'the speed display is wider than the original');
-  assert.ok(size(first).distanceTo(size(second)) < 1e-6, 'both displays are the same size');
-  assert.ok(Math.abs(first.min.y - second.min.y) < 1e-6, 'the bottom edges line up');
-  assert.ok(second.max.x < first.min.x, 'there is a gap between the screens');
-  fitFotfDisplayPair(cab);
-  assert.equal(cab.children.filter((part) => part.name === 'cab_display_fascia').length, 1);
 });

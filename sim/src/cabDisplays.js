@@ -22,7 +22,6 @@ import { AUDIO, CAR, HANDLE_NOTCHES, MPH, TRAIN } from './config.js';
 import { CANVAS, drawOperating, drawVatc } from './cabScreens.js';
 import { carSide, platformSideAt } from './doors.js';
 import { dwellLeftS } from './operation.js';
-import { fitFotfDisplayPair } from './fotfDisplayMount.js';
 
 const FOOT = 0.3048; // metres
 
@@ -141,7 +140,6 @@ const OPERATING_KEYS = ['clock', 'mode', 'limitMph', 'zeroSpeed', 'frictionBrake
  * @param {(number|null)[]} [cars] each car's number, lead car first (car.js fills it in)
  */
 export function createCabDisplays(cabInterior, track, cars = []) {
-  fitFotfDisplayPair(cabInterior);
   const screens = [
     { screen: screenOn(cabInterior, 'cab_display_main'), draw: drawVatc, keys: VATC_KEYS },
     { screen: screenOn(cabInterior, 'cab_display_side'), draw: drawOperating, keys: OPERATING_KEYS },

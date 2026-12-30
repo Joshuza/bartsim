@@ -41,19 +41,20 @@ const DIAL_MAX_MPH = 100;
 const ACCEL_SCALE_MPHPS = 3; // the bar runs from +3 to -3 mph/s
 
 const C = {
-  slate: '#333d49',
-  panel: '#3d4855',
-  outline: '#697583',
-  ring: '#b4c1cf',
-  tile: '#242c35',
-  readout: '#202934',
-  text: '#e7edf4',
-  dim: '#b7c3d0',
-  lime: '#87bb55',
-  red: '#b44b49',
+  slate: '#4a5862',
+  panel: '#53626d',
+  outline: '#8a9aa6',
+  ring: '#c9d3da',
+  tile: '#2b3033',
+  readout: '#1f2a26',
+  text: '#f2f4f5',
+  dim: '#b9c4cb',
+  lime: '#8ee34a',
+  red: '#c8322d',
   pink: '#ff6b6b',
   menu: '#c0141c',
   yellow: '#f2d23c',
+  car: '#9aa8b2',
 };
 // One font family for the HUD and the cab screens (sim/src/ui/base.css loads it).
 const SANS = '"Open Sans", sans-serif';
@@ -76,7 +77,7 @@ function lines(ctx, value, x, y, options) {
 
 function panel(ctx, x, y, w, h) {
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 2);
+  ctx.roundRect(x, y, w, h, 6);
   ctx.fillStyle = C.panel;
   ctx.fill();
   ctx.lineWidth = 1.2;
@@ -88,11 +89,11 @@ function panel(ctx, x, y, w, h) {
 function tile(ctx, x, y, w, h, label, lit = 'off', size = 10) {
   const fill = { on: C.lime, fault: C.red, warn: C.yellow, off: C.tile }[lit];
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 2);
+  ctx.roundRect(x, y, w, h, 4);
   ctx.fillStyle = fill;
   ctx.fill();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = lit === 'off' ? C.outline : fill;
+  ctx.strokeStyle = lit === 'off' ? '#5f6d77' : fill;
   ctx.stroke();
   const ink = lit === 'on' || lit === 'warn' ? '#14200c' : C.text;
   lines(ctx, label, x + w / 2, y + h / 2, { size, colour: ink, max: w - 6 });
@@ -142,20 +143,6 @@ function header(ctx, title, clock, dot = false) {
   ctx.fill();
   ctx.fillStyle = C.text;
   for (const y of [11, 16.5, 22]) ctx.fillRect(481, y, 16, 2);
-}
-
-// The photo shows a cool windshield reflection on the speed display and much less on
-// the angled operating display. Keep both subtle so live readings stay legible.
-function screenGlass(ctx, reflection) {
-  const glare = ctx.createLinearGradient(0, 0, W, H);
-  glare.addColorStop(0, `rgba(177, 198, 230, ${reflection})`);
-  glare.addColorStop(0.55, `rgba(177, 198, 230, ${reflection * 0.28})`);
-  glare.addColorStop(1, 'rgba(177, 198, 230, 0)');
-  ctx.fillStyle = glare;
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = '#171c24';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(2, 2, W - 4, H - 4);
 }
 
 const fixed = (x) => (x == null ? '--' : x.toFixed(1));
@@ -283,7 +270,6 @@ export function drawVatc(ctx, s) {
     ['BPM\nMode', 'off'],
   ];
   bottom.forEach(([label, lit], i) => tile(ctx, 12 + i * 82, 335, 78, 38, label, lit, 9.5));
-  screenGlass(ctx, 0.24);
 }
 
 // ---------------------------------------------------------------- OPERATING (the side screen)
@@ -331,7 +317,7 @@ function carStrip(ctx, s) {
 
 function stopTile(ctx, x, y, w, h, label, name) {
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 2);
+  ctx.roundRect(x, y, w, h, 4);
   ctx.fillStyle = '#121619';
   ctx.fill();
   text(ctx, label, x + w / 2, y + h / 2 - 8, { size: 10, colour: C.dim });
@@ -343,16 +329,8 @@ export function drawOperating(ctx, s) {
   header(ctx, 'OPERATING', s.clock, true);
   carStrip(ctx, s);
 
-  panel(ctx, 6, 100, 330, 278);
-  const route = [
-    ['Destination:', s.destination],
-    ['Previous Stop:', s.previousName],
-    ['Next Stop:', s.nextName],
-  ];
-  route.forEach(([label, name], i) => stopTile(ctx, 38, 110 + i * 47, 266, 41, label, name));
-
-  // Keep the small colored indicators together below the route readouts, as seen
-  // through the right-hand display's glass in the reference.
+  // The status block as on the 2019 photos. ASSUMPTION: the lit tile there reads Doors Closed.
+  panel(ctx, 6, 100, 330, 124);
   const status = [
     [`Operation\nMode\n${s.mode === 'Automatic' ? 'AUTO' : 'MANUAL'}`, 'off'],
     ['Friction\nBrake On', s.frictionBrake ? 'on' : 'off'],
@@ -361,7 +339,12 @@ export function drawOperating(ctx, s) {
     ['Electric\nBrake On', s.electricBrake ? 'on' : 'off'],
     ['Emergency\nStop', s.emergency ? 'fault' : 'off'],
   ];
-  status.forEach(([label, lit], i) => tile(ctx, 32 + (i % 3) * 94, 257 + Math.floor(i / 3) * 51, 90, 46, label, lit, 10));
+  status.forEach(([label, lit], i) => tile(ctx, 14 + (i % 3) * 106, 106 + Math.floor(i / 3) * 58, 98, 52, label, lit, 11));
+
+  panel(ctx, 6, 230, 330, 148);
+  stopTile(ctx, 40, 236, 262, 42, 'Destination:', s.destination);
+  stopTile(ctx, 40, 283, 262, 42, 'Previous Stop:', s.previousName);
+  stopTile(ctx, 40, 330, 262, 42, 'Next Stop:', s.nextName);
 
   // The column on the right: two tiles at the top on the 2019 photos, the rest as in 2016.
   panel(ctx, 342, 100, 164, 278);
@@ -374,5 +357,4 @@ export function drawOperating(ctx, s) {
     ['HVAC\nCut-Out', 'off'],
   ];
   right.forEach(([label, lit], i) => tile(ctx, 348 + (i % 2) * 80, 108 + Math.floor(i / 2) * 90, 74, 82, label, lit, 11));
-  screenGlass(ctx, 0.08);
 }
