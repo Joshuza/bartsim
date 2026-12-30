@@ -58,6 +58,18 @@ You can also start the saved downloader from any PowerShell folder:
 
 To replay the same version, open the game folder printed by the downloader and double-click **Play BART Simulator.cmd** there.
 
+### macOS (download and play)
+
+1. Download and extract the [latest game ZIP](https://github.com/Joshuza/bartsim/archive/refs/heads/main.zip). It includes **Download and Play BART Simulator.command**. You can keep a copy of this file anywhere.
+2. Double-click **Download and Play BART Simulator.command** whenever you want a fresh copy. It downloads and extracts the latest build under `~/Library/Application Support/BART Simulator/Builds` and opens the game in your browser.
+3. To replay your extracted copy without downloading it again, double-click **Play BART Simulator.command** instead.
+
+From Terminal in the folder where you saved the downloader:
+
+```sh
+bash "./Download and Play BART Simulator.command"
+```
+
 ### Use the ZIP on Windows or Mac
 
 1. [Download the latest ZIP](https://github.com/Joshuza/bartsim/archive/refs/heads/main.zip). On Windows, right-click the ZIP and choose **Extract All**. On Mac, double-click the ZIP to extract it.
