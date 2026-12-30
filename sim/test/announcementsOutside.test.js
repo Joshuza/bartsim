@@ -67,7 +67,7 @@ Object.assign(globalThis, {
   window: { addEventListener() {}, removeEventListener() {}, location: { origin: 'http://sim', pathname: '/' } },
   document: { referrer: '' },
   AudioContext: function AudioContext() { return context; },
-  fetch: async (url) => new Response(new ArrayBuffer(String(url).includes('crowd') ? CROWD_S : String(url).includes('arrives') ? ARRIVES_S : String(url).includes('chime') ? CHIME_S : String(url).includes('leaves') ? DOOR_S : LINE_S)),
+  fetch: async (url) => new Response(new ArrayBuffer(String(url).includes('crowd') ? CROWD_S : String(url).includes('arrives') ? ARRIVES_S : String(url).includes('chime') ? CHIME_S : /leaves|legacy_door_close/.test(String(url)) ? DOOR_S : LINE_S)),
 });
 test.after(() => Object.assign(globalThis, before));
 const { createAudio, loadAudioManifest } = await import('../src/audio/engine.js');
@@ -237,9 +237,11 @@ test('the A-car announcement replaces the chime, while the C car keeps its chime
   const shipped = JSON.parse(await readFile(new URL('../../assets/audio/manifest.json', import.meta.url), 'utf8'));
   const warning = shipped.clips.find((clip) => clip.role === 'legacy_a_closing_announcement');
   assert.ok(warning, 'the recording is listed in the actual manifest');
+  const legacyMotor = shipped.clips.find((clip) => clip.role === 'door_close' && clip.train === 'legacy');
+  assert.ok(legacyMotor, 'both Legacy variants use the shared door motor recording');
   const clips = [
     { role: 'door_chime', url: 'chime' },
-    { role: 'door_close', url: 'leaves' },
+    legacyMotor,
     warning,
   ];
   globalThis.fetch = (url, options) => String(url).endsWith('/manifest.json')

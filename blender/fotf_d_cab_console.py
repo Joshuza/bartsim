@@ -9,7 +9,7 @@ UVs run 0..1 across them (u to the viewer's right, v up), for the simulator to d
 Seen from the operator, left to right (x falls from -0.50 to -1.42), after the production
 console photos (flickr_30323745672, fotf_d_cab.py, and photos of 2018 and 2019 that are not in the repository):
   the main display (speed) in a light grey housing that slopes up under the windshield; the second
-  display (operating) beside it, turned toward the operator. The telephone hangs on the wall at the
+  display (operating) beside it on the same face. The telephone hangs on the wall at the
   housing's left (fotf_d_cab.py).
   On the light grey desk a pale plate in an L: the inset keypad plate (a black knob,
   two keys over four, a steel pull knob), AIR HORN, ELECTRIC HORN, RESET, a second lit button,
@@ -34,7 +34,7 @@ from mathutils import Matrix, Vector
 
 import fotf_d_cab_desk as D
 from cab_moving import Movers
-from fotf_d_cab_desk import DESK_FRONT, HOUSING_FOOT_Y, HOUSING_SPLIT_X, SIDE_TURN, at_px, front_curve
+from fotf_d_cab_desk import DESK_FRONT, HOUSING_FOOT_Y, HOUSING_SPLIT_X, at_px, front_curve
 from fotf_d_cab_parts import (CAB_HALF, CONSOLE_LEFT, DESK_TOP, EYE, FABRIC, GLOSS, GLOW, LIT, METAL, box, brushed, cyl,
                               decal, fabric_uv, lathe, lining_y, placed)
 from fotf_layout import FLOOR_Z
@@ -46,9 +46,9 @@ from fotf_saloon_parts import Painter, rounded_rect
 # rounded brow at the top. Its height is chosen so the tops of the screens show along the
 # bottom of the simulator's level cab view. Profile (w, z): w is toward the glass from its foot.
 HOUSING_PROFILE = [(0.0, DESK_TOP), (-0.215, 2.04), (-0.228, 2.068), (-0.26, 2.074), (-0.26, DESK_TOP)]
-# The main part ends at HOUSING_SPLIT_X (fotf_d_cab_desk.py); the part beyond it turns toward the eye by SIDE_TURN.
+# Both screens share the same display face.
 SIDE_LEN = 0.32
-SCREENS = {  # name: (width, height, distance along the housing, picture material); both 4:3
+SCREENS = {  # name: (width, height, x or right-screen offset from split, picture material); both 4:3
     "cab_display_main": (0.30, 0.225, -0.84, "screen_main"),
     "cab_display_side": (0.24, 0.18, -0.165, "screen_side"),
 }
@@ -85,40 +85,27 @@ def build_screen(car: Car, pt: Painter, name: str, place: Matrix) -> None:
     car.add(name, bm, [picture], car.cab)
 
 
-def mitred(pt: Painter, profile: list, x0: float, side_len: float, swatch: str) -> None:
-    """One moulding of `profile` (w, z) along both parts of the housing, bent at the split: the
-    two parts meet on the line that halves the angle, so no gap opens between them."""
-    foot = Vector((HOUSING_SPLIT_X, HOUSING_FOOT_Y, 0.0))
-    turn = Matrix.Rotation(-SIDE_TURN, 3, "Z")
-    half = math.tan(SIDE_TURN / 2)
-    pt.loft([[Vector((x0, HOUSING_FOOT_Y + w, z)) for w, z in profile],
-             [foot + Vector((w * half, w, z)) for w, z in profile],
-             [foot + turn @ Vector((-side_len, w, z)) for w, z in profile]], LIT, swatch)
-
-
 def build_housing(car: Car, pt: Painter) -> None:
-    """The sloping display housing, bent toward the operator past the main screen, its pale sill
-    and its two screens. [PHOTO] 2019 and [VIDEO] 2025: one piece, with nothing else on it."""
-    mitred(pt, rounded(HOUSING_PROFILE, 0.008, 2), CONSOLE_LEFT, SIDE_LEN, "housing")
-    lip = [(-0.262, 2.064), (-0.206, 2.064), (-0.206, 2.080), (-0.262, 2.080)]  # the pale sill over the screens [VIDEO] 2025
-    mitred(pt, rounded(lip, 0.005, 2), CONSOLE_LEFT, SIDE_LEN + 0.004, "diffuser")
-    foot = Vector((HOUSING_SPLIT_X, HOUSING_FOOT_Y, DESK_TOP))
-    turn = Matrix.Rotation(-SIDE_TURN, 4, "Z")
+    """One flat, sloping display face, with a pale sill and two parallel screens."""
+    right_edge = HOUSING_SPLIT_X - SIDE_LEN
+    lip = [(-0.262, 2.064), (-0.206, 2.064), (-0.206, 2.080), (-0.262, 2.080)]
+    for profile, end, swatch, radius in (
+        (HOUSING_PROFILE, right_edge, "housing", 0.008),
+        (lip, right_edge - 0.004, "diffuser", 0.005),
+    ):
+        section = rounded(profile, radius, 2)
+        # The windshield curves inward at the right edge. Trim the back of the housing
+        # there while keeping the bezel and the sloping display face in the same plane.
+        pt.loft([[Vector((CONSOLE_LEFT, HOUSING_FOOT_Y + w, z)) for w, z in section],
+                 [Vector((end, max(0.279, HOUSING_FOOT_Y + w), z)) for w, z in section]], LIT, swatch)
 
-    rise = Vector((0.0, HOUSING_PROFILE[1][0], HOUSING_PROFILE[1][1] - DESK_TOP)).normalized()
-    up_main = rise
-    right_main = Vector((-1.0, 0.0, 0.0))
-    normal_main = right_main.cross(up_main)  # out of the face, toward the operator
-    w, h, along, _ = SCREENS["cab_display_main"]
-    on_face = SCREEN_FOOT + h / 2 + BEZEL
-    centre = Vector((along, HOUSING_FOOT_Y, DESK_TOP)) + up_main * on_face
-    build_screen(car, pt, "cab_display_main", screen_matrix(right_main, up_main, normal_main, centre))
-
-    turn3 = turn.to_3x3()
-    right_side, up_side, normal_side = (turn3 @ v for v in (right_main, up_main, normal_main))
-    w, h, along, _ = SCREENS["cab_display_side"]
-    centre = foot + right_side * -along + up_side * (SCREEN_FOOT + h / 2 + BEZEL)
-    build_screen(car, pt, "cab_display_side", screen_matrix(right_side, up_side, normal_side, centre))
+    up = Vector((0.0, HOUSING_PROFILE[1][0], HOUSING_PROFILE[1][1] - DESK_TOP)).normalized()
+    right = Vector((-1.0, 0.0, 0.0))
+    normal = right.cross(up)
+    for name, (_, h, along, _) in SCREENS.items():
+        x = along if name == "cab_display_main" else HOUSING_SPLIT_X + along
+        centre = Vector((x, HOUSING_FOOT_Y, DESK_TOP)) + up * (SCREEN_FOOT + h / 2 + BEZEL)
+        build_screen(car, pt, name, screen_matrix(right, up, normal, centre))
 
 
 def build_desk(pt: Painter) -> None:

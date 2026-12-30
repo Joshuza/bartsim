@@ -1,5 +1,6 @@
 // Tests for what the cab screens show (src/cabDisplays.js), without a browser.
 // Run with: npm test
+import { flattenFotfDisplayMount } from '../src/fotfDisplayMount.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -209,4 +210,34 @@ test('the VATC screen redraws its moving numbers at most 10 times a second, and 
   } finally {
     delete globalThis.document;
   }
+});
+
+
+test('the older D-car export puts both screens and the right bezel on the same dash plane', () => {
+  const cab = new THREE.Group();
+  cab.position.set(10, 1, 20);
+  const pivot = new THREE.Vector3(-1.04, 0, -0.5);
+  const turn = new THREE.Matrix4().makeRotationY(-Math.PI / 12);
+  const mount = new THREE.Matrix4().makeTranslation(...pivot).multiply(turn).multiply(new THREE.Matrix4().makeTranslation(...pivot.clone().negate()));
+  const screen = (name, x) => {
+    const geometry = new THREE.PlaneGeometry(0.24, 0.18).rotateX(0.4).translate(x, 1.9, -0.38);
+    return Object.assign(new THREE.Mesh(geometry), { name });
+  };
+  const main = screen('cab_display_main', -0.84);
+  const side = screen('cab_display_side', -1.205);
+  const bezel = screen('cab_body', -1.205);
+  const expected = side.geometry.attributes.position.clone();
+  for (const part of [side, bezel]) part.geometry.applyMatrix4(mount);
+  cab.add(main, side, bezel);
+
+  flattenFotfDisplayMount(cab);
+  const { position, normal } = side.geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const xyz = (attribute) => new THREE.Vector3().fromBufferAttribute(attribute, i);
+    assert.ok(xyz(position).distanceTo(xyz(expected)) < 1e-6);
+    assert.ok(xyz(position).distanceTo(xyz(bezel.geometry.attributes.position)) < 1e-6);
+    assert.ok(xyz(normal).dot(xyz(main.geometry.attributes.normal)) > 0.99999);
+  }
+  flattenFotfDisplayMount(cab);
+  assert.equal(side.geometry.attributes.position, position, 'a flat mount is left alone on subsequent calls');
 });
