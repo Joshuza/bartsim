@@ -1,6 +1,6 @@
 // Tests for what the cab screens show (src/cabDisplays.js), without a browser.
 // Run with: npm test
-import { flattenFotfDisplayMount } from '../src/fotfDisplayMount.js';
+import { fitFotfDisplayPair, flattenFotfDisplayMount } from '../src/fotfDisplayMount.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -240,4 +240,15 @@ test('the older D-car export puts both screens and the right bezel on the same d
   }
   flattenFotfDisplayMount(cab);
   assert.equal(side.geometry.attributes.position, position, 'a flat mount is left alone on subsequent calls');
+
+  fitFotfDisplayPair(cab);
+  const first = main.geometry.boundingBox;
+  const second = side.geometry.boundingBox;
+  const size = (box) => box.getSize(new THREE.Vector3());
+  assert.ok(Math.abs(size(first).x - 0.345) < 1e-6, 'the speed display is wider than the original');
+  assert.ok(size(first).distanceTo(size(second)) < 1e-6, 'both displays are the same size');
+  assert.ok(Math.abs(first.min.y - second.min.y) < 1e-6, 'the bottom edges line up');
+  assert.ok(second.max.x < first.min.x, 'there is a gap between the screens');
+  fitFotfDisplayPair(cab);
+  assert.equal(cab.children.filter((part) => part.name === 'cab_display_fascia').length, 1);
 });

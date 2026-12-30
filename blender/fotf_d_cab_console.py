@@ -48,12 +48,12 @@ from fotf_saloon_parts import Painter, rounded_rect
 HOUSING_PROFILE = [(0.0, DESK_TOP), (-0.215, 2.04), (-0.228, 2.068), (-0.26, 2.074), (-0.26, DESK_TOP)]
 # Both screens share the same display face.
 SIDE_LEN = 0.32
-SCREENS = {  # name: (width, height, x or right-screen offset from split, picture material); both 4:3
-    "cab_display_main": (0.30, 0.225, -0.84, "screen_main"),
-    "cab_display_side": (0.24, 0.18, -0.165, "screen_side"),
+SCREENS = {  # name: (width, height, centre x, picture material); both 4:3
+    "cab_display_main": (0.345, 0.25875, -0.722, "screen_main"),
+    "cab_display_side": (0.345, 0.25875, -1.138, "screen_side"),
 }
 BEZEL = 0.032  # the black frame round each screen [PHOTO] a photo of 2019 and BART's of 2025
-SCREEN_FOOT = 0.07  # the bezels stand this far up the housing's face
+SCREEN_FOOT = 0.035  # the bezels stand this far up the housing's face
 SEAT_AT = (EYE[0], EYE[1] + 0.18)  # pedestal centre: the eye sits a little ahead of the hips
 
 
@@ -102,8 +102,7 @@ def build_housing(car: Car, pt: Painter) -> None:
     up = Vector((0.0, HOUSING_PROFILE[1][0], HOUSING_PROFILE[1][1] - DESK_TOP)).normalized()
     right = Vector((-1.0, 0.0, 0.0))
     normal = right.cross(up)
-    for name, (_, h, along, _) in SCREENS.items():
-        x = along if name == "cab_display_main" else HOUSING_SPLIT_X + along
+    for name, (_, h, x, _) in SCREENS.items():
         centre = Vector((x, HOUSING_FOOT_Y, DESK_TOP)) + up * (SCREEN_FOOT + h / 2 + BEZEL)
         build_screen(car, pt, name, screen_matrix(right, up, normal, centre))
 

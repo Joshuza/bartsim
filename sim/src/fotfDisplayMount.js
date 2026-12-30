@@ -1,6 +1,6 @@
 // Older D-car exports baked a 15-degree turn into the right side of the display housing.
 // Straighten that part of the cab and its screen together until those exports are replaced.
-import { Matrix4, Vector3 } from 'three';
+import { Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Vector3 } from 'three';
 
 const SPLIT_X = -1.04;
 const FOOT_Z = -0.50; // glTF Z points toward the front
@@ -71,4 +71,68 @@ export function flattenFotfDisplayMount(cab) {
   }
   body.traverse(straighten);
   straighten(side);
+}
+
+
+const SCREEN_WIDTH = 0.345;
+const SCREEN_HEIGHT = SCREEN_WIDTH * 3 / 4;
+const CENTRES_X = [-0.722, -1.138];
+const DASH_FOOT_Y = 1.745;
+const FACE_OFFSET = 0.02; // clears the original bezel screws and indicator
+const BEZEL = 0.032;
+const SCREEN_FOOT = 0.035;
+
+export function fitFotfDisplayPair(cab) {
+  const screens = ['cab_display_main', 'cab_display_side'].map((name) => meshOf(cab.getObjectByName(name)));
+  if (screens.some((screen) => !screen?.geometry.attributes.uv)) return;
+
+  cab.updateWorldMatrix(true, true);
+  const fromWorld = cab.matrixWorld.clone().invert();
+  const toCab = (mesh) => new Matrix4().multiplyMatrices(fromWorld, mesh.matrixWorld);
+  const modelWidth = (screen) => {
+    const { position } = screen.geometry.attributes;
+    const matrix = toCab(screen);
+    let lo = Infinity;
+    let hi = -Infinity;
+    const point = new Vector3();
+    for (let i = 0; i < position.count; i++) {
+      const x = point.fromBufferAttribute(position, i).applyMatrix4(matrix).x;
+      lo = Math.min(lo, x);
+      hi = Math.max(hi, x);
+    }
+    return hi - lo;
+  };
+  if (screens.every((screen) => Math.abs(modelWidth(screen) - SCREEN_WIDTH) < EPS)) return;
+
+  flattenFotfDisplayMount(cab);
+  const right = new Vector3(-1, 0, 0);
+  const face = new Vector3().fromBufferAttribute(screens[0].geometry.attributes.normal, 0).transformDirection(toCab(screens[0]));
+  const up = face.clone().cross(right).normalize();
+  const onDash = (x, rise, depth) => new Vector3(x, DASH_FOOT_Y, FOOT_Z).addScaledVector(up, rise).addScaledVector(face, depth);
+
+  // The export bakes the old bezels into the cab body. A single slim fascia covers
+  // them and fits the same sloping face as the larger screens.
+  const fascia = new Mesh(new PlaneGeometry(0.855, 0.34), new MeshStandardMaterial({ color: 0x272b31, roughness: 0.75 }));
+  fascia.name = 'cab_display_fascia';
+  fascia.position.copy(onDash(-0.93, 0.193, FACE_OFFSET));
+  fascia.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(right, up, face));
+  cab.add(fascia);
+
+  screens.forEach((mesh, index) => {
+    const fromCab = toCab(mesh).invert();
+    const geometry = mesh.geometry.clone();
+    const { position, uv } = geometry.attributes;
+    const centre = onDash(CENTRES_X[index], SCREEN_FOOT + BEZEL + SCREEN_HEIGHT / 2, FACE_OFFSET + 0.001);
+    const point = new Vector3();
+    for (let i = 0; i < position.count; i++) {
+      point.copy(centre)
+        .addScaledVector(right, (uv.getX(i) - 0.5) * SCREEN_WIDTH)
+        .addScaledVector(up, (0.5 - uv.getY(i)) * SCREEN_HEIGHT)
+        .applyMatrix4(fromCab);
+      position.setXYZ(i, point.x, point.y, point.z);
+    }
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    mesh.geometry = geometry;
+  });
 }
