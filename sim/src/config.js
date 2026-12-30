@@ -485,7 +485,8 @@ export const AUDIO = {
   mixDb: {
     // body: with the wheels it comes within 3 dB of the film's balance from 100 to 400 Hz in a
     // bore at 46 mph. At 1 it stood 6 to 10 dB over the wheels, a rumble.
-    traction: 0, motor_bed: -8, rolling: -5, body: -9, squeal: -7, air_release: -16,
+    traction: 4, motor_bed: -4, // +4 dB for the motor tones and gear rumble on both fleets
+    rolling: -5, body: -9, squeal: -7, air_release: -16,
     door_open: -8, door_close: -8, door_chime: -4, // the chime raised by 2 dB, as it was too quiet
     // The voices, measured against the ride in the running sim (scripts/speech-mix.mjs): the train's announcer about 10 dB over the ride at 45 mph in a bored
     // tunnel with the ride ducked (speechDuckDb), where at 15 dB it was too loud to listen to; the platform's 12 dB over a standing train with
