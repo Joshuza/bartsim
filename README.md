@@ -42,15 +42,19 @@ The finished 3D models aren't here because they're too large for a git repositor
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22 or later.
+Install the LTS version of [Node.js](https://nodejs.org) (22.12 or later).
 
-```
+**On Windows**, extract the ZIP and double-click **Play BART Simulator.cmd** in the extracted folder. It installs dependencies when needed, picks an available local port, and opens the game in your default browser. Keep the launcher window open while playing.
+
+**From a terminal**, go to the extracted repository and run:
+
+```sh
 cd sim
-npm install
+npm ci
 npm run dev
 ```
 
-Then open http://localhost:5173. The 3D models aren't in this repository, so the first time the game needs one, the development server downloads it from bartsimulator.com and keeps it in `assets/`. The first load is slower because of that.
+Open http://localhost:5173. The development server downloads 3D models from bartsimulator.com as needed and keeps them in `assets/`. The first load is slower because of that.
 
 `W` and `S` move the handle, `O` opens the doors, `X` closes them, `Space` is the emergency brake and `Esc` pauses. [sim/README.md](sim/README.md) has the rest of the controls and explains how the game works inside.
 
