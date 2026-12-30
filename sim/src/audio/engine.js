@@ -299,8 +299,15 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
   otherTrackIn.connect(trainIn);
   const hornOut = context.createGain();
   hornOut.connect(trainBus);
+  const hornEchoGates = [];
   if (manifest.clips.some(({ role }) => role === 'horn_held' || role === 'air_horn')) {
-    hornOut.connect(createHornEcho(context)).connect(trainBus);
+    const send = context.createGain();
+    const wet = context.createGain();
+    send.gain.value = wet.gain.value = 0;
+    hornOut.connect(send).connect(createHornEcho(context)).connect(wet).connect(trainBus);
+    // Gate both sides so an outdoor blast cannot ring into the tunnel, and a tunnel
+    // tail fades away when the train emerges. The direct horn path stays live.
+    hornEchoGates.push(send.gain, wet.gain);
   }
   const cabBus = context.createGain(); // the doors and the announcer, each at its own level
   trainBus.connect(master);
@@ -605,6 +612,7 @@ export async function createAudio(manifest, onProgress = () => {}, service = AUD
     // Lower at a stand only on board, where that was measured: on a platform "The doors are closing" was lost.
     glide(context, announcerBus.gain, ear.inside ? dbToGain(alongDb(AUDIO.announcerDb, speedMph)) : 1, ANNOUNCER_GLIDE_S);
     const open = ROLLING_OPEN_SPACES.has(levels.space);
+    for (const gate of hornEchoGates) glide(context, gate, open ? 0 : 1, LISTENER_GLIDE_S);
     // In the Transbay Tube its own roar takes over from the tunnel's wheels, over AUDIO.tubeFadeS.
     const now = context.currentTime;
     const towardTube = levels.tube && layers.rollingTube ? 1 : 0;

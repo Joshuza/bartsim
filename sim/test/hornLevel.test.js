@@ -99,7 +99,9 @@ test('the air horn plays on its own key at its own level, louder than the electr
   await audio.start();
   await audio.loadLater();
   const levels = { speedMph: 0, frictionBrake: 0, squeal: 0, tube: false, space: 'open', heardSpace: 'open', platformOffsetM: null, platformSide: 'left', platformStation: null, otherTrack: { shared: true, side: 'left' } };
-  audio.update({ levels, events: [] }, { inside: true, train: 1, trainHz: 18000, cab: 1, platform: 1, sealed: true, s: 0, distance: () => 0, side: () => 0 }, []);
+  const ear = { inside: true, train: 1, trainHz: 18000, cab: 1, platform: 1, sealed: true, s: 0, distance: () => 0, side: () => 0 };
+  const at = (space, heardSpace = space) => audio.update({ levels: { ...levels, space, heardSpace }, events: [] }, ear, []);
+  at('open');
   context.sources.length = 0;
   audio.airHorn(true);
   assert.equal(context.sources.length, 1, 'the air horn alone');
@@ -112,8 +114,18 @@ test('the air horn plays on its own key at its own level, louder than the electr
   for (const source of context.sources) {
     const [level] = source.to;
     const [hornBus] = level.to;
-    const echo = [...hornBus.to].find((node) => node.type === 'reverb');
-    assert.ok(echo, 'both horns feed the echo');
+    const send = [...hornBus.to].find((node) => [...node.to].some((next) => next.type === 'reverb'));
+    assert.ok(send, 'both horns feed the echo');
+    const [echo] = send.to;
+    const [wet] = echo.to;
+    for (const [space, heardSpace, expected] of [
+      ['open', 'open', 0], ['tunnel', 'open', 1], ['box', 'box', 1],
+      ['station', 'station', 1], ['cut', 'tunnel', 0], ['open', 'open', 0],
+    ]) {
+      at(space, heardSpace);
+      assert.equal(send.gain.value, expected, `echo input in ${space}`);
+      assert.equal(wet.gain.value, expected, `echo output in ${space}`);
+    }
     assert.equal(echo.normalize, false, 'echo taps keep their relative gain');
     const response = echo.buffer.getChannelData(0);
     const taps = [0.19, 0.37, 0.59].map((s) => response[Math.round(s * RATE)]);
